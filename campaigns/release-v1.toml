@@ -107,7 +107,7 @@ execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "xtim-current"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 workloads = "cpu-release"
 execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
@@ -137,7 +137,7 @@ execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "xtim-current-survivor-records"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 workloads = "cpu-release"
 execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
@@ -161,7 +161,7 @@ execution = { job = "records", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "xtim-current-records"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 workloads = "cpu-release"
 execution = { job = "records", threads = 1, batch_size = "auto" }
 
@@ -191,7 +191,7 @@ execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "xtim-current-8c"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 workloads = "cpu-release"
 execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
@@ -221,7 +221,7 @@ execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "xtim-current-survivor-records-8c"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 workloads = "cpu-release"
 execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
@@ -245,6 +245,6 @@ execution = { job = "records", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "xtim-current-records-8c"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 workloads = "cpu-release"
 execution = { job = "records", threads = 8, batch_size = "auto" }

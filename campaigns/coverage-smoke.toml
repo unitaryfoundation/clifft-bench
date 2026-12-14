@@ -143,7 +143,7 @@ options = {  }
 id = "msc-full-d5-cultivation-selected-p1e-3--xtim-current"
 variant_id = "xtim-current"
 workload_id = "msc-full-d5-cultivation-selected-p1e-3"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 shots_per_call = 128
 
 [cases.execution]
@@ -154,7 +154,7 @@ job = "survivor-counts"
 id = "msc-full-d5-cultivation-selected-p1e-3--xtim-current-survivor-records"
 variant_id = "xtim-current-survivor-records"
 workload_id = "msc-full-d5-cultivation-selected-p1e-3"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 shots_per_call = 128
 
 [cases.execution]
@@ -165,7 +165,7 @@ job = "survivor-records"
 id = "msc-full-d5-cultivation-selected-p1e-3--xtim-current-records"
 variant_id = "xtim-current-records"
 workload_id = "msc-full-d5-cultivation-selected-p1e-3"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 shots_per_call = 128
 
 [cases.execution]
@@ -352,7 +352,7 @@ job = "records"
 id = "fold-transversal-d5-p1e-3--xtim-current"
 variant_id = "xtim-current"
 workload_id = "fold-transversal-d5-p1e-3"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 shots_per_call = 8
 
 [cases.execution]
@@ -363,7 +363,7 @@ job = "survivor-counts"
 id = "fold-transversal-d5-p1e-3--xtim-current-survivor-records"
 variant_id = "xtim-current-survivor-records"
 workload_id = "fold-transversal-d5-p1e-3"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 shots_per_call = 8
 
 [cases.execution]
@@ -374,7 +374,7 @@ job = "survivor-records"
 id = "fold-transversal-d5-p1e-3--xtim-current-records"
 variant_id = "xtim-current-records"
 workload_id = "fold-transversal-d5-p1e-3"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 shots_per_call = 8
 
 [cases.execution]
@@ -385,7 +385,7 @@ job = "records"
 id = "cain-15to1-d5-p1e-3--xtim-current-records"
 variant_id = "xtim-current-records"
 workload_id = "cain-15to1-d5-p1e-3"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 shots_per_call = 8
 
 [cases.execution]
@@ -396,7 +396,7 @@ job = "records"
 id = "cain-15to1-d9-p1e-3--xtim-current-records"
 variant_id = "xtim-current-records"
 workload_id = "cain-15to1-d9-p1e-3"
-implementation_id = "xtim-4.3.0"
+implementation_id = "xtim-4.4.0"
 shots_per_call = 8
 
 [cases.execution]
