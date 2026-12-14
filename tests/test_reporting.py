@@ -291,18 +291,18 @@ def test_main_figures_share_selection_without_dropping_detailed_outcomes(raw_res
 
 
 def test_release_jobs_follow_output_order_within_each_workload(raw_result):
-    from clifft_bench.adapters.base import JOBS
     from clifft_bench.report import _release_pairs
 
+    expected = ("records", "survivor-records", "survivor-counts")
     report = build_report(raw_result)
     pair, = report["release"]
     report["release"] = []
-    for i, job in enumerate(reversed(JOBS)):
+    for i, job in enumerate(reversed(expected)):
         variant = copy.deepcopy(pair)
         variant["candidate"]["variant_id"] = f"variant-{i}"
         variant["candidate"]["execution"]["job"] = job
         report["release"].append(variant)
-    assert tuple(p["candidate"]["execution"]["job"] for p in _release_pairs(report)) == JOBS
+    assert tuple(p["candidate"]["execution"]["job"] for p in _release_pairs(report)) == expected
 
 
 def test_future_release_pairs_join_the_shared_thematic_order(raw_result):

@@ -127,8 +127,9 @@ themselves. This is the data interface for the
   `eight_core_speedup` divides its median attempted shots/s by the matching
   one-core median in the same source execution. Both cases must succeed and
   uniquely match in implementation, circuit, output, call size, batching,
-  simulator options, memory limit, and measurement settings. Withhold peer
-  speedup if either core budget disagrees with the current Clifft run.
+  simulator options, memory limit, and measurement settings. The field is
+  `null` for one-core points, when these conditions fail, or when a peer
+  disagrees with the current Clifft run at either core budget.
   MAD describes sample dispersion. It does not estimate a confidence interval.
 - `outcome` is `measured`, `out of scope`, `failed`, `disagrees`, or
   `not measured` for an absent measurement. Only measured points show rates.

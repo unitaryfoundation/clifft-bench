@@ -7,7 +7,6 @@ import textwrap
 from pathlib import Path
 from typing import Any
 
-from clifft_bench.adapters.base import JOBS
 from clifft_bench.results import (
     _compatible,
     case_rows,
@@ -39,6 +38,7 @@ THROUGHPUT_MODES = (
         "Accepted shots and selected observable counts",
     ),
 )
+THROUGHPUT_JOBS = tuple(job for job, _, _, _ in THROUGHPUT_MODES)
 THROUGHPUT_STEMS = tuple(stem for _, stem, _, _ in THROUGHPUT_MODES)
 FIGURES = (*THROUGHPUT_STEMS, "release-change")
 WORKLOAD_GROUPS = (
@@ -526,7 +526,7 @@ def _workload_order(case: dict) -> tuple:
     )))
     return (*_workload_group(case)[:2], workload["family"], size,
             parameters.get("rounds", 0), workload["id"],
-            JOBS.index(case["execution"]["job"]), case["variant_id"])
+            THROUGHPUT_JOBS.index(case["execution"]["job"]), case["variant_id"])
 
 
 def _throughput_entries(report: dict) -> list[dict]:
