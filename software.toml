@@ -37,13 +37,13 @@ precision = "binary-stabilizer"
 compiler_flags = []
 
 [[implementations]]
-id = "xtim-4.3.0"
+id = "xtim-4.4.0"
 name = "xtim"
 adapter = "xtim"
 distribution = "xtim"
-version = "4.3.0"
-source_tag = "v4.3.0"
-commit_sha = "75780cfc4ffca942a1d1a0e51ee7c0941aac9fe0"
+version = "4.4.0"
+source_tag = "v4.4.0"
+commit_sha = "112136dcacde6f0d49e66dfce5e0a5c27a25f0f0"
 source_url = "https://github.com/ikim-quantum/xtim"
 dependency_distributions = ["numpy", "stim"]
 
