@@ -1,0 +1,376 @@
+{
+  "campaign": {
+    "cases": [
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 1
+        },
+        "id": "cain-15to1-d5-p1e-3--xtim-current-records",
+        "implementation_id": "xtim-4.3.0",
+        "shots_per_call": 16384,
+        "variant_id": "xtim-current-records",
+        "workload_id": "cain-15to1-d5-p1e-3"
+      },
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 1
+        },
+        "id": "cain-15to1-d9-p1e-3--xtim-current-records",
+        "implementation_id": "xtim-4.3.0",
+        "shots_per_call": 16384,
+        "variant_id": "xtim-current-records",
+        "workload_id": "cain-15to1-d9-p1e-3"
+      }
+    ],
+    "classification": "smoke",
+    "collection": {
+      "memory_limit_gib": 32,
+      "run_timeout_minutes": 25
+    },
+    "comparisons": [
+      {
+        "baseline_variant": "clifft-previous",
+        "candidate_variants": [
+          "clifft-current"
+        ],
+        "id": "current-vs-previous"
+      },
+      {
+        "baseline_variant": "clifft-current",
+        "candidate_variants": [
+          "tsim-current",
+          "xtim-current",
+          "symft-current"
+        ],
+        "id": "peers-vs-current"
+      },
+      {
+        "baseline_variant": "clifft-previous-survivor-records",
+        "candidate_variants": [
+          "clifft-current-survivor-records"
+        ],
+        "id": "current-vs-previous-survivor-records"
+      },
+      {
+        "baseline_variant": "clifft-current-survivor-records",
+        "candidate_variants": [
+          "tsim-current-survivor-records",
+          "xtim-current-survivor-records"
+        ],
+        "id": "peers-vs-current-survivor-records"
+      },
+      {
+        "baseline_variant": "clifft-previous-records",
+        "candidate_variants": [
+          "clifft-current-records"
+        ],
+        "id": "current-vs-previous-records"
+      },
+      {
+        "baseline_variant": "clifft-current-records",
+        "candidate_variants": [
+          "tsim-current-records",
+          "xtim-current-records",
+          "stim-current-records"
+        ],
+        "id": "peers-vs-current-records"
+      },
+      {
+        "baseline_variant": "clifft-previous-8c",
+        "candidate_variants": [
+          "clifft-current-8c"
+        ],
+        "id": "current-vs-previous-8c"
+      },
+      {
+        "baseline_variant": "clifft-current-8c",
+        "candidate_variants": [
+          "tsim-current-8c",
+          "xtim-current-8c",
+          "symft-current-8c"
+        ],
+        "id": "peers-vs-current-8c"
+      },
+      {
+        "baseline_variant": "clifft-previous-survivor-records-8c",
+        "candidate_variants": [
+          "clifft-current-survivor-records-8c"
+        ],
+        "id": "current-vs-previous-survivor-records-8c"
+      },
+      {
+        "baseline_variant": "clifft-current-survivor-records-8c",
+        "candidate_variants": [
+          "tsim-current-survivor-records-8c",
+          "xtim-current-survivor-records-8c"
+        ],
+        "id": "peers-vs-current-survivor-records-8c"
+      },
+      {
+        "baseline_variant": "clifft-previous-records-8c",
+        "candidate_variants": [
+          "clifft-current-records-8c"
+        ],
+        "id": "current-vs-previous-records-8c"
+      },
+      {
+        "baseline_variant": "clifft-current-records-8c",
+        "candidate_variants": [
+          "tsim-current-records-8c",
+          "xtim-current-records-8c"
+        ],
+        "id": "peers-vs-current-records-8c"
+      }
+    ],
+    "hardware_epoch": "aws-m7a-4xlarge-ubuntu2404-v1",
+    "measurement": {
+      "correctness_shots": 8,
+      "min_sample_seconds": 0.04,
+      "repetitions": 1,
+      "request_timeout_seconds": 90,
+      "setup_timeout_seconds": 90
+    },
+    "profile_id": "local-pilot",
+    "reference_host": {
+      "architecture": "x86_64",
+      "instance_type": "m7a.4xlarge",
+      "os_id": "ubuntu",
+      "os_version": "24.04",
+      "provider": "aws"
+    },
+    "resources": {
+      "logical_cpu": 0,
+      "memory_limit_bytes": 12884901888
+    },
+    "seed": 20260819,
+    "suite_version": "0.3.0",
+    "title": "Clifft and peer CPU release matrix"
+  },
+  "cases": [
+    {
+      "case_id": "cain-15to1-d5-p1e-3--xtim-current-records",
+      "correctness": null,
+      "error": {
+        "message": "worker prepare exceeded 95 seconds",
+        "phase": "setup",
+        "type": "WorkerTimeout"
+      },
+      "execution": {
+        "batch_size": "auto",
+        "job": "records",
+        "memory_limit_bytes": 12884901888,
+        "min_sample_seconds": 0.04,
+        "options": {},
+        "repetitions": 1,
+        "request_timeout_seconds": 90,
+        "shots_per_call": 16384,
+        "threads": 1,
+        "threads_requested": 1
+      },
+      "first_call_warmup": null,
+      "samples": [],
+      "setup": null,
+      "simulator": {
+        "adapter": "xtim",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "75780cfc4ffca942a1d1a0e51ee7c0941aac9fe0",
+        "dependencies": {},
+        "display_version": "4.3.0",
+        "implementation_id": "xtim-4.3.0",
+        "name": "xtim",
+        "python_executable": "/tmp/bench138-F1ZIE6/.campaign-envs/xtim-4.3.0/bin/python",
+        "source_tag": "v4.3.0",
+        "source_url": "https://github.com/ikim-quantum/xtim",
+        "version": "4.3.0"
+      },
+      "status": "error",
+      "variant_id": "xtim-current-records",
+      "workload": {
+        "artifact": {
+          "path": "/home/exedev/clifft-bench/workloads/circuits/cain_15to1_d5_p1e-3.stim",
+          "sha256": "a9528cae61e7f580f8d8fbb439d66351d41c924b104a245780aca6bb52a728af"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim",
+          "xtim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 4472,
+          "num_measurements": 3136,
+          "num_observables": 1,
+          "num_qubits": 1568
+        },
+        "family": "magic-state-distillation",
+        "id": "cain-15to1-d5-p1e-3",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "distance": 5,
+          "physical_error_rate": 0.001
+        },
+        "provenance": {
+          "license": "CC-BY-4.0",
+          "notes": "Generated by workloads/generate_cain_distillation.py: 15 injection S gates and the ideal readout ancilla's S become T. Observable 0 repeats the terminal logical-X parity; no decoding, feedforward or selection.",
+          "source_path": "distillation.zip:distillation/distillation_5",
+          "source_sha256": "afa0656ba71e7737ff41a4c3bcb3301ff3e40717844fbb52b05c15739593723d",
+          "source_url": "https://zenodo.org/records/15702016"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    },
+    {
+      "case_id": "cain-15to1-d9-p1e-3--xtim-current-records",
+      "correctness": null,
+      "error": {
+        "message": "worker prepare exceeded 95 seconds",
+        "phase": "setup",
+        "type": "WorkerTimeout"
+      },
+      "execution": {
+        "batch_size": "auto",
+        "job": "records",
+        "memory_limit_bytes": 12884901888,
+        "min_sample_seconds": 0.04,
+        "options": {},
+        "repetitions": 1,
+        "request_timeout_seconds": 90,
+        "shots_per_call": 16384,
+        "threads": 1,
+        "threads_requested": 1
+      },
+      "first_call_warmup": null,
+      "samples": [],
+      "setup": null,
+      "simulator": {
+        "adapter": "xtim",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "75780cfc4ffca942a1d1a0e51ee7c0941aac9fe0",
+        "dependencies": {},
+        "display_version": "4.3.0",
+        "implementation_id": "xtim-4.3.0",
+        "name": "xtim",
+        "python_executable": "/tmp/bench138-F1ZIE6/.campaign-envs/xtim-4.3.0/bin/python",
+        "source_tag": "v4.3.0",
+        "source_url": "https://github.com/ikim-quantum/xtim",
+        "version": "4.3.0"
+      },
+      "status": "error",
+      "variant_id": "xtim-current-records",
+      "workload": {
+        "artifact": {
+          "path": "/home/exedev/clifft-bench/workloads/circuits/cain_15to1_d9_p1e-3.stim",
+          "sha256": "d891f154f14a3ac4b307c573e031217e45c4d42eb0915a971fe2e38f6ce0b117"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim",
+          "xtim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 14832,
+          "num_measurements": 10304,
+          "num_observables": 1,
+          "num_qubits": 5152
+        },
+        "family": "magic-state-distillation",
+        "id": "cain-15to1-d9-p1e-3",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "distance": 9,
+          "physical_error_rate": 0.001
+        },
+        "provenance": {
+          "license": "CC-BY-4.0",
+          "notes": "Generated by workloads/generate_cain_distillation.py: 15 injection S gates and the ideal readout ancilla's S become T. Observable 0 repeats the terminal logical-X parity; no decoding, feedforward or selection.",
+          "source_path": "distillation.zip:distillation/distillation_9",
+          "source_sha256": "0172fcfe5ca9b2ede2d65ec572515b6989cbc32afd123b02d7af8cbe81b00353",
+          "source_url": "https://zenodo.org/records/15702016"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    }
+  ],
+  "format": "clifft-bench/raw/v3",
+  "run": {
+    "classification": "smoke",
+    "finished_at": "2026-12-14T16:22:56.655301Z",
+    "id": "48380078-06e1-4d7a-8fd4-451266e81ccd",
+    "overrides": {
+      "min_sample_seconds": 0.04,
+      "repetitions": 1
+    },
+    "profile_id": "local-pilot",
+    "schedule_policy": "serial-campaign-order",
+    "selection": "^cain-.*--xtim-current-records$",
+    "started_at": "2026-12-14T16:19:46.006546Z",
+    "workflow": {
+      "image_os": null,
+      "image_version": null,
+      "provider": null,
+      "ref": null,
+      "repository": null,
+      "run_attempt": null,
+      "run_id": null,
+      "runner_name": null,
+      "runner_os": null,
+      "sha": null,
+      "workflow": null
+    }
+  },
+  "runner": {
+    "accelerator": null,
+    "allowed_logical_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cloud": null,
+    "cpu_model": "AMD EPYC 9554P 64-Core Processor",
+    "hostname": "neutron-canyon",
+    "kernel_version": "#1 SMP PREEMPT Fri Dec  4 19:26:46 UTC 2026",
+    "load_average_at_start": [
+      0.89013671875,
+      1.1630859375,
+      0.990234375
+    ],
+    "logical_cpus": 8,
+    "machine": "x86_64",
+    "memory_bytes": 33659101184,
+    "os": "Linux",
+    "os_release": "7.0.0-1018-exe",
+    "physical_cores": 8,
+    "python": "3.14.2",
+    "python_compiler": "Clang 21.1.4 ",
+    "suite_source": {
+      "commit": "049bcc7a8bed9ec19962665e788c8318282ba73f",
+      "dirty": true
+    }
+  }
+}
