@@ -23,38 +23,11 @@ jobs:
 
   adapter-smoke:
     runs-on: ubuntu-latest
-    env:
-      SYMFT_PY_NATIVE: "1"
-      SYMFT_PY_ENABLE_CUDA: "0"
-      QECCORE_PORTABLE: "1"
-      XTIM_CXXFLAGS: "-include cstdint"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Identify native build compatibility
-        id: native-cache
-        run: |
-          echo "abi=$(python -c 'import sysconfig; print(sysconfig.get_config_var("SOABI"))')" >> "$GITHUB_OUTPUT"
-          compiler=$({ cat /etc/os-release; g++ --version; } | sha256sum | cut -d ' ' -f 1)
-          native=$(g++ -march=native -Q --help=target | sha256sum | cut -d ' ' -f 1)
-          xtim_flags=$(printf '%s\n' "$QECCORE_PORTABLE" "$XTIM_CXXFLAGS" | sha256sum | cut -d ' ' -f 1)
-          echo "compiler=$compiler" >> "$GITHUB_OUTPUT"
-          echo "native=$native" >> "$GITHUB_OUTPUT"
-          echo "xtim-flags=$xtim_flags" >> "$GITHUB_OUTPUT"
-      - name: Cache native SymFT wheels
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/pip-symft
-          # Native wheels must match the compiler and CPU target. No fallback key.
-          key: ${{ runner.os }}-${{ runner.arch }}-symft-${{ steps.native-cache.outputs.abi }}-${{ steps.native-cache.outputs.compiler }}-${{ steps.native-cache.outputs.native }}-native${{ env.SYMFT_PY_NATIVE }}-cuda${{ env.SYMFT_PY_ENABLE_CUDA }}-${{ hashFiles('environments/symft-*.txt') }}
-      - name: Cache portable xtim wheels
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/pip-xtim
-          # Portable xtim is independent of the runner CPU and other simulators.
-          key: ${{ runner.os }}-${{ runner.arch }}-xtim-${{ steps.native-cache.outputs.abi }}-${{ steps.native-cache.outputs.compiler }}-${{ steps.native-cache.outputs.xtim-flags }}-${{ hashFiles('environments/xtim-*.txt') }}
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e '.[test]'
       - name: Install the previous Clifft release
@@ -64,16 +37,7 @@ jobs:
         run: python -m pytest tests/test_reference_convention.py -k clifft
       - run: clifft-bench run --python "$(command -v python)" --case clifft-previous --min-sample-seconds 0.01 --repetitions 1 --memory-limit-gib 12 --output-dir /tmp/previous-smoke
       - run: clifft-bench validate /tmp/previous-smoke/raw.json
-      - name: Install current pinned SymFT
-        env:
-          PIP_CACHE_DIR: ${{ runner.temp }}/pip-symft
-        run: python -m pip install --no-deps -r environments/symft-2026.10.8.txt
-      - run: python -m pip check
-      - name: Install pinned portable xtim
-        env:
-          PIP_CACHE_DIR: ${{ runner.temp }}/pip-xtim
-          CXXFLAGS: ${{ env.XTIM_CXXFLAGS }}
-        run: python -m pip install --no-deps -r environments/xtim-4.1.2.txt
+      - run: python -m pip install --require-hashes --only-binary=:all: -r environments/symft-2026.10.8.txt -r environments/xtim-4.3.0.txt
       - run: python -m pip check
       - run: python -m pytest tests/test_reference_convention.py tests/test_symft_adapter.py tests/test_stim_adapter.py tests/test_xtim_adapter.py tests/test_distillation_15to1.py tests/test_code_switching.py
       - run: python -m pytest tests/test_workload_coverage.py -k 'not clifft'
@@ -107,7 +71,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install --no-deps -r environments/tsim-1.0.0.txt
+      - run: python -m pip install --require-hashes --only-binary=:all: -r environments/tsim-1.1.0.txt
       - run: python -m pip install -e '.[test]'
       - run: python -m pip check
       - run: python -m pytest tests/test_tsim_adapter.py tests/test_reference_convention.py tests/test_distillation_15to1.py tests/test_runner.py tests/test_code_switching.py tests/test_workload_coverage.py tests/test_fold_transversal.py tests/test_cain_distillation.py -k 'tsim or hamming'

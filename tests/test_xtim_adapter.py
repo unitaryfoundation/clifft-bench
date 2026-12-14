@@ -1,14 +1,12 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from clifft_bench.adapters import _shared
 from clifft_bench.adapters import xtim as adapter
 from clifft_bench.adapters.base import Counts, UnsupportedConfiguration
 from clifft_bench.adapters.clifft import ClifftAdapter
@@ -204,33 +202,6 @@ def test_sampler_compiles_once_and_reuses_its_cache(tmp_path, monkeypatch):
     assert p._sampler is compiled[0]
     with pytest.raises(ValueError, match="shots per call"):
         p.sample(0, 7)
-
-
-@pytest.mark.parametrize("mismatch", ["wheel", "commit", "repository", None])
-def test_verifies_source_identity(monkeypatch, mismatch):
-    commit = "c" * 40
-    direct = {
-        "url": "https://github.com/ikim-quantum/xtim.git",
-        "vcs_info": {"vcs": "git", "commit_id": commit},
-    }
-    if mismatch == "commit":
-        direct["vcs_info"]["commit_id"] = "d" * 40
-    if mismatch == "repository":
-        direct["url"] = "https://example.com/other"
-    monkeypatch.setattr(
-        _shared,
-        "distribution",
-        lambda _: SimpleNamespace(
-            read_text=lambda _: None if mismatch == "wheel" else json.dumps(direct)
-        ),
-    )
-    args = {"expected_commit": commit, "source_url": "https://github.com/ikim-quantum/xtim"}
-    if mismatch:
-        with pytest.raises(RuntimeError, match="source identity mismatch"):
-            adapter.XtimAdapter().verify_installation(**args)
-    else:
-        result = adapter.XtimAdapter().verify_installation(**args)
-        assert result["installed_source_commit"] == commit
 
 
 @pytest.mark.parametrize("seed", [1, 42, 74])

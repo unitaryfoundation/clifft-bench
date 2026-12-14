@@ -18,9 +18,7 @@ def selected_implementations(suite: Suite) -> list[Implementation]:
 
 def verify_environment(implementation: Implementation) -> None:
     python = implementation.python_executable()
-    environment = os.environ | implementation.definition["environment"].get(
-        "install_environment", {}
-    )
+    environment = os.environ.copy()
     environment.update(THREAD_LIMIT_ENVIRONMENT)
     environment["PYTHONPATH"] = str(repository_root() / "src")
     subprocess.run([python, "-m", "pip", "check"], env=environment, check=True, timeout=60)
@@ -52,9 +50,6 @@ def bootstrap(suite: Suite) -> None:
             raise ValueError(f"{implementation.id}: no install environment")
         if not implementation.requirements_path.is_file():
             raise ValueError(f"missing requirements: {implementation.requirements_path}")
-        environment = os.environ | implementation.definition["environment"].get(
-            "install_environment", {}
-        )
         print(f"Installing {implementation.id} in {implementation.environment_path}", flush=True)
         subprocess.run(
             [sys.executable, "-m", "venv", str(implementation.environment_path)],
@@ -64,7 +59,6 @@ def bootstrap(suite: Suite) -> None:
         python = implementation.python_executable()
         subprocess.run(
             [python, "-m", "pip", "install", "--upgrade", "pip"],
-            env=environment,
             check=True,
             timeout=300,
         )
@@ -75,10 +69,11 @@ def bootstrap(suite: Suite) -> None:
                 "pip",
                 "install",
                 "--no-deps",
+                *(["--force-reinstall", "--require-hashes", "--only-binary=:all:"]
+                  if implementation.definition["adapter"] != "clifft" else []),
                 "-r",
                 str(implementation.requirements_path),
             ],
-            env=environment,
             check=True,
             timeout=1800,
         )

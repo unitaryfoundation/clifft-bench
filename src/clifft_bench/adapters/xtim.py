@@ -7,7 +7,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-from clifft_bench.adapters._shared import verify_source_installation
 from clifft_bench.adapters.base import (
     Adapter,
     Counts,
@@ -121,11 +120,6 @@ class XtimAdapter(Adapter):
         if execution["postselect"] == "off" and execution["batch_size"] != "auto":
             raise ValueError('packed xtim sampling requires batch_size="auto"')
         return threads
-
-    def verify_installation(self, *, expected_commit: str, source_url: str) -> dict[str, Any]:
-        return verify_source_installation(
-            self.name, expected_commit=expected_commit, source_url=source_url
-        )
 
     def prepare(
         self, *, artifact_path: Path, workload: dict, execution: dict, seed: int = 0

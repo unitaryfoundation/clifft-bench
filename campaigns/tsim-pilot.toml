@@ -41,7 +41,7 @@ postselect = "on"
 id = "coherent-surface-d5-r5-p1e-3-rz2e-2--tsim-current"
 variant_id = "tsim-current"
 workload_id = "coherent-surface-d5-r5-p1e-3-rz2e-2"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 shots_per_call = 256
 
 [cases.execution]
@@ -63,7 +63,7 @@ postselect = "off"
 id = "draper-adder-m16-basis-all-observables--tsim-current-off"
 variant_id = "tsim-current-off"
 workload_id = "draper-adder-m16-basis-all-observables"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 shots_per_call = 100000
 
 [cases.execution]

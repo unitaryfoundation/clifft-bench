@@ -284,40 +284,6 @@ def test_symft_single_backend_normalizes_disabled_batch_sentinel(
     assert prepared.runtime_metadata["effective_batch_size"] == 1
 
 
-@pytest.mark.parametrize("mismatch", ["wheel", "commit", "repository", None])
-def test_symft_verifies_installed_git_identity_even_for_same_version(monkeypatch, mismatch):
-    import json
-
-    from clifft_bench.adapters import _shared as module
-
-    commit = "c" * 40
-    direct_url = {
-        "url": "https://github.com/haoliri0/SOFT.git",
-        "vcs_info": {"vcs": "git", "commit_id": commit},
-    }
-    if mismatch == "commit":
-        direct_url["vcs_info"]["commit_id"] = "d" * 40
-    elif mismatch == "repository":
-        direct_url["url"] = "https://github.com/haoliri0/SymFT_Test.git"
-    monkeypatch.setattr(
-        module,
-        "distribution",
-        lambda _: SimpleNamespace(
-            version="0.1.1",
-            read_text=lambda _: None if mismatch == "wheel" else json.dumps(direct_url),
-        ),
-    )
-    kwargs = {"expected_commit": commit, "source_url": "https://github.com/haoliri0/SOFT"}
-    if mismatch:
-        with pytest.raises(RuntimeError, match="source identity mismatch"):
-            SymftAdapter().verify_installation(**kwargs)
-    else:
-        assert SymftAdapter().verify_installation(**kwargs) == {
-            "installed_source_commit": commit,
-            "installed_direct_url": direct_url,
-        }
-
-
 @pytest.mark.parametrize("dev", [False, True])
 def test_clifft_development_build_requires_full_source_identity(monkeypatch, dev):
     import clifft_bench.adapters.clifft as module

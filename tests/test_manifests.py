@@ -174,6 +174,8 @@ def test_environment_locks_pin_every_requirement() -> None:
         assert requirements
         for requirement in requirements:
             assert "==" in requirement or " @ git+https://" in requirement
+            if not requirements_path.stem.startswith("clifft-"):
+                assert re.search(r" --hash=sha256:[0-9a-f]{64}$", requirement)
             if " @ git+https://" in requirement:
                 assert re.search(r"@[0-9a-f]{40}(?:#|$)", requirement)
 

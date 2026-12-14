@@ -115,9 +115,20 @@ uv run clifft-bench bootstrap release-v1
 
 Bootstrap uses `environments/<implementation-id>.txt` and installs each selected
 implementation once under `.campaign-envs/<implementation-id>/bin/python`, with
-its declared build settings. It checks dependencies, imports, exact versions,
+hash verification for peer wheels. It checks dependencies, imports, exact versions,
 and source identity where required by the adapter. Official setup requires a
 clean committed checkout.
+
+To refresh a peer lock on Linux x86-64 with Python 3.12, edit its `.in` and run
+the following from the repository root with the corresponding filename.
+
+```bash
+input=environments/xtim-4.3.0.in
+python3.12 -m pip install --dry-run --ignore-installed --only-binary=:all: \
+  --report - --quiet -r "$input" | jq -r '.install[] |
+  "\(.metadata.name | ascii_downcase | gsub("_"; "-"))==\(.metadata.version) --hash=sha256:\(.download_info.archive_info.hashes.sha256)"' |
+  sort > "${input%.in}.txt"
+```
 
 For local smoke work, an explicitly selected interpreter can replace the isolated
 environments. For example, the test extra contains Stim:
@@ -300,7 +311,7 @@ environment, bounded preparation, and finalize/commit/push workflow for results.
 
 ## Tsim CPU adapter checks
 
-The maintained Tsim CPU backend uses its pinned source environment:
+The maintained Tsim CPU backend uses its locked wheel environment:
 
 ```bash
 uv run clifft-bench bootstrap tsim-smoke

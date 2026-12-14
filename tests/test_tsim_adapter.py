@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
@@ -8,7 +7,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from clifft_bench.adapters import _shared
 from clifft_bench.adapters.base import Counts, validate_counts
 from clifft_bench.adapters.tsim import TsimAdapter, _PreparedTsim
 from clifft_bench.config import load_suite
@@ -200,10 +198,11 @@ def test_tsim_records_requested_numba_pool(tmp_path, monkeypatch, threads):
         def __init__(self, text):
             assert text == artifact.read_text()
 
-        def compile_detector_sampler(self, *, strategy, seed):
+        def compile_detector_sampler(self, *, strategy, device, seed):
             assert strategy == "active_statevector"
-            return SimpleNamespace(circuit=self, _program=SimpleNamespace(components=[]),
-                                   sample=unexpected_sample)
+            assert device == "cpu"
+            stats = SimpleNamespace(active_width=0, component_widths=(), device=device)
+            return SimpleNamespace(circuit=self, stats=stats, sample=unexpected_sample)
     monkeypatch.setenv("NUMBA_NUM_THREADS", str(threads))
     monkeypatch.setitem(sys.modules, "numba", SimpleNamespace(get_num_threads=lambda: threads))
     monkeypatch.setitem(sys.modules, "tsim", SimpleNamespace(Circuit=Circuit))
@@ -213,25 +212,6 @@ def test_tsim_records_requested_numba_pool(tmp_path, monkeypatch, threads):
         execution={"threads": threads, "postselect": "on", "batch_size": 32},
     )
     assert prepared.runtime_metadata["threads"] == threads
-
-
-@pytest.mark.parametrize("mismatch", ["wheel", "commit", "repository", None])
-def test_tsim_verifies_exact_source_identity(monkeypatch, mismatch):
-    commit = "c" * 40
-    direct = {"url": "https://github.com/QuEraComputing/tsim.git",
-              "vcs_info": {"vcs": "git", "commit_id": commit}}
-    if mismatch == "commit":
-        direct["vcs_info"]["commit_id"] = "d" * 40
-    if mismatch == "repository":
-        direct["url"] = "https://example.com/other"
-    monkeypatch.setattr(_shared, "distribution", lambda _: SimpleNamespace(
-        read_text=lambda _: None if mismatch == "wheel" else json.dumps(direct)))
-    args = {"expected_commit": commit, "source_url": "https://github.com/QuEraComputing/tsim"}
-    if mismatch:
-        with pytest.raises(RuntimeError, match="source identity mismatch"):
-            TsimAdapter().verify_installation(**args)
-    else:
-        assert TsimAdapter().verify_installation(**args)["installed_source_commit"] == commit
 
 
 @pytest.mark.parametrize("workload_id", [

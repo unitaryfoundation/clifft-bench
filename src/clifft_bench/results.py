@@ -355,7 +355,7 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
         if simulator["adapter"] == "tsim" and case["status"] == "success":
             _require(
                 metadata["sampling_backend"] == "active_statevector"
-                and metadata["installed_source_commit"] == simulator["commit_sha"]
+                and metadata["device"] == "cpu"
                 and metadata["trajectory_sharing"] is True,
                 "invalid Tsim runtime provenance",
             )

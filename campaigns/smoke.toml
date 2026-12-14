@@ -42,7 +42,7 @@ postselect = "on"
 id = "surface-d7-smoke-xtim"
 variant_id = "xtim-current"
 workload_id = "surface-code-d7-r7-p1e-3"
-implementation_id = "xtim-4.1.2"
+implementation_id = "xtim-4.3.0"
 shots_per_call = 10000
 
 [cases.execution]
@@ -54,7 +54,7 @@ postselect = "on"
 id = "surface-d7-smoke-xtim-off"
 variant_id = "xtim-current-off"
 workload_id = "surface-code-d7-r7-p1e-3"
-implementation_id = "xtim-4.1.2"
+implementation_id = "xtim-4.3.0"
 shots_per_call = 4096
 
 [cases.execution]
@@ -65,7 +65,7 @@ postselect = "off"
 id = "msc-d3-smoke-xtim"
 variant_id = "xtim-current"
 workload_id = "msc-d3-inject-cultivate-p1e-3"
-implementation_id = "xtim-4.1.2"
+implementation_id = "xtim-4.3.0"
 shots_per_call = 10000
 
 [cases.execution]

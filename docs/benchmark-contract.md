@@ -256,7 +256,7 @@ release wheel; the recorded extension identifies the SIMD implementation used.
 
 ## xtim comparison
 
-Compile xtim 4.1.2 with `compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`.
+Compile xtim 4.3.0 with `compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`.
 The sampler owns its in-memory plans and receives a fresh seed and the worker's
 thread budget per call. Its first full call reports the effective worker count.
 
@@ -278,10 +278,6 @@ Counts use xtim's native Boolean selection mask. Validate attempts, passes,
 discards and early rejections and count the selected observable over survivors.
 Packed sampling returns the native little-endian detector and observable arrays.
 
-The source pin and portable build settings live in `software.toml` and its
-locked environment. Verify the installed PEP 610 repository and commit before
-setup.
-
 ## Correctness and identity
 
 The worker checks circuit metadata and validates each returned result outside
@@ -290,9 +286,10 @@ errors between zero and accepted. Packed output requires the declared byte
 widths, uint8 dtype, and every attempted row; raw evidence retains per-call
 shapes instead of invented counts.
 
-Before compilation, the SymFT adapter verifies the installed package's PEP 610
-Git commit and repository URL against the manifest and records both in runtime
-metadata. A PyPI wheel with the same version string is rejected. SymFT uses its
+For peers, pip verifies the hashes of the published Linux x86-64 CPython 3.12
+wheels and dependencies. Record the loaded Stim extension, SymFT SIMD backend
+and Clifft CPU baseline. Tsim uses Numba JIT. Treat the xtim wheel's CPU
+target as unspecified. SymFT uses its
 legacy CPU counts executor with native automatic sizing. Its opt-in compiled CPU
 executor changes the effective batch capacity and is outside this configuration.
 
@@ -320,15 +317,10 @@ its results change.
 
 ## Tsim active-statevector CPU comparison
 
-`tsim-vs-current` uses the Tsim 1.0.0 source identified in
-[`software.toml`](../software.toml). The adapter checks the installed Git URL
-and complete commit, so installing a same-version release wheel fails
-verification. Dependencies, including Numba/LLVM and zxparam, are locked in
-[`environments/tsim-1.0.0.txt`](../environments/tsim-1.0.0.txt).
-
-Compilation explicitly requests `strategy="active_statevector"`; trajectory
-sharing is always enabled upstream. This is a complex128 CPU implementation;
-it does not need CUDA. The adapter verifies that Numba's pool matches the case's
+Use the PyPI wheel and dependencies locked in
+[`environments/tsim-1.1.0.txt`](../environments/tsim-1.1.0.txt).
+Request `strategy="active_statevector"` and `device="cpu"`, read the sampler's
+public `stats` and verify that Numba's pool matches the case's
 thread budget. Resource limits and preparation/request deadlines also apply.
 There is no fallback to a different Tsim strategy when preparation or sampling fails.
 

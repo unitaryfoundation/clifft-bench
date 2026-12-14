@@ -18,7 +18,7 @@ repetitions = 2
 id = "cultivation-smoke-tsim"
 variant_id = "tsim-current"
 workload_id = "msc-d3-inject-cultivate-p1e-3"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 shots_per_call = 1024
 
 [cases.execution]
@@ -29,7 +29,7 @@ postselect = "on"
 id = "cultivation-smoke-tsim-off"
 variant_id = "tsim-current-off"
 workload_id = "msc-d3-inject-cultivate-p1e-3"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 shots_per_call = 1024
 
 [cases.execution]
@@ -40,7 +40,7 @@ postselect = "off"
 id = "distillation-smoke-tsim"
 variant_id = "tsim-current"
 workload_id = "distillation-15to1-rm15-p1e-3"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 shots_per_call = 1025
 
 [cases.execution]
@@ -51,7 +51,7 @@ postselect = "on"
 id = "distillation-smoke-tsim-off"
 variant_id = "tsim-current-off"
 workload_id = "distillation-15to1-rm15-p1e-3"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 shots_per_call = 1025
 
 [cases.execution]
@@ -62,7 +62,7 @@ postselect = "off"
 id = "coherent-smoke-tsim"
 variant_id = "tsim-current"
 workload_id = "coherent-surface-d5-r5-p1e-3-rz2e-2"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 shots_per_call = 257
 
 [cases.execution]
@@ -73,7 +73,7 @@ postselect = "on"
 id = "coherent-smoke-tsim-off"
 variant_id = "tsim-current-off"
 workload_id = "coherent-surface-d5-r5-p1e-3-rz2e-2"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 shots_per_call = 257
 
 [cases.execution]
@@ -84,7 +84,7 @@ postselect = "off"
 id = "reed-muller-measured-smoke-tsim"
 variant_id = "tsim-current-off"
 workload_id = "reed-muller-measured"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 shots_per_call = 2048
 
 [cases.execution]

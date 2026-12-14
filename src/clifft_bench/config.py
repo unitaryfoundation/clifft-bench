@@ -568,11 +568,5 @@ def validate_software(document: dict) -> None:
         _text(imp["build"]["precision"], "precision")
         _strings(imp["build"]["compiler_flags"], "compiler_flags", nonempty=False)
         if "environment" in imp:
-            _fields(imp["environment"], "import_modules", "install_environment")
+            _fields(imp["environment"], "import_modules")
             _strings(imp["environment"]["import_modules"], "import_modules")
-            env = imp["environment"].get("install_environment", {})
-            if not isinstance(env, dict) or any(
-                not re.fullmatch(r"[A-Z][A-Z0-9_]*", k) or not isinstance(v, str)
-                for k, v in env.items()
-            ):
-                raise ValueError("invalid install environment")

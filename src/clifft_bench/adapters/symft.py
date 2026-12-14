@@ -6,7 +6,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-from clifft_bench.adapters._shared import verify_source_installation
 from clifft_bench.adapters.base import Adapter, Counts, PreparedAdapter
 from clifft_bench.selection import require_all_or_none
 
@@ -44,11 +43,6 @@ class SymftAdapter(Adapter):
         if type(chunk) is not int or chunk < 0:
             raise ValueError("sample_chunk_shots must be a nonnegative integer")
 
-
-    def verify_installation(self, *, expected_commit: str, source_url: str) -> dict[str, Any]:
-        return verify_source_installation(
-            self.name, expected_commit=expected_commit, source_url=source_url
-        )
 
     def prepare(
         self,

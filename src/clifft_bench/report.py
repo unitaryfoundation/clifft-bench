@@ -251,12 +251,18 @@ def review_summary(report: dict) -> str:
     lines += [
         "## Measured implementations",
         "",
-        "| Implementation | Exact version | Commit |",
-        "| --- | --- | --- |",
+        "| Implementation | Exact version | Commit | CPU baseline or backend |",
+        "| --- | --- | --- | --- |",
     ]
     identities = {c["simulator"]["implementation_id"]: c["simulator"] for c in cases}
     for identifier, simulator in identities.items():
-        lines.append(f"| {identifier} | {simulator['version']} | `{simulator['commit_sha']}` |")
+        metadata = next((c["setup"]["runtime_metadata"] for c in cases
+                         if c["simulator"] == simulator and c["setup"]), {})
+        cpu = (metadata.get("cpu_baseline") or metadata.get("simd_backend")
+               or ", ".join(metadata.get("native_extensions", []))
+               or ("Numba JIT" if simulator["adapter"] == "tsim" else "unspecified"))
+        lines.append(f"| {identifier} | {simulator['version']} | "
+                     f"`{simulator['commit_sha']}` | {cpu} |")
     lines += ["", "## Outcomes", "", "| Case | Outcome | Detail |", "| --- | --- | --- |"]
     for case in cases:
         error = case["error"]

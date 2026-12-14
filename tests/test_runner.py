@@ -315,7 +315,7 @@ def test_tsim_worker_records_full_call_warmup_and_manifest_seed(tmp_path):
     metadata = case["setup"]["runtime_metadata"]
     assert metadata["initial_seed"] == run["seed"] - 1
     assert metadata["threads"] == 1
-    assert metadata["installed_source_commit"] == implementation["commit_sha"]
+    assert metadata["device"] == "cpu"
     assert case["first_call_warmup"]["attempted_shots"] == 8
     assert metadata["compile_seconds"] >= 0
 

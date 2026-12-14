@@ -79,7 +79,7 @@ batch_size = "auto"
 
 [[variants]]
 id = "tsim-current"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 workloads = "cpu-release"
 
 [variants.execution]
@@ -89,7 +89,7 @@ batch_size = "auto"
 
 [[variants]]
 id = "xtim-current"
-implementation_id = "xtim-4.1.2"
+implementation_id = "xtim-4.3.0"
 workloads = "cpu-release"
 
 [variants.execution]
@@ -140,7 +140,7 @@ batch_size = "auto"
 
 [[variants]]
 id = "tsim-current-off"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 workloads = "cpu-release"
 
 [variants.execution]
@@ -150,7 +150,7 @@ batch_size = "auto"
 
 [[variants]]
 id = "xtim-current-off"
-implementation_id = "xtim-4.1.2"
+implementation_id = "xtim-4.3.0"
 workloads = "cpu-release"
 
 [variants.execution]
@@ -201,7 +201,7 @@ batch_size = "auto"
 
 [[variants]]
 id = "tsim-current-8c"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 workloads = "cpu-release"
 
 [variants.execution]
@@ -211,7 +211,7 @@ batch_size = "auto"
 
 [[variants]]
 id = "xtim-current-8c"
-implementation_id = "xtim-4.1.2"
+implementation_id = "xtim-4.3.0"
 workloads = "cpu-release"
 
 [variants.execution]
@@ -262,7 +262,7 @@ batch_size = "auto"
 
 [[variants]]
 id = "tsim-current-off-8c"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 workloads = "cpu-release"
 
 [variants.execution]
@@ -272,7 +272,7 @@ batch_size = "auto"
 
 [[variants]]
 id = "xtim-current-off-8c"
-implementation_id = "xtim-4.1.2"
+implementation_id = "xtim-4.3.0"
 workloads = "cpu-release"
 
 [variants.execution]
