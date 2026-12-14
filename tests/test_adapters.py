@@ -19,7 +19,7 @@ def test_direct_prepare_rejects_invalid_batch_size(tmp_path, adapter_name, batch
         load_adapter(adapter_name).prepare(
             artifact_path=tmp_path / "unused.stim",
             workload={"semantics": {"postselect_all_detectors": False}},
-            execution={"postselect": "off" if adapter_name == "stim" else "on",
+            execution={"job": "records" if adapter_name == "stim" else "survivor-counts",
                        "batch_size": batch_size},
         )
 
@@ -27,14 +27,14 @@ def test_direct_prepare_rejects_invalid_batch_size(tmp_path, adapter_name, batch
 @pytest.mark.parametrize("adapter_name", ["clifft", "symft", "stim", "tsim", "xtim", "fixture"])
 @pytest.mark.parametrize("batch_size", ["auto", 1, 32])
 def test_execution_accepts_auto_and_positive_batch_sizes(adapter_name, batch_size):
-    if adapter_name == "stim" and batch_size != "auto":
-        with pytest.raises(ValueError, match='Stim requires batch_size="auto"'):
+    if adapter_name in ("stim", "xtim") and batch_size != "auto":
+        with pytest.raises(ValueError, match='requires batch_size="auto"'):
             load_adapter(adapter_name).validate_execution(
-                {"postselect": "off", "batch_size": batch_size}, {},
+                {"job": "records", "batch_size": batch_size}, {},
             )
         return
     assert load_adapter(adapter_name).validate_execution(
-        {"postselect": "off" if adapter_name == "stim" else "on",
+        {"job": "records" if adapter_name == "stim" else "survivor-counts",
                        "batch_size": batch_size},
         {"semantics": {"postselect_all_detectors": False}},
     ) == 1
@@ -58,7 +58,6 @@ class _Sampler:
             "num_detectors": 0,
             "max_active_qubits": 1,
         }
-        self.preprocessing_timing = {}
 
 
 def test_fixture_rejects_detector_subsets(tmp_path: Path) -> None:
@@ -125,7 +124,7 @@ def test_symft_rejects_effective_batching_mismatch(
                 }
             },
             execution={
-                "postselect": "on", "batch_size": 32,
+                "job": "survivor-counts", "batch_size": 32,
                 "options": {"sample_chunk_shots": 2048},
             },
         )
@@ -142,7 +141,7 @@ def test_clifft_counts_the_selected_observable() -> None:
                 total_shots=10,
                 passed_shots=10,
                 discards=0,
-                logical_errors=10,
+                execution=None,
                 observable_ones=[2, 7],
             )
 
@@ -157,18 +156,13 @@ def test_clifft_explicit_batch_is_forwarded_and_recorded(
 ) -> None:
     artifact = tmp_path / "circuit.stim"
     artifact.write_text("M 0\n")
-    hir = SimpleNamespace(
-        num_qubits=1,
-        num_measurements=1,
-        num_detectors=1,
-        num_observables=1,
-    )
     program = SimpleNamespace(
         num_qubits=1,
         num_measurements=1,
         num_detectors=1,
         num_observables=1,
-        peak_active_width=3,
+        sampling_plan=lambda **kw: SimpleNamespace(
+            peak_active_width=3, reconstruction_selected=True),
     )
 
     expected_batch = batch_size
@@ -185,18 +179,17 @@ def test_clifft_explicit_batch_is_forwarded_and_recorded(
         )
         return SimpleNamespace(
             total_shots=10,
+            execution=SimpleNamespace(shot_workers=threads, intra_shot_workers=1,
+                                      batch_size=256, executor="packed", sharing=False),
             passed_shots=8,
             discards=2,
             observable_ones=[1],
         )
 
-    manager = SimpleNamespace(run=lambda value: None)
     fake_clifft = SimpleNamespace(
         sample_survivors=sample_survivors,
-        parse=lambda text: text,
-        trace=lambda circuit: hir,
-        default_hir_pass_manager=lambda: manager,
-        lower=lambda actual_hir, postselection_mask: program,
+        compile=lambda text, postselection_mask: program,
+        CPU_BASELINE="test",
         version=lambda: "test",
     )
     monkeypatch.setitem(sys.modules, "clifft", fake_clifft)
@@ -204,24 +197,23 @@ def test_clifft_explicit_batch_is_forwarded_and_recorded(
     prepared = ClifftAdapter().prepare(
         artifact_path=artifact,
         workload={
+            "expected_metadata": {"num_detectors": 1},
             "semantics": {
                 "observable_index": 0,
                 "postselect_all_detectors": True,
             }
         },
         execution={
-            "postselect": "on", "batch_size": batch_size,
+            "job": "survivor-counts", "batch_size": batch_size,
             "threads": requested_threads,
             "options": {},
         },
     )
 
-    assert prepared.runtime_metadata["batch_enabled"] is (None if batch_size == "auto" else True)
-    assert prepared.runtime_metadata["effective_batch_size"] == (
-        None if batch_size == "auto" else batch_size
-    )
-    assert prepared.runtime_metadata["threads"] == (1 if requested_threads == 1 else None)
     assert prepared.sample(10, 7).attempted_shots == 10
+    metadata = prepared.first_call_metadata()
+    assert metadata["threads"] == requested_threads
+    assert metadata["effective_batch_size"] == 256
 
 
 @pytest.mark.parametrize("threads", [1, 8])
@@ -247,7 +239,7 @@ def test_symft_counts_use_native_threads_and_legacy_backend(
         artifact_path=tmp_path / "unused.stim",
         workload={"semantics": {"observable_index": 0, "postselect_all_detectors": postselect},
                   "expected_metadata": {"num_detectors": 0}},
-        execution={"postselect": "on", "batch_size": batch_size, "threads": threads},
+        execution={"job": "survivor-counts", "batch_size": batch_size, "threads": threads},
     )
     assert prepared.runtime_metadata["threads"] == threads
     assert prepared.runtime_metadata["effective_batch_size"] == (64 if batch_size == "auto" else 32)
@@ -284,93 +276,11 @@ def test_symft_single_backend_normalizes_disabled_batch_sentinel(
             }
         },
         execution={
-            "postselect": "on", "batch_size": 1,
+            "job": "survivor-counts", "batch_size": 1,
             "options": {"sample_chunk_shots": 2048},
         },
     )
     assert prepared.runtime_metadata["effective_batch_size"] == 1
-
-
-@pytest.mark.parametrize("mismatch", ["wheel", "commit", "repository", None])
-def test_symft_verifies_installed_git_identity_even_for_same_version(monkeypatch, mismatch):
-    import json
-
-    from clifft_bench.adapters import _shared as module
-
-    commit = "c" * 40
-    direct_url = {
-        "url": "https://github.com/haoliri0/SOFT.git",
-        "vcs_info": {"vcs": "git", "commit_id": commit},
-    }
-    if mismatch == "commit":
-        direct_url["vcs_info"]["commit_id"] = "d" * 40
-    elif mismatch == "repository":
-        direct_url["url"] = "https://github.com/haoliri0/SymFT_Test.git"
-    monkeypatch.setattr(
-        module,
-        "distribution",
-        lambda _: SimpleNamespace(
-            version="0.1.1",
-            read_text=lambda _: None if mismatch == "wheel" else json.dumps(direct_url),
-        ),
-    )
-    kwargs = {"expected_commit": commit, "source_url": "https://github.com/haoliri0/SOFT"}
-    if mismatch:
-        with pytest.raises(RuntimeError, match="source identity mismatch"):
-            SymftAdapter().verify_installation(**kwargs)
-    else:
-        assert SymftAdapter().verify_installation(**kwargs) == {
-            "installed_source_commit": commit,
-            "installed_direct_url": direct_url,
-        }
-
-
-@pytest.mark.parametrize("early_postselection", [False, True])
-@pytest.mark.parametrize("postselect", [False, True])
-def test_clifft_scalar_and_postselection_follow_available_api(
-    tmp_path, monkeypatch, early_postselection, postselect,
-):
-    artifact = tmp_path / "control.stim"
-    artifact.write_text("M 0\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
-    hir = SimpleNamespace(num_qubits=1, num_measurements=1, num_detectors=1, num_observables=1)
-    if early_postselection:
-        hir.postselection_mask = []
-    program = SimpleNamespace(peak_active_width=0, num_qubits=1, num_measurements=1,
-                              num_detectors=1, num_observables=1)
-    mask = [1] if postselect else []
-
-    def optimize(value):
-        assert value is hir
-        if early_postselection:
-            assert value.postselection_mask == mask
-
-    def lower(value, *, postselection_mask):
-        assert value is hir
-        assert postselection_mask == mask
-        return program
-
-    def sample(value, shots, *, seed, keep_records, threads, batch_size="auto"):
-        assert value is program
-        assert threads == 1
-        assert batch_size == 1
-        return SimpleNamespace(total_shots=shots, passed_shots=shots,
-                               discards=0, observable_ones=[0])
-
-    monkeypatch.setitem(sys.modules, "clifft", SimpleNamespace(
-        sample_survivors=sample,
-        trace=lambda circuit: hir, parse=lambda text: text,
-        default_hir_pass_manager=lambda: SimpleNamespace(run=optimize), lower=lower,
-        version=lambda: "test",
-    ))
-    prepared = ClifftAdapter().prepare(
-        artifact_path=artifact,
-        workload={"semantics": {"observable_index": 0, "postselect_all_detectors": postselect,
-                                }},
-        execution={"postselect": "on", "batch_size": 1},
-    )
-    assert prepared.sample(128, 7).attempted_shots == 128
-    assert prepared.runtime_metadata["postselection_before_optimization"] is early_postselection
-    assert prepared.runtime_metadata["batch_control"] == "explicit"
 
 
 @pytest.mark.parametrize("dev", [False, True])

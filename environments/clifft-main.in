@@ -1,0 +1,2 @@
+clifft @ git+https://github.com/unitaryfoundation/clifft.git@86d1c3db768b6acb741758089731119a2633b37a
+numpy==2.5.4

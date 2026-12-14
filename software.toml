@@ -14,13 +14,9 @@ dependency_distributions = ["numpy"]
 [implementations.environment]
 import_modules = ["symft"]
 
-[implementations.environment.install_environment]
-SYMFT_PY_NATIVE = "1"
-SYMFT_PY_ENABLE_CUDA = "0"
-
 [implementations.build]
 precision = "complex-fp64"
-compiler_flags = ["SYMFT_PY_NATIVE=1"]
+compiler_flags = []
 
 [[implementations]]
 id = "stim-1.16.0"
@@ -41,35 +37,31 @@ precision = "binary-stabilizer"
 compiler_flags = []
 
 [[implementations]]
-id = "xtim-4.1.2"
+id = "xtim-4.3.0"
 name = "xtim"
 adapter = "xtim"
 distribution = "xtim"
-version = "4.1.2"
-source_tag = "v4.1.2"
-commit_sha = "b6dc0302604c4faf59a7b753004fddb42cb8d615"
+version = "4.3.0"
+source_tag = "v4.3.0"
+commit_sha = "75780cfc4ffca942a1d1a0e51ee7c0941aac9fe0"
 source_url = "https://github.com/ikim-quantum/xtim"
 dependency_distributions = ["numpy", "stim"]
 
 [implementations.environment]
 import_modules = ["xtim", "stim"]
 
-[implementations.environment.install_environment]
-QECCORE_PORTABLE = "1"
-CXXFLAGS = "-include cstdint"
-
 [implementations.build]
 precision = "complex-fp64"
-compiler_flags = ["-O3", "-funroll-loops", "QECCORE_PORTABLE=1", "CXXFLAGS=-include cstdint"]
+compiler_flags = []
 
 [[implementations]]
-id = "tsim-1.0.0"
+id = "tsim-1.1.0"
 name = "Tsim"
 adapter = "tsim"
 distribution = "bloqade-tsim"
-version = "1.0.0"
-commit_sha = "136bcc6bec7edba88bbb28152da05e33d17f77d0"
-source_tag = "v1.0.0"
+version = "1.1.0"
+commit_sha = "0366e40e1d5ad6801e4bc193c50cf2185a765dc5"
+source_tag = "v1.1.0"
 source_url = "https://github.com/QuEraComputing/tsim"
 dependency_distributions = ["numpy", "numba", "llvmlite", "zxparam", "stim", "jax", "jaxlib", "equinox"]
 
@@ -81,13 +73,13 @@ precision = "complex-fp64"
 compiler_flags = []
 
 [[implementations]]
-id = "clifft-0.13.0"
+id = "clifft-0.14.0"
 name = "Clifft"
 adapter = "clifft"
 distribution = "clifft"
-version = "0.13.0"
-commit_sha = "9b9091c8267321e2a2fd967f0674a65e4baf0e38"
-source_tag = "v0.13.0"
+version = "0.14.0"
+commit_sha = "4d72003d6351cbf4f5ce3562b62ad82a3496592b"
+source_tag = "v0.14.0"
 source_url = "https://github.com/unitaryfoundation/clifft"
 dependency_distributions = ["numpy"]
 
@@ -99,14 +91,12 @@ precision = "complex-fp64"
 compiler_flags = []
 
 [[implementations]]
-id = "clifft-0.14.0rc3"
+id = "clifft-main"
 name = "Clifft"
 adapter = "clifft"
 distribution = "clifft"
-version = "0.14.0rc3"
-display_version = "0.14.0"
-commit_sha = "fc333207e051f453bb984d394311564a21aeaf17"
-source_tag = "v0.14.0rc3"
+version = "0.14.1.dev37+g86d1c3db7"
+commit_sha = "86d1c3db768b6acb741758089731119a2633b37a"
 source_url = "https://github.com/unitaryfoundation/clifft"
 dependency_distributions = ["numpy"]
 
@@ -116,16 +106,3 @@ import_modules = ["clifft"]
 [implementations.build]
 precision = "complex-fp64"
 compiler_flags = []
-
-[option_presets]
-
-[option_presets.clifft-scheduled]
-adapter = "clifft"
-
-[option_presets.clifft-scheduled.options]
-
-[option_presets.clifft-scheduled.options.scheduler]
-beam_width = 8
-search_budget = 16.0
-noise_transparent = true
-sink_neutral_rotations = true

@@ -102,19 +102,12 @@ def test_unconditioned_ideal_output_is_maximally_mixed(distance):
 
 
 def _sample(adapter, distance, text, shots, tmp_path):
-    module = pytest.importorskip(adapter)
-    if adapter == "clifft" and not hasattr(module, "SamplingExecution"):
-        if distance == 9:
-            pytest.skip("d9 requires the new default compiler")
-        # The 0.13 baseline exposes unpacked syndromes for conformance.
-        program = module.compile(text)
-        result = module.sample(program, shots, seed=91, threads=1, batch_size=1)
-        return result.detectors, result.observables
+    pytest.importorskip(adapter)
     path = tmp_path / "cain.stim"
     path.write_text(text)
-    prepared = load_adapter(adapter, module.version() if adapter == "clifft" else None).prepare(
+    prepared = load_adapter(adapter).prepare(
         artifact_path=path, workload=_workload(distance),
-        execution={"postselect": "off", "batch_size": "auto"}, seed=91,
+        execution={"job": "records", "batch_size": "auto"}, seed=91,
     )
     layout = _layout(text)
     for key in _workload(distance)["expected_metadata"]:

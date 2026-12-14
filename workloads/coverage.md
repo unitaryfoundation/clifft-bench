@@ -6,11 +6,8 @@ The coverage smoke profile exercises these inputs and the fold-transversal and
 Cain circuits with bounded calls. The corpus also preserves the unverified d7
 proxy and its original provenance.
 
-Postselection on/off uses the same canonical circuit, digest, noise, and public
-call size. Cases select the mode explicitly; on returns survivor counts and off
-returns all packed detector/observable rows. These compare whole workflows and
-do not isolate postselection cost. Unsupported pinned endpoints remain explicit
-outcomes. Modes and supported circuit adapters are declared in `workloads.toml`.
+All jobs use the same circuit, digest, noise and public call size. The supported
+jobs and circuit adapters are declared in `workloads.toml`.
 
 ## Cultivation sources and semantics
 
@@ -41,8 +38,7 @@ or fidelity estimation. Escape detectors are sampled but do not reject a shot.
 Clifft receives this same mask before HIR passes and during lowering. Tsim
 receives it at sampling, then counts observable ones among native survivors.
 SymFT supports all-detector selection. Stim has no native survivor endpoint.
-xtim accepts detector masks, but its raw reference parity for this circuit is
-unverified, so both modes report an unsupported outcome. Licenses and attribution are in
+xtim applies the same detector mask to both survivor jobs. Licenses and attribution are in
 [`NOTICE-cultivation-coverage`](circuits/NOTICE-cultivation-coverage).
 
 To reproduce the d5 bytes and mask in a separate generator environment:

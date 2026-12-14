@@ -2,7 +2,7 @@ suite_version = "0.3.0"
 
 [[workloads]]
 id = "msc-d3-inject-cultivate-p1e-3"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "magic-state-cultivation"
 description = "Distance-3 injection and cultivation circuit with circuit-level Pauli noise."
 compatible_adapters = ["clifft", "symft", "xtim", "tsim"]
@@ -18,7 +18,6 @@ physical_error_rate = 0.001
 stages = ["injection", "cultivation"]
 
 [workloads.semantics]
-raw_zero_reference = { on = "clifft", off = "clifft" }
 observable_index = 0
 postselect_all_detectors = true
 
@@ -37,7 +36,7 @@ notes = "Byte-for-byte copy of the paper workload."
 
 [[workloads]]
 id = "msc-d5-inject-cultivate-p1e-3"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "magic-state-cultivation"
 description = "Distance-5 injection and cultivation circuit with circuit-level Pauli noise."
 compatible_adapters = ["clifft", "symft", "xtim", "tsim"]
@@ -53,7 +52,6 @@ physical_error_rate = 0.001
 stages = ["injection", "cultivation"]
 
 [workloads.semantics]
-raw_zero_reference = { on = "clifft", off = "clifft" }
 observable_index = 0
 postselect_all_detectors = true
 
@@ -72,7 +70,7 @@ notes = "Byte-for-byte copy of the paper workload."
 
 [[workloads]]
 id = "surface-code-d7-r7-p1e-3"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "surface-code-memory"
 description = "Rotated surface-code memory-Z circuit at distance 7 for 7 rounds."
 compatible_adapters = ["clifft", "symft", "stim", "xtim", "tsim"]
@@ -89,7 +87,6 @@ physical_error_rate = 0.001
 basis = "Z"
 
 [workloads.semantics]
-raw_zero_reference = { on = "stim", off = "stim" }
 observable_index = 0
 postselect_all_detectors = true
 
@@ -108,7 +105,7 @@ notes = "Byte-for-byte copy of the paper workload."
 
 [[workloads]]
 id = "distillation-color-code-85q-p5e-2"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "magic-state-distillation"
 description = "85-qubit logical magic-state distillation circuit using five [17,1,5] color-code blocks."
 compatible_adapters = ["clifft", "symft", "tsim"]
@@ -142,7 +139,7 @@ notes = "Byte-for-byte copy of the paper workload; the benchmark contract select
 
 [[workloads]]
 id = "coherent-surface-d3-r1-p1e-3-rz2e-2"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "coherent-noise-surface-code"
 description = "Distance-3 surface-code circuit with one round of coherent Z over-rotation noise."
 compatible_adapters = ["clifft", "symft", "tsim"]
@@ -176,7 +173,7 @@ notes = "Byte-for-byte copy of the paper workload."
 
 [[workloads]]
 id = "coherent-surface-d3-r3-p1e-3-rz2e-2"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "coherent-noise-surface-code"
 description = "Distance-3 surface-code circuit with three rounds of coherent Z over-rotation noise."
 compatible_adapters = ["clifft", "symft", "tsim"]
@@ -211,7 +208,7 @@ notes = "Byte-for-byte copy of the paper workload."
 
 [[workloads]]
 id = "coherent-surface-d5-r1-p1e-3-rz2e-2"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "coherent-noise-surface-code"
 description = "Distance-5 surface-code circuit with one round of coherent Z over-rotation noise."
 compatible_adapters = ["clifft", "symft", "tsim"]
@@ -245,7 +242,7 @@ notes = "Byte-for-byte copy of the paper workload."
 
 [[workloads]]
 id = "coherent-surface-d5-r5-p1e-3-rz2e-2"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "coherent-noise-surface-code"
 description = "Distance-5 surface-code circuit with five rounds of coherent Z over-rotation noise."
 compatible_adapters = ["clifft", "symft", "tsim"]
@@ -280,7 +277,7 @@ notes = "Byte-for-byte copy of the paper workload."
 
 [[workloads]]
 id = "quantum-volume-q10-seed42-all-observables"
-postselect_modes = ["off"]
+jobs = ["records"]
 family = "quantum-volume"
 description = "Fixed depth-10 Quantum Volume circuit on 10 qubits, transpiled to CX and U3 gates, with every terminal measurement declared as an observable."
 compatible_adapters = ["clifft", "symft", "tsim"]
@@ -315,7 +312,7 @@ notes = "Generated with Qiskit 2.5.1 and seed 42; one OBSERVABLE_INCLUDE(k) per 
 
 [[workloads]]
 id = "quantum-volume-q20-seed42-all-observables"
-postselect_modes = ["off"]
+jobs = ["records"]
 family = "quantum-volume"
 description = "Fixed depth-20 Quantum Volume circuit on 20 qubits, transpiled to CX and U3 gates, with every terminal measurement declared as an observable."
 compatible_adapters = ["clifft", "symft", "tsim"]
@@ -350,7 +347,7 @@ notes = "Generated with Qiskit 2.5.1 and seed 42; one OBSERVABLE_INCLUDE(k) per 
 
 [[workloads]]
 id = "draper-adder-m16-basis-all-observables"
-postselect_modes = ["off"]
+jobs = ["records"]
 family = "prepared-basis-arithmetic"
 description = "Fixed-input 16-bit Draper QFT adder on 32 qubits, without noise or postselection, with every terminal measurement declared as an observable."
 compatible_adapters = ["clifft", "tsim"]
@@ -389,7 +386,7 @@ notes = "Generated with MQT Bench 2.3.0 and Qiskit 2.5.2 at optimization level 0
 
 [[workloads]]
 id = "distillation-15to1-rm15-p1e-3"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "magic-state-distillation"
 description = "15-to-1 [[15,1,3]] Reed-Muller T-state distillation with T-gate Z noise and ideal output verification."
 compatible_adapters = ["clifft", "symft", "xtim", "tsim"]
@@ -406,7 +403,6 @@ noise_model = "independent Z after each physical T; ideal preparation, checks, a
 readout = "inverse transversal T followed by logical X parity"
 
 [workloads.semantics]
-raw_zero_reference = { on = "clifft", off = "clifft" }
 observable_index = 0
 postselect_all_detectors = true
 
@@ -425,10 +421,10 @@ notes = "Preserve all source instructions except the two PAULI_EXPECTATION decla
 
 [[workloads]]
 id = "bt27-direct-x"
-postselect_modes = ["off"]
+jobs = ["records"]
 family = "code-switching"
 description = "Noiseless BT27 code switching on 135 qubits with direct logical-X readout."
-compatible_adapters = ["clifft", "xtim"]
+compatible_adapters = ["clifft", "tsim", "xtim"]
 shots_per_call = 16384
 
 [workloads.artifact]
@@ -458,7 +454,7 @@ notes = "Merlin generator 097380fac1a3968ca47925146e211fe990f4c396, p_phys=0, ta
 
 [[workloads]]
 id = "bt81-direct-x"
-postselect_modes = ["off"]
+jobs = ["records"]
 family = "code-switching"
 description = "Noiseless BT81 code switching on 405 qubits with direct logical-X readout."
 compatible_adapters = ["clifft", "xtim"]
@@ -491,7 +487,7 @@ notes = "Unmodified direct-X fixture from the same Merlin generator as BT27; no 
 
 [[workloads]]
 id = "reed-muller-measured"
-postselect_modes = ["off"]
+jobs = ["records"]
 family = "reed-muller"
 description = "Measured 15-qubit Reed-Muller preparation, feedback, transversal T, and logical-X readout."
 compatible_adapters = ["clifft", "symft", "tsim", "xtim"]
@@ -524,7 +520,7 @@ notes = "Remove EXP_VAL declarations; retain all preparation, feedback, T gates,
 
 [[workloads]]
 id = "msc-d7-proxy-unverified-p1e-3"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "msc-performance-proxy"
 description = "Unverified distance-7 MSC-like performance proxy; not a validated cultivation protocol."
 compatible_adapters = ["clifft", "symft", "tsim"]
@@ -558,10 +554,10 @@ notes = "Unmodified public performance proxy; source README explicitly disclaims
 
 [[workloads]]
 id = "msc-full-d5-cultivation-selected-p1e-3"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "magic-state-cultivation-full"
 description = "Full d5 T-state cultivation through d15 escape, selecting only the 107 cultivation-stage detectors."
-compatible_adapters = ["clifft", "tsim", "xtim", "symft"]
+compatible_adapters = ["clifft", "tsim", "xtim"]
 shots_per_call = 16384
 
 [workloads.artifact]
@@ -597,10 +593,10 @@ notes = "Generated by make_d5_end2end(0.001), without EXP_VAL probes, using the 
 
 [[workloads]]
 id = "fold-transversal-d3-p1e-3"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "magic-state-cultivation"
 description = "Terminated fold-transversal d3 native-T core with ideal logical H_XY readout."
-compatible_adapters = ["clifft", "tsim", "xtim"]
+compatible_adapters = ["clifft", "tsim"]
 shots_per_call = 262144
 
 [workloads.artifact]
@@ -630,7 +626,7 @@ notes = "Generated by workloads/generate_fold_transversal.py. Unitary injection 
 
 [[workloads]]
 id = "fold-transversal-d5-p1e-3"
-postselect_modes = ["on", "off"]
+jobs = ["survivor-counts", "survivor-records", "records"]
 family = "magic-state-cultivation"
 description = "Fold-transversal d5 native-T reconstruction with ideal logical H_XY readout."
 compatible_adapters = ["clifft", "tsim", "xtim"]
@@ -663,7 +659,7 @@ notes = "Generated by workloads/generate_fold_transversal.py. Explicit native-T 
 
 [[workloads]]
 id = "cain-15to1-d5-p1e-3"
-postselect_modes = ["off"]
+jobs = ["records"]
 family = "magic-state-distillation"
 description = "Cain d5 T-state distillation circuit with raw terminal logical-X readout."
 compatible_adapters = ["clifft", "tsim", "xtim"]
@@ -696,7 +692,7 @@ notes = "Generated by workloads/generate_cain_distillation.py: 15 injection S ga
 
 [[workloads]]
 id = "cain-15to1-d9-p1e-3"
-postselect_modes = ["off"]
+jobs = ["records"]
 family = "magic-state-distillation"
 description = "Cain d9 T-state distillation circuit with raw terminal logical-X readout."
 compatible_adapters = ["clifft", "tsim", "xtim"]
@@ -747,17 +743,4 @@ cpu-release = [
   "fold-transversal-d5-p1e-3",
   "cain-15to1-d5-p1e-3",
   "cain-15to1-d9-p1e-3",
-]
-
-# When 0.14 replaces the slow 0.13.0 fold d5 baseline, switch back to cpu-release and remove this group and its test exception.
-previous-clifft-survivors = [
-  "msc-d3-inject-cultivate-p1e-3",
-  "msc-d5-inject-cultivate-p1e-3",
-  "surface-code-d7-r7-p1e-3",
-  "distillation-color-code-85q-p5e-2",
-  "coherent-surface-d3-r3-p1e-3-rz2e-2",
-  "coherent-surface-d5-r5-p1e-3-rz2e-2",
-  "distillation-15to1-rm15-p1e-3",
-  "msc-full-d5-cultivation-selected-p1e-3",
-  "fold-transversal-d3-p1e-3",
 ]

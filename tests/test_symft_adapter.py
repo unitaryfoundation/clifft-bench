@@ -33,7 +33,7 @@ def prepare(tmp_path, text, *, batch=1, observable=0):
             }
         },
         execution={
-            "postselect": "on", "batch_size": batch,
+            "job": "survivor-counts", "batch_size": batch,
             "options": {"sample_chunk_shots": 0 if batch == "auto" else 2048},
         },
     )
@@ -63,7 +63,5 @@ def test_survivor_counts_match_exact_noisy_law(
 
 
 def test_packed_output_is_unsupported_before_import():
-    from clifft_bench.adapters.base import UnsupportedConfiguration
-
-    with pytest.raises(UnsupportedConfiguration, match="postselect=off"):
-        SymftAdapter().validate_execution({"postselect": "off", "batch_size": "auto"}, {})
+    with pytest.raises(ValueError, match="job=records"):
+        SymftAdapter().validate_execution({"job": "records", "batch_size": "auto"}, {})
