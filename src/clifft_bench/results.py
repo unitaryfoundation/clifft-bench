@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from clifft_bench.adapters import load_adapter
-from clifft_bench.adapters.base import JOBS, UNSUPPORTED_ERROR_TYPES, Counts, validate_counts
+from clifft_bench.adapters.base import JOBS, Counts, validate_counts
 from clifft_bench.selection import detector_mask
 from clifft_bench.system import thread_environment
 
@@ -251,13 +251,8 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
              and execution["job"] in JOBS
              and execution["job"] == contract["execution"]["job"],
              "invalid selection contract")
-    _require(case["status"] in {"success", "error", "unsupported", "interrupted"},
+    _require(case["status"] in {"success", "error", "interrupted"},
              "no terminal case outcome")
-    if case["status"] == "unsupported":
-        _require(case["setup"] is None and not case["samples"]
-                 and case["error"]["phase"] == "setup"
-                 and case["error"]["type"] in UNSUPPORTED_ERROR_TYPES,
-                 "unsupported case must retain its setup rejection")
     if case["status"] == "success":
         _require(case["error"] is None, "successful case has an error")
         _require(
@@ -301,8 +296,7 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
     if setup is None:
         _require(
             case["status"] == "interrupted"
-            or (case["status"] in {"error", "unsupported"}
-                and case["error"]["phase"] == "setup"),
+            or (case["status"] == "error" and case["error"]["phase"] == "setup"),
             "missing setup evidence",
         )
     else:
@@ -362,6 +356,11 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
         _require(execution["batch_size_effective"] == (
             min(capacity, execution["shots_per_call"]) if capacity is not None else None
         ), "effective batch differs from native capacity")
+        if simulator["adapter"] == "xtim":
+            _require(metadata["sampling_backend"] in ("xdem", "twirl"), "invalid xtim route")
+            if execution["memory_limit_bytes"]:
+                _require(metadata["max_state_bytes"] == execution["memory_limit_bytes"],
+                         "xtim state limit differs from worker limit")
         if simulator["adapter"] == "tsim" and case["status"] == "success":
             _require(
                 metadata["sampling_backend"] == "active_statevector"

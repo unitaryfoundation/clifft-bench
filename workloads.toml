@@ -424,7 +424,7 @@ id = "bt27-direct-x"
 jobs = ["records"]
 family = "code-switching"
 description = "Noiseless BT27 code switching on 135 qubits with direct logical-X readout."
-compatible_adapters = ["clifft", "xtim"]
+compatible_adapters = ["clifft", "tsim", "xtim"]
 shots_per_call = 16384
 
 [workloads.artifact]
