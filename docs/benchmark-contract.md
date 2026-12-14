@@ -12,27 +12,49 @@ have fully settled.
 
 One attempted shot is one complete circuit execution. Throughput always uses
 attempted shots as the numerator. Each canonical workload declares
-`postselect_modes`; each case chooses `execution.postselect`:
+`jobs`. Each case chooses one `execution.job`.
 
-- **Postselection on — survivor counts:** return attempted, accepted, discarded,
-  and selected-observable logical-error counts. `postselect_all_detectors=true`
-  selects every detector; otherwise `postselection_detector_indices` selects a
-  nonempty sorted unique subset. Selected raw detector parities must be zero.
-- **Postselection off — packed detector and observable samples:** return the native
-  `(detectors, observables)` tuple of little-endian `b8` arrays, with `uint8` dtype,
-  one row per attempted shot, and `ceil(num_columns / 8)` bytes per row. Ignore
-  the workload's selection mask. No Python parity correction, filtering, or
-  count reduction occurs in the timed call. Validate shapes/dtypes afterward.
+- `records` returns all packed detector and observable rows, ignoring the mask.
+- `survivor-records` returns only the packed rows that passed the mask.
+- `survivor-counts` returns attempts, accepts, discards and selected observable
+  ones among survivors. Clifft and SymFT provide native counts. Tsim and xtim
+  derive them from survivor rows inside the sampling timer.
 
-Both endpoints use raw measurement-record parity, without reference correction.
-They compare complete available workflows; their difference does not isolate
-postselection cost. Clifft, SymFT, Tsim, and xtim have native counts endpoints.
-Clifft, Tsim, and xtim support detector subsets. Clifft 0.14, Tsim, Stim,
-and xtim support packed sampling. Stim and xtim require verified raw
-reference parity for their reference-relative output.
-An unavailable xtim reference circuit, unsupported endpoint, or unsupported
-thread budget is recorded as `unsupported`. Other setup rejections fail the
-command so unexpected coverage losses are visible in CI.
+Survivors have zero raw parity on every selected detector. Select all with
+`postselect_all_detectors=true` or a sorted, unique, nonempty subset with
+`postselection_detector_indices`. Packed outputs are little-endian `uint8`
+arrays with `ceil(num_columns / 8)` bytes per row. Check dtypes, widths and
+row counts after each call outside the timer. Compare only like jobs.
+
+Clifft, Tsim and xtim support all three jobs and detector subsets. SymFT
+supports counts with all detectors selected. Stim provides single-core records
+for Clifford inputs. The manifest defines eligibility. Reject invalid job and
+core combinations when loading it. Runtime refusals, timeouts and resource
+failures count as failed measurements.
+
+## Pair checks
+
+Compare each peer to current Clifft and current to previous Clifft separately.
+For records, unpack the first full call outside the timer and count ones in every
+detector and observable. For survivor records also compare acceptance. For
+counts, pool the existing timed attempts, accepts and selected observable ones
+and compare acceptance and the observable rate conditional on acceptance.
+A zero denominator leaves that rate untested. Retain counts to show how much
+evidence rare events have.
+
+For each rate, condition on the pooled number of ones. Under the equal-rate
+hypothesis with independent shots, the smaller sample is a draw without
+replacement. For its size n, observed rate q and pooled rate p, use the
+two-sided bound `2 exp(-n KL(q || p))` with binary relative entropy.
+Apply Bonferroni at 1% over the channels of that pair. This conservative
+screen checks for gross mismatches on records-only circuits, especially QV
+q20 with 32 shots. Core budgets share a seed and can repeat the same evidence.
+Marginals cannot establish joint laws or detect duplicated random streams.
+
+A flagged pair is `disagrees`. Withhold its comparison and peer marker.
+Investigate with a fresh seed and a larger call before publication. A flag
+does not identify which implementation is responsible. Keep both raw runs.
+Recheck reused peers against the new Clifft samples within the same release.
 
 ## Release workload selection
 
@@ -55,9 +77,8 @@ Repeated QV sampling measures a different question from the optional
 Reports distinguish recorded failures, unsupported adapter pairings, and
 unmeasured combinations. Failed cases have no plotted throughput.
 
-The static throughput figures split by output mode (`simulator-throughput-packed`
-for postselection off and `simulator-throughput-survivors` for postselection on),
-laying out 1-core and 8-core budgets side by side with shared circuit labels and
+The static throughput figures split by job, laying out 1-core and 8-core
+budgets side by side with shared circuit labels and
 thematic bands for magic-state preparation; surface-code memory and coherent noise;
 arithmetic and code switching; and Quantum Volume. Each thematic band has an
 independent logarithmic axis with its own throughput ticks, while the x-axis caption
@@ -66,12 +87,12 @@ band; absolute labels remain comparable across bands. Within each theme, circuit
 follow a stable family and size order, independent of measured speed. Each rate is
 directly labeled; short circuit names and consistent simulator colors and shapes aid
 comparison. When peer comparisons are present, circuits with no peer measurements
-(such as `BT27` and `BT81`) are omitted from the static peer-comparison PNGs while
+are omitted from the static peer-comparison PNGs while
 remaining in `raw.json`, `cases.csv`, `review.md`, and `simulator-throughput.json`.
 The unverified cultivation proxy and bulk-call variants stay in the detailed tables
 rather than the main figures. Unsupported pairings have no marker; failed and
 unmeasured cases are labeled. Every selected case and declared comparison remains in
-the review tables. Call sizes and postselection modes are in `cases.csv`; exact
+the review tables. Call sizes and jobs are in `cases.csv`; exact
 masks remain in `raw.json`.
 
 Release figures lay out 1-core and 8-core budgets side by side sharing one y-axis of
@@ -87,7 +108,7 @@ the review tables and `cases.csv`.
 
 `report/simulator-throughput.json` is a derived presentation of the same validated
 throughput view as the PNGs, including explicitly selected retained peers. Its
-`format` is `clifft-bench/throughput/v2`. It is regenerated from raw evidence;
+`format` is `clifft-bench/throughput/v3`. It is regenerated from raw evidence;
 consumers must not treat it as a second authoritative result or join campaigns
 themselves. This is the data interface for the
 [Clifft docs widget](https://github.com/unitaryfoundation/clifft/issues/659).
@@ -95,7 +116,7 @@ themselves. This is the data interface for the
 - `panels` and their `rows` preserve the figure's selection and order. Each panel
   has its own logarithmic `x_limits`. Rows identify the workload and baseline
   variant, display label (including multi-core budgets), circuit digest, and
-  selection `semantics` and explicit `postselect` endpoint.
+  selection `semantics` and explicit `job` endpoint.
 - Each row's `values` follows the simulator order in `series`. Values include
   the attempted-shot rate median and median absolute deviation (both in shots/s),
   sample count, shots per call, effective batch size, `threads_requested`,
@@ -106,11 +127,14 @@ themselves. This is the data interface for the
   uniquely match in implementation, circuit, output, call size, batching,
   simulator options, memory limit, and measurement settings. Other values are null.
   MAD describes sample dispersion. It does not estimate a confidence interval.
-- `outcome` is `measured`, a recorded failure status, `unsupported`, or
-  `not measured`. Failed and absent cases have null rates and dispersion; missing
-  metadata is null rather than zero. Unsupported cases remain in the export for
-  accessible explanation but have no plotted marker. Recorded failures retain
-  their error detail. Missing cases have null case/source identifiers.
+- `outcome` is `measured`, `out of scope`, `failed`, `disagrees`, or
+  `not measured` for an absent measurement. Only measured points show rates.
+  Errors and disagreements have details. Each point includes event totals
+  for the check and the count method where applicable.
+- `coverage` counts pair outcomes for each peer, job and core budget. A win
+  means a higher Clifft median on an eligible pair in the same execution.
+  Label derived counts on the peer. Failure on either side fails the pair.
+  Ties do not count as wins. A reused peer has no win count.
 - `series` supplies variant and exact simulator identities, semantic marker
   names (`circle`, `square`, `diamond`, `triangle`, filled `plus`), and light/dark
   colors. `themes` supplies the matching background, foreground, and grid colors.
@@ -142,7 +166,7 @@ Each case uses one fresh worker and one measurement sampler:
 
 Compilation, first-call time, call size, and subsequent throughput are reported
 separately; do not extrapolate finite-shot turnaround. Native output allocation
-and the on endpoint's count reduction remain inside sampling timers. Correctness checks are untimed for
+and derived count reduction remain inside sampling timers. Correctness checks are untimed for
 throughput. Deadlines apply to every phase; failures retain their phase and
 completed evidence without a throughput value.
 
@@ -168,11 +192,12 @@ collection commands belong in the [maintainer workflow](../CONTRIBUTING.md#refer
 
 Cases execute serially in manifest order. Every case gets a fresh worker
 process using the Python environment recorded for its implementation.
+Release campaigns allow five minutes for setup and ten minutes for each
+subsequent worker request, including each timed repetition.
 `execution.threads` is 1 (default) or 8. Before imports, workers set
 `OMP_NUM_THREADS` and `NUMBA_NUM_THREADS` to that budget; BLAS, NumExpr,
 Accelerate, and XLA remain serial. Clifft, Tsim, xtim and SymFT's legacy counts backend
-support both budgets. Stim supports one core. Unsupported thread budgets are
-recorded before resource allocation.
+support both budgets. Stim supports one core.
 
 Before imports, Linux workers pin one logical CPU per distinct `(socket, core)`
 within the allowed mask, starting at `--cpu`. Setup fails if topology is missing
@@ -211,22 +236,21 @@ system entropy backed by hardware entropy when available.
 Maintained campaigns set `batch_size="auto"`; there is no harness search.
 Adapters request Clifft's `"auto"`, Tsim's `None`, and SymFT's `batch=True`,
 `batch_size=0`, `sample_chunk_shots=0`. Stim and xtim receive each full public call
-without harness chunking. Positive integer overrides remain available for focused
-checks; they specify internal capacity for Clifft/SymFT/Tsim and output chunks for
-xtim's counts endpoint. Its packed endpoint receives the complete public call. SymFT uses `cpu_backend="legacy"` for both core budgets.
+without harness chunking. Focused checks can set positive integer capacities
+for Clifft, SymFT and Tsim. SymFT uses `cpu_backend="legacy"` for both budgets.
 
 `batch_size_effective` records a reported native capacity, capped at the public
 call size, or null if unavailable. Automatic capacity is not inferred from the
-request. The campaign uses one `shots_per_call` per circuit across both outputs,
+request. The campaign uses one `shots_per_call` per circuit across jobs,
 physical-core budgets and compared implementations.
 
 ## Compiler configuration
 
 Each Clifft version uses its public default compiler, including automatic scheduling and
-reconstruction. Survivor counts compile with the raw-zero selection mask and
-call `sample_survivors(..., keep_records=False)`. Packed sampling compiles
-with no selected detectors and calls `sample(..., keep_records="syndromes",
-bit_packed=True)`. The adapter records peak width and reconstruction from
+reconstruction. The runtime frame remains opt-in and is disabled. Both survivor
+jobs compile with the mask and call `sample_survivors`. Counts use
+`keep_records=False`. All-shot records use `sample` without a mask. Both
+record jobs request `keep_records="syndromes", bit_packed=True`. The adapter records peak width and reconstruction from
 the sampling plan for the requested outputs. The first full call supplies the
 native executor, sharing decision, batch capacity, and shot and intra-shot
 worker counts. Their product is the effective thread count for that call.
@@ -240,12 +264,9 @@ file directly to `stim.Circuit`: no twirling, gate removal, detector error model
 conversion, or replacement circuit. Unsupported pairings are rejected by the
 workload manifest before collection.
 
-The compiled detector sampler returns reference-relative flips. Setup converts
-its noiseless measurement reference to raw detector/observable parities. Any
-nonzero parity makes the case unsupported. With zero references, return the
-native packed tuple directly, using one persistent sampler and one full call.
-Stim has no native postselection endpoint, so on is unsupported. It requires
-`batch_size="auto"`; explicit capacities are rejected rather than ignored.
+The compiled sampler returns reference-relative flips. Return them unchanged
+and compare the packed channels with Clifft. Use one persistent sampler and
+one full call with `batch_size="auto"`.
 
 Use the official pinned Stim 1.16.0 wheel and record the loaded `stim._stim_*`
 native extension. Its x86 Python dispatch selects SSE2, even on AVX2-capable
@@ -256,43 +277,36 @@ release wheel; the recorded extension identifies the SIMD implementation used.
 
 ## xtim comparison
 
-Compile xtim 4.1.2 with `compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`.
-The sampler owns its in-memory plans and receives a fresh seed and the worker's
-thread budget per call. Its first full call reports the effective worker count.
+Attempt `Circuit.detector_error_model_text(format="xdem")` and compile an
+`XdemSampler`. Only an export refusal (`XtimDemError`) selects
+`compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`. Include parsing, the export attempt
+and compilation of the selected sampler in `compile_seconds`. Both routes receive the full public call with a
+fresh seed and the requested thread budget. XDEM returns packed rows with
+`status=False`. Only twirl reports the effective worker count. Set
+`XTIM_MAX_STATE_BYTES` to the worker address-space limit before import.
 
-For survivor counts, every selected detector and the counted observable must
-have deterministic zero raw parity in the noiseless circuit. Packed sampling
-requires this for every detector and observable. The adapter checks the
-participating channels against xtim's public `record_report()`.
-
-Stim-compatible inputs use Stim's noiseless reference sample and raw
-record-to-detector/observable converter. For MSC d3, MSC d5, and RM15, the
-workload semantics declare `raw_zero_reference` per endpoint, with Clifft as
-the independent sign check. CI samples raw parities from the noiseless circuit
-with postselection disabled. The declaration applies to the artifact SHA-256;
-a digest mismatch or loss of a declared reference fails the run. Extended
-circuits without a verified reference for the requested endpoint report
-`unsupported`.
+xtim returns reference-relative channels. Use the same comparison as for
+Stim. Only for counting original input qubits, map T, T_DAG and CCZ to
+identities in a separate Stim layout because xtim inserts ancillas for MPP.
+The sampler always sees the original bytes. Fold d3 is out of scope because
+the pinned tool rejects its noncommuting magic operations.
 
 Counts use xtim's native Boolean selection mask. Validate attempts, passes,
 discards and early rejections and count the selected observable over survivors.
 Packed sampling returns the native little-endian detector and observable arrays.
-
-The source pin and portable build settings live in `software.toml` and its
-locked environment. Verify the installed PEP 610 repository and commit before
-setup.
 
 ## Correctness and identity
 
 The worker checks circuit metadata and validates each returned result outside
 the sampling timer. Counts require attempted = accepted + discarded and logical
 errors between zero and accepted. Packed output requires the declared byte
-widths, uint8 dtype, and every attempted row; raw evidence retains per-call
-shapes instead of invented counts.
+widths and uint8 dtype. Raw shapes sum the returned rows over the calls
+in each timed sample.
 
-Before compilation, the SymFT adapter verifies the installed package's PEP 610
-Git commit and repository URL against the manifest and records both in runtime
-metadata. A PyPI wheel with the same version string is rejected. SymFT uses its
+For peers, pip verifies the hashes of the published Linux x86-64 CPython 3.12
+wheels and dependencies. Record the loaded Stim extension, SymFT SIMD backend
+and Clifft CPU baseline. Tsim uses Numba JIT. Treat the xtim wheel's CPU
+target as unspecified. SymFT uses its
 legacy CPU counts executor with native automatic sizing. Its opt-in compiled CPU
 executor changes the effective batch capacity and is outside this configuration.
 
@@ -320,22 +334,16 @@ its results change.
 
 ## Tsim active-statevector CPU comparison
 
-`tsim-vs-current` uses the Tsim 1.0.0 source identified in
-[`software.toml`](../software.toml). The adapter checks the installed Git URL
-and complete commit, so installing a same-version release wheel fails
-verification. Dependencies, including Numba/LLVM and zxparam, are locked in
-[`environments/tsim-1.0.0.txt`](../environments/tsim-1.0.0.txt).
-
-Compilation explicitly requests `strategy="active_statevector"`; trajectory
-sharing is always enabled upstream. This is a complex128 CPU implementation;
-it does not need CUDA. The adapter verifies that Numba's pool matches the case's
+Use the PyPI wheel and dependencies locked in
+[`environments/tsim-1.1.0.txt`](../environments/tsim-1.1.0.txt).
+Request `strategy="active_statevector"` and `device="cpu"`, read the sampler's
+public `stats` and verify that Numba's pool matches the case's
 thread budget. Resource limits and preparation/request deadlines also apply.
 There is no fallback to a different Tsim strategy when preparation or sampling fails.
 
 Tsim requests little-endian packed output with both reference-sample flags false.
-On passes the workload's native detector mask, then counts the selected observable
-bit over survivors inside the timer. Off passes no mask and returns the native
-tuple directly. Both paths retain the requested attempted-shot denominator.
+Both survivor jobs use the native detector mask. Only counts reduce the selected
+observable bit. All-shot records pass no mask.
 
 Tsim's automatic batch capacity limits attempted shots per thread; rejection and
 sharing can reduce statevector work. `batch_size_applicable` records whether the
@@ -345,7 +353,7 @@ performed; first-use kernel compilation/cache loading belongs to the first call.
 
 ## Result evidence and comparisons
 
-A new execution contains `raw.json` in format `clifft-bench/raw/v2` and one derived
+A new execution contains `raw.json` in format `clifft-bench/raw/v3` and one derived
 `cases.csv`. Raw evidence records the resolved selected campaign and comparison
 definitions, effective measurement/resource settings, collection time and source,
 exact software identities, workload digests and semantics, setup/compilation,
@@ -377,7 +385,7 @@ companion review. These cross-collection absolute rates retain their original co
 
 Paired ratios use candidate median divided by baseline median. Pairing requires
 matching workload digest and selection semantics, call size, measurement settings,
-and resource limits. The endpoint (`postselect`) must also match, including for
+and resource limits. The endpoint (`job`) must also match, including for
 explicit peer reuse. The raw format fixes raw-record parity and attempted-shot
 throughput for every case. Internal batches may differ. Declared
 comparison groups pair measurements within each output mode and core budget.

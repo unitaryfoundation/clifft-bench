@@ -19,7 +19,6 @@ def campaign(tmp_path):
             "distribution": "example",
             "environment": {
                 "import_modules": ["example"],
-                "install_environment": {"NATIVE_BUILD": "1", "CUDA": "0"},
             },
         },
         tmp_path,
@@ -43,6 +42,9 @@ def test_bootstrap_installs_only_selected_environments_and_verifies_them(campaig
         "pip",
         "install",
         "--no-deps",
+        "--force-reinstall",
+        "--require-hashes",
+        "--only-binary=:all:",
         "-r",
         str(imp.requirements_path),
     ]
@@ -50,8 +52,6 @@ def test_bootstrap_installs_only_selected_environments_and_verifies_them(campaig
     assert calls[4].args[0][1] == "-c"
     for call in calls[1:]:
         assert call.kwargs["check"] is True
-        assert call.kwargs["env"]["NATIVE_BUILD"] == "1"
-        assert call.kwargs["env"]["CUDA"] == "0"
     assert calls[4].kwargs["env"]["OMP_NUM_THREADS"] == "1"
 
 

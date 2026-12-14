@@ -115,9 +115,20 @@ uv run clifft-bench bootstrap release-v1
 
 Bootstrap uses `environments/<implementation-id>.txt` and installs each selected
 implementation once under `.campaign-envs/<implementation-id>/bin/python`, with
-its declared build settings. It checks dependencies, imports, exact versions,
+hash verification for peer wheels. It checks dependencies, imports, exact versions,
 and source identity where required by the adapter. Official setup requires a
 clean committed checkout.
+
+To refresh a peer lock on Linux x86-64 with Python 3.12, edit its `.in` and run
+the following from the repository root with the corresponding filename.
+
+```bash
+input=environments/xtim-4.3.0.in
+python3.12 -m pip install --dry-run --ignore-installed --only-binary=:all: \
+  --report - --quiet -r "$input" | jq -r '.install[] |
+  "\(.metadata.name | ascii_downcase | gsub("_"; "-"))==\(.metadata.version) --hash=sha256:\(.download_info.archive_info.hashes.sha256)"' |
+  sort > "${input%.in}.txt"
+```
 
 For local smoke work, an explicitly selected interpreter can replace the isolated
 environments. For example, the test extra contains Stim:
@@ -152,7 +163,7 @@ For a Clifft-only release refresh, use `release-clifft` in the same command:
 ```
 
 This campaign repeats the full run's Clifft cases at both core budgets,
-including packed output on the candidate. It retains the original measurement settings.
+including all three jobs on both releases. It retains the original measurement settings.
 It installs only the two Clifft environments and produces a fresh paired release
 comparison. Keep existing peer measurements tied to their original execution;
 the new execution contains no peer comparison data. Use a new output directory
@@ -200,7 +211,8 @@ review summary without writing files or importing plotting dependencies. Without
 writes `report/review.md`, `report/simulator-throughput.json`, and these light/dark
 PNG pairs:
 
-- `simulator-throughput-packed-{light,dark}.png` and
+- `simulator-throughput-packed-{light,dark}.png`,
+  `simulator-throughput-survivor-records-{light,dark}.png` and
   `simulator-throughput-survivors-{light,dark}.png`: Clifft and peer throughput
   split by output mode, with 1-core and 8-core budgets side by side across
   independent log-scale thematic bands (omitting peerless rows when peer
@@ -222,7 +234,10 @@ For retired formats or adapter options, validate executions with their recorded
 `runner.suite_source.commit`; regenerate reports with the renderer revision
 documented alongside the results.
 
-When a new RC reruns only Clifft, reuse unchanged peer results explicitly:
+Before publishing, invite peer authors to review the adapters, resolve flagged
+comparisons, and review wins alongside coverage by job and core budget.
+When a new RC reruns only Clifft, reuse unchanged peers from the same release
+with this command.
 
 ```bash
 uv run --extra report clifft-bench report /path/to/clifft-rc-execution \
@@ -279,8 +294,8 @@ uv run --extra report python scripts/render_history.py
 
 ## Adding a workload
 
-Declare `postselect_modes = ["on", "off"]` or `["off"]` on the canonical workload;
-set `execution.postselect` on each case/variant. Reuse the circuit across modes.
+Declare the supported `jobs` on the canonical workload and select `execution.job`
+on each variant or case. Reuse the circuit across jobs.
 
 1. Add the immutable circuit under [`workloads/circuits/`](workloads/circuits/)
    with its license.
@@ -300,11 +315,11 @@ environment, bounded preparation, and finalize/commit/push workflow for results.
 
 ## Tsim CPU adapter checks
 
-The maintained Tsim CPU backend uses its pinned source environment:
+Bootstrap the smoke environments and run only the Tsim CPU cases.
 
 ```bash
-uv run clifft-bench bootstrap tsim-smoke
-uv run clifft-bench run tsim-smoke --min-sample-seconds 0.01 --repetitions 1 \
+uv run clifft-bench bootstrap smoke
+uv run clifft-bench run smoke --case tsim --min-sample-seconds 0.01 --repetitions 1 \
   --output-dir /tmp/tsim-smoke
 uv run clifft-bench validate /tmp/tsim-smoke/raw.json
 ```

@@ -12,18 +12,8 @@ if TYPE_CHECKING:
 
 Sample: TypeAlias = "Counts | tuple[np.ndarray, np.ndarray]"
 
-ADAPTER_API_VERSION = "2"
-
-
-class UnsupportedConfiguration(ValueError):
-    """The adapter has no native implementation of the requested execution."""
-
-
-class UnsupportedReferenceCircuit(UnsupportedConfiguration):
-    """The pinned simulator cannot certify the native reference for this circuit."""
-
-
-UNSUPPORTED_ERROR_TYPES = {UnsupportedConfiguration.__name__, UnsupportedReferenceCircuit.__name__}
+ADAPTER_API_VERSION = "3"
+JOBS = ("records", "survivor-records", "survivor-counts")
 
 
 @dataclass(frozen=True)
@@ -32,18 +22,14 @@ class Counts:
     accepted_shots: int
     discarded_shots: int
     logical_errors: int
-    adapter_timing: dict[str, float] | None = None
 
-    def as_dict(self) -> dict[str, Any]:
-        value: dict[str, Any] = {
+    def as_dict(self) -> dict[str, int]:
+        return {
             "attempted_shots": self.attempted_shots,
             "accepted_shots": self.accepted_shots,
             "discarded_shots": self.discarded_shots,
             "logical_errors": self.logical_errors,
         }
-        if self.adapter_timing is not None:
-            value["adapter_timing"] = self.adapter_timing
-        return value
 
 
 class PreparedAdapter(ABC):
@@ -55,22 +41,22 @@ class PreparedAdapter(ABC):
 
     @abstractmethod
     def sample(self, shots: int, seed: int) -> Sample:
-        """Return survivor counts (on) or native packed detector/observable arrays (off)."""
+        """Return survivor counts or packed detector and observable rows."""
 
 
 class Adapter(ABC):
     name: str
     adapter_version = ADAPTER_API_VERSION
     supported_threads = (1,)
-    supported_postselect = ("on",)
+    supported_jobs = ("survivor-counts",)
 
     def validate_execution(self, execution: dict[str, Any], workload: dict[str, Any]) -> int:
         self.validate_options(execution.get("options", {}))
-        mode = execution["postselect"]
-        if mode not in ("on", "off"):
-            raise ValueError("postselect must be on or off")
-        if mode not in self.supported_postselect:
-            raise UnsupportedConfiguration(f"{self.name} does not support postselect={mode}")
+        mode = execution["job"]
+        if mode not in JOBS:
+            raise ValueError("unknown sampling job")
+        if mode not in self.supported_jobs:
+            raise ValueError(f"{self.name} does not support job={mode}")
         batch_size = execution["batch_size"]
         if batch_size != "auto" and (type(batch_size) is not int or batch_size < 1):
             raise ValueError('batch_size must be "auto" or a positive integer')
@@ -78,7 +64,7 @@ class Adapter(ABC):
         if type(threads) is not int or threads not in (1, 8):
             raise ValueError("threads must be 1 or 8")
         if threads not in self.supported_threads:
-            raise UnsupportedConfiguration(f"{self.name} does not support threads={threads}")
+            raise ValueError(f"{self.name} does not support threads={threads}")
         return threads
 
     def validate_options(self, options: dict[str, Any]) -> None:
@@ -114,11 +100,11 @@ def validate_counts(counts: Counts) -> list[str]:
     return errors
 
 
-def sample_evidence(sample: Sample, *, shots: int, postselect: bool, metadata: dict) -> dict:
+def sample_evidence(sample: Sample, *, shots: int, job: str, metadata: dict) -> dict:
     """Validate an endpoint outside timing and retain its serializable evidence."""
-    if postselect:
+    if job == "survivor-counts":
         if not isinstance(sample, Counts):
-            raise ValueError("postselect=on requires survivor counts")
+            raise ValueError("job=survivor-counts requires survivor counts")
         errors = validate_counts(sample)
         if sample.attempted_shots != shots:
             errors.append("attempted shots differ from requested shots")
@@ -128,10 +114,15 @@ def sample_evidence(sample: Sample, *, shots: int, postselect: bool, metadata: d
     import numpy as np
 
     if not isinstance(sample, tuple) or len(sample) != 2:
-        raise ValueError("postselect=off requires packed detector/observable arrays")
+        raise ValueError("job=records requires packed detector/observable arrays")
+    rows = shots
+    if job == "survivor-records":
+        rows = len(sample[0])
+        if rows > shots:
+            raise ValueError("more survivor rows than attempted shots")
     shapes = {}
     for name, array in zip(("detectors", "observables"), sample, strict=True):
-        expected = (shots, (metadata[f"num_{name}"] + 7) // 8)
+        expected = (rows, (metadata[f"num_{name}"] + 7) // 8)
         if not isinstance(array, np.ndarray) or array.dtype != np.uint8 or array.shape != expected:
             raise ValueError(f"{name} must be uint8 with shape {expected}")
         shapes[name] = list(array.shape)

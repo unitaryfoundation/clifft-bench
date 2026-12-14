@@ -9,7 +9,6 @@ import signal
 import sys
 import time
 import traceback
-from collections import defaultdict
 from contextlib import contextmanager, redirect_stdout
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -77,22 +76,36 @@ def timed_sample(prepared: Any, shots: int, seed: int) -> tuple[Sample, float]:
     return counts, time.perf_counter() - started
 
 
+def channel_ones(sample, metadata: dict) -> dict[str, list[int]]:
+    """Sum each packed bit once outside timing, bounding the unpacked workspace."""
+    import numpy as np
+
+    counts = {}
+    for name, rows in zip(("detectors", "observables"), sample, strict=True):
+        width = metadata[f"num_{name}"]
+        total = np.zeros(width, dtype=np.uint64)
+        for start in range(0, len(rows), 1024):
+            bits = np.unpackbits(rows[start:start + 1024], axis=1, count=width, bitorder="little")
+            total += bits.sum(axis=0)
+        counts[name] = total.tolist()
+    return counts
+
+
 def aggregate_sample(
     prepared: Any,
     *,
     shots_per_call: int,
     min_seconds: float,
     seed: int,
-    postselect: bool,
+    job: str,
     max_api_calls: int,
 ) -> dict[str, Any]:
     total = {"attempted_shots": 0}
-    if postselect:
+    if job == "survivor-counts":
         total.update(accepted_shots=0, discarded_shots=0, logical_errors=0)
     packed_output = None
     calls = 0
     elapsed = 0.0
-    adapter_timing_totals: dict[str, float] = defaultdict(float)
     started_at = utc_now()
     while calls == 0 or elapsed < min_seconds:
         if calls >= max_api_calls:
@@ -100,14 +113,17 @@ def aggregate_sample(
                 f"sample exceeded its non-overlapping seed range of {max_api_calls} calls"
             )
         sample, duration = timed_sample(prepared, shots_per_call, seed + calls)
-        evidence = sample_evidence(sample, shots=shots_per_call, postselect=postselect,
+        evidence = sample_evidence(sample, shots=shots_per_call, job=job,
                                    metadata=prepared.runtime_metadata)
         del sample  # Release output outside the next timed native call.
         for key in total:
             total[key] += evidence[key]
-        packed_output = evidence.get("packed_output")
-        for key, value in evidence.get("adapter_timing", {}).items():
-            adapter_timing_totals[key] += float(value)
+        if "packed_output" in evidence:
+            if packed_output is None:
+                packed_output = evidence["packed_output"]
+            else:
+                for key, shape in packed_output.items():
+                    shape[0] += evidence["packed_output"][key][0]
         elapsed += duration
         calls += 1
     return {
@@ -119,7 +135,6 @@ def aggregate_sample(
         "throughput_attempted_shots_per_second": total["attempted_shots"] / elapsed,
         "seed_first": seed,
         "seed_last": seed + calls - 1,
-        "adapter_timing_totals": dict(sorted(adapter_timing_totals.items())),
         "peak_rss_bytes": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
         * (1 if sys.platform == "darwin" else 1024),
     }
@@ -155,6 +170,8 @@ def main() -> int:
                 address_space_limit = apply_address_space_limit(
                     request.get("memory_limit_gib")
                 )
+                if request["adapter"] == "xtim" and address_space_limit:
+                    os.environ["XTIM_MAX_STATE_BYTES"] = str(address_space_limit)
                 started = time.perf_counter()
                 with deadline(float(request["timeout_seconds"])):
                     with redirect_stdout(sys.stderr):
@@ -204,9 +221,11 @@ def main() -> int:
                 )
                 evidence = sample_evidence(
                     sample, shots=int(request["shots"]),
-                    postselect=execution["postselect"] == "on",
+                    job=execution["job"],
                     metadata=prepared.runtime_metadata,
                 )
+                if command == "first_call_warmup" and "packed_output" in evidence:
+                    evidence["channel_ones"] = channel_ones(sample, prepared.runtime_metadata)
                 del sample
                 errors = []
                 if command == "correctness":
@@ -236,7 +255,7 @@ def main() -> int:
                             shots_per_call=int(request["shots_per_call"]),
                             min_seconds=float(request["min_seconds"]),
                             seed=int(request["seed"]),
-                            postselect=execution["postselect"] == "on",
+                            job=execution["job"],
                             max_api_calls=int(request["max_api_calls"]),
                         ),
                     }

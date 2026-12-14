@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
@@ -8,7 +7,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from clifft_bench.adapters import _shared
 from clifft_bench.adapters.base import Counts, validate_counts
 from clifft_bench.adapters.tsim import TsimAdapter, _PreparedTsim
 from clifft_bench.config import load_suite
@@ -33,7 +31,8 @@ def prepare(tmp_path, text, *, observable=0, postselect=True, batch=256, seed=42
         workload={"semantics": {
             **SEMANTICS, "observable_index": observable, "postselect_all_detectors": postselect,
         }},
-        execution={"postselect": "on" if postselect else "off", "batch_size": batch, "options": {}},
+        execution={"job": "survivor-counts" if postselect else "records",
+                   "batch_size": batch, "options": {}},
         seed=seed,
     )
 
@@ -175,7 +174,7 @@ def test_tsim_rejects_inconsistent_native_rows(damage):
 @pytest.mark.parametrize("threads", [1, 8])
 def test_tsim_requires_explicit_and_effective_thread_budget(tmp_path, monkeypatch, threads):
     monkeypatch.delenv("NUMBA_NUM_THREADS")
-    execution = {"threads": threads, "postselect": "on", "batch_size": 1}
+    execution = {"threads": threads, "job": "survivor-counts", "batch_size": 1}
     with pytest.raises(ValueError, match="NUMBA_NUM_THREADS"):
         TsimAdapter().prepare(artifact_path=tmp_path, workload={}, execution=execution)
     monkeypatch.setenv("NUMBA_NUM_THREADS", str(threads))
@@ -200,38 +199,20 @@ def test_tsim_records_requested_numba_pool(tmp_path, monkeypatch, threads):
         def __init__(self, text):
             assert text == artifact.read_text()
 
-        def compile_detector_sampler(self, *, strategy, seed):
+        def compile_detector_sampler(self, *, strategy, device, seed):
             assert strategy == "active_statevector"
-            return SimpleNamespace(circuit=self, _program=SimpleNamespace(components=[]),
-                                   sample=unexpected_sample)
+            assert device == "cpu"
+            stats = SimpleNamespace(active_width=0, component_widths=(), device=device)
+            return SimpleNamespace(circuit=self, stats=stats, sample=unexpected_sample)
     monkeypatch.setenv("NUMBA_NUM_THREADS", str(threads))
     monkeypatch.setitem(sys.modules, "numba", SimpleNamespace(get_num_threads=lambda: threads))
     monkeypatch.setitem(sys.modules, "tsim", SimpleNamespace(Circuit=Circuit))
     monkeypatch.setattr(adapter_module, "version", lambda name: "test")
     prepared = TsimAdapter().prepare(
         artifact_path=artifact, workload={"semantics": SEMANTICS},
-        execution={"threads": threads, "postselect": "on", "batch_size": 32},
+        execution={"threads": threads, "job": "survivor-counts", "batch_size": 32},
     )
     assert prepared.runtime_metadata["threads"] == threads
-
-
-@pytest.mark.parametrize("mismatch", ["wheel", "commit", "repository", None])
-def test_tsim_verifies_exact_source_identity(monkeypatch, mismatch):
-    commit = "c" * 40
-    direct = {"url": "https://github.com/QuEraComputing/tsim.git",
-              "vcs_info": {"vcs": "git", "commit_id": commit}}
-    if mismatch == "commit":
-        direct["vcs_info"]["commit_id"] = "d" * 40
-    if mismatch == "repository":
-        direct["url"] = "https://example.com/other"
-    monkeypatch.setattr(_shared, "distribution", lambda _: SimpleNamespace(
-        read_text=lambda _: None if mismatch == "wheel" else json.dumps(direct)))
-    args = {"expected_commit": commit, "source_url": "https://github.com/QuEraComputing/tsim"}
-    if mismatch:
-        with pytest.raises(RuntimeError, match="source identity mismatch"):
-            TsimAdapter().verify_installation(**args)
-    else:
-        assert TsimAdapter().verify_installation(**args)["installed_source_commit"] == commit
 
 
 @pytest.mark.parametrize("workload_id", [
@@ -246,7 +227,7 @@ def test_tsim_release_circuit_metadata_and_counts(workload_id):
     case = next(c for c in suite.cases if c.workload.id == workload_id)
     p = TsimAdapter().prepare(
         artifact_path=case.workload.artifact_path, workload=case.workload.definition,
-        execution={"postselect": "on", "batch_size": 16, "options": {}}, seed=42,
+        execution={"job": "survivor-counts", "batch_size": 16, "options": {}}, seed=42,
     )
     assert all(p.runtime_metadata[k] == v
                for k, v in case.workload.definition["expected_metadata"].items())

@@ -20,8 +20,8 @@ def test_modes_reuse_canonical_workload_and_call_size():
     cases = {(c.definition["variant_id"], c.workload.id): c for c in suite.cases}
     matched = 0
     for (variant, workload), off in cases.items():
-        on = cases.get((variant.removesuffix("-off"), workload))
-        if off.definition["execution"]["postselect"] != "off" or on is off or on is None:
+        on = cases.get((variant.removesuffix("-records"), workload))
+        if off.definition["execution"]["job"] != "records" or on is off or on is None:
             continue
         matched += 1
         assert on.workload is off.workload
@@ -92,7 +92,7 @@ def test_partial_selection_counts_only_selected_raw_detector(adapter, batch, sel
     prepared = load_adapter(adapter).prepare(
         artifact_path=circuit,
         workload={"semantics": semantics, "expected_metadata": {"num_detectors": 2}},
-        execution={"postselect": "on", "batch_size": batch,
+        execution={"job": "survivor-counts", "batch_size": batch,
                    "options": {}}, seed=918,
     )
     counts = prepared.sample(16384, 919)
@@ -162,12 +162,12 @@ def test_repeated_qv10_matches_independent_statevector(adapter, batch, observabl
     suite = load_suite(ROOT / "campaigns/release-v1.toml")
     case = next(c for c in suite.cases
                 if c.workload.id == "quantum-volume-q10-seed42-all-observables"
-                and c.definition["variant_id"] == f"{adapter}-current-off")
+                and c.definition["variant_id"] == f"{adapter}-current-records")
     probability = qv_observable_probability(case.workload.artifact_path, 10, observable)
     execution = copy.deepcopy(case.definition["execution"])
     execution["batch_size"] = batch
-    if "off" not in sampler.supported_postselect:
-        execution["postselect"] = "on"
+    if "records" not in sampler.supported_jobs:
+        execution["job"] = "survivor-counts"
     workload = copy.deepcopy(case.workload.definition)
     workload["semantics"]["observable_index"] = observable
     prepared = sampler.prepare(
@@ -190,7 +190,7 @@ def test_adder_readout_matches_basis_sum(adapter, batch, observable):
     suite = load_suite(ROOT / "campaigns/release-v1.toml")
     case = next(c for c in suite.cases
                 if c.workload.id == "draper-adder-m16-basis-all-observables"
-                and c.definition["variant_id"] == f"{adapter}-current-off")
+                and c.definition["variant_id"] == f"{adapter}-current-records")
     workload = copy.deepcopy(case.workload.definition)
     workload["semantics"]["observable_index"] = observable
     params = workload["parameters"]
@@ -201,8 +201,8 @@ def test_adder_readout_matches_basis_sum(adapter, batch, observable):
     expected = ((output_a, output_b)[register] >> bit) & 1
     execution = copy.deepcopy(case.definition["execution"])
     execution["batch_size"] = batch
-    if "off" not in sampler.supported_postselect:
-        execution["postselect"] = "on"
+    if "records" not in sampler.supported_jobs:
+        execution["job"] = "survivor-counts"
     prepared = sampler.prepare(
         artifact_path=case.workload.artifact_path, workload=workload,
         execution=execution, seed=1742,

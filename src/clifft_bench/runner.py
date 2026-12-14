@@ -17,7 +17,6 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from clifft_bench.adapters.base import UNSUPPORTED_ERROR_TYPES
 from clifft_bench.config import Case, Suite, repository_root
 from clifft_bench.results import FORMAT, export_csv, write_json
 from clifft_bench.system import (
@@ -174,7 +173,7 @@ def _workload_record(case: Case) -> dict[str, Any]:
         "expected_metadata": definition["expected_metadata"],
         "compatible_adapters": definition["compatible_adapters"],
         "semantics": definition["semantics"],
-        "postselect_modes": definition["postselect_modes"],
+        "jobs": definition["jobs"],
         "artifact": {
             "path": str(case.workload.artifact_path),
             "sha256": case.workload.artifact_sha256,
@@ -415,10 +414,7 @@ def run_suite(
                     result["simulator"]["dependencies"] = setup["dependencies"]
                 except Exception as error:  # noqa: BLE001
                     result["error"] = _error_record(error, "setup")
-                    result["status"] = (
-                        "unsupported" if result["error"]["type"] in UNSUPPORTED_ERROR_TYPES
-                        else "error"
-                    )
+                    result["status"] = "error"
 
                 if result["status"] == "running":
                     try:

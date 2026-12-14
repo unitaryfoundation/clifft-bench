@@ -21,8 +21,8 @@ memory_limit_gib = 32
 [resources]
 
 [measurement]
-setup_timeout_seconds = 1800
-request_timeout_seconds = 1800
+setup_timeout_seconds = 300
+request_timeout_seconds = 600
 correctness_shots = 8
 min_sample_seconds = 15
 repetitions = 3
@@ -35,12 +35,27 @@ candidate_variants = ["clifft-current"]
 [[comparisons]]
 id = "peers-vs-current"
 baseline_variant = "clifft-current"
-candidate_variants = ["tsim-current", "xtim-current", "symft-current", "stim-current"]
+candidate_variants = ["tsim-current", "xtim-current", "symft-current"]
 
 [[comparisons]]
-id = "peers-vs-current-off"
-baseline_variant = "clifft-current-off"
-candidate_variants = ["tsim-current-off", "xtim-current-off", "symft-current-off", "stim-current-off"]
+id = "current-vs-previous-survivor-records"
+baseline_variant = "clifft-previous-survivor-records"
+candidate_variants = ["clifft-current-survivor-records"]
+
+[[comparisons]]
+id = "peers-vs-current-survivor-records"
+baseline_variant = "clifft-current-survivor-records"
+candidate_variants = ["tsim-current-survivor-records", "xtim-current-survivor-records"]
+
+[[comparisons]]
+id = "current-vs-previous-records"
+baseline_variant = "clifft-previous-records"
+candidate_variants = ["clifft-current-records"]
+
+[[comparisons]]
+id = "peers-vs-current-records"
+baseline_variant = "clifft-current-records"
+candidate_variants = ["tsim-current-records", "xtim-current-records", "stim-current-records"]
 
 [[comparisons]]
 id = "current-vs-previous-8c"
@@ -50,253 +65,186 @@ candidate_variants = ["clifft-current-8c"]
 [[comparisons]]
 id = "peers-vs-current-8c"
 baseline_variant = "clifft-current-8c"
-candidate_variants = ["tsim-current-8c", "xtim-current-8c", "symft-current-8c", "stim-current-8c"]
+candidate_variants = ["tsim-current-8c", "xtim-current-8c", "symft-current-8c"]
 
 [[comparisons]]
-id = "peers-vs-current-off-8c"
-baseline_variant = "clifft-current-off-8c"
-candidate_variants = ["tsim-current-off-8c", "xtim-current-off-8c", "symft-current-off-8c", "stim-current-off-8c"]
+id = "current-vs-previous-survivor-records-8c"
+baseline_variant = "clifft-previous-survivor-records-8c"
+candidate_variants = ["clifft-current-survivor-records-8c"]
+
+[[comparisons]]
+id = "peers-vs-current-survivor-records-8c"
+baseline_variant = "clifft-current-survivor-records-8c"
+candidate_variants = ["tsim-current-survivor-records-8c", "xtim-current-survivor-records-8c"]
+
+[[comparisons]]
+id = "current-vs-previous-records-8c"
+baseline_variant = "clifft-previous-records-8c"
+candidate_variants = ["clifft-current-records-8c"]
+
+[[comparisons]]
+id = "peers-vs-current-records-8c"
+baseline_variant = "clifft-current-records-8c"
+candidate_variants = ["tsim-current-records-8c", "xtim-current-records-8c"]
 
 [[variants]]
 id = "clifft-previous"
 implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current"
 implementation_id = "clifft-main"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "tsim-current"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "xtim-current"
-implementation_id = "xtim-4.1.2"
+implementation_id = "xtim-4.3.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "symft-current"
 implementation_id = "symft-2026.10.8"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 1
-batch_size = "auto"
-options = { sample_chunk_shots = 0 }
+execution = { job = "survivor-counts", threads = 1, batch_size = "auto", options = { sample_chunk_shots = 0 } }
 
 [[variants]]
-id = "stim-current"
-implementation_id = "stim-1.16.0"
-workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 1
-batch_size = "auto"
-
-[[variants]]
-id = "clifft-previous-off"
+id = "clifft-previous-survivor-records"
 implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
 [[variants]]
-id = "clifft-current-off"
+id = "clifft-current-survivor-records"
 implementation_id = "clifft-main"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
 [[variants]]
-id = "tsim-current-off"
-implementation_id = "tsim-1.0.0"
+id = "tsim-current-survivor-records"
+implementation_id = "tsim-1.1.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
 [[variants]]
-id = "xtim-current-off"
-implementation_id = "xtim-4.1.2"
+id = "xtim-current-survivor-records"
+implementation_id = "xtim-4.3.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
 [[variants]]
-id = "symft-current-off"
-implementation_id = "symft-2026.10.8"
+id = "clifft-previous-records"
+implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 1
-batch_size = "auto"
-options = { sample_chunk_shots = 0 }
+execution = { job = "records", threads = 1, batch_size = "auto" }
 
 [[variants]]
-id = "stim-current-off"
+id = "clifft-current-records"
+implementation_id = "clifft-main"
+workloads = "cpu-release"
+execution = { job = "records", threads = 1, batch_size = "auto" }
+
+[[variants]]
+id = "tsim-current-records"
+implementation_id = "tsim-1.1.0"
+workloads = "cpu-release"
+execution = { job = "records", threads = 1, batch_size = "auto" }
+
+[[variants]]
+id = "xtim-current-records"
+implementation_id = "xtim-4.3.0"
+workloads = "cpu-release"
+execution = { job = "records", threads = 1, batch_size = "auto" }
+
+[[variants]]
+id = "stim-current-records"
 implementation_id = "stim-1.16.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 1
-batch_size = "auto"
+execution = { job = "records", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-previous-8c"
 implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current-8c"
 implementation_id = "clifft-main"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "tsim-current-8c"
-implementation_id = "tsim-1.0.0"
+implementation_id = "tsim-1.1.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "xtim-current-8c"
-implementation_id = "xtim-4.1.2"
+implementation_id = "xtim-4.3.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "symft-current-8c"
 implementation_id = "symft-2026.10.8"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 8
-batch_size = "auto"
-options = { sample_chunk_shots = 0 }
+execution = { job = "survivor-counts", threads = 8, batch_size = "auto", options = { sample_chunk_shots = 0 } }
 
 [[variants]]
-id = "stim-current-8c"
-implementation_id = "stim-1.16.0"
-workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 8
-batch_size = "auto"
-
-[[variants]]
-id = "clifft-previous-off-8c"
+id = "clifft-previous-survivor-records-8c"
 implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
 [[variants]]
-id = "clifft-current-off-8c"
+id = "clifft-current-survivor-records-8c"
 implementation_id = "clifft-main"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
 [[variants]]
-id = "tsim-current-off-8c"
-implementation_id = "tsim-1.0.0"
+id = "tsim-current-survivor-records-8c"
+implementation_id = "tsim-1.1.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
 [[variants]]
-id = "xtim-current-off-8c"
-implementation_id = "xtim-4.1.2"
+id = "xtim-current-survivor-records-8c"
+implementation_id = "xtim-4.3.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
 [[variants]]
-id = "symft-current-off-8c"
-implementation_id = "symft-2026.10.8"
+id = "clifft-previous-records-8c"
+implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 8
-batch_size = "auto"
-options = { sample_chunk_shots = 0 }
+execution = { job = "records", threads = 8, batch_size = "auto" }
 
 [[variants]]
-id = "stim-current-off-8c"
-implementation_id = "stim-1.16.0"
+id = "clifft-current-records-8c"
+implementation_id = "clifft-main"
 workloads = "cpu-release"
+execution = { job = "records", threads = 8, batch_size = "auto" }
 
-[variants.execution]
-postselect = "off"
-threads = 8
-batch_size = "auto"
+[[variants]]
+id = "tsim-current-records-8c"
+implementation_id = "tsim-1.1.0"
+workloads = "cpu-release"
+execution = { job = "records", threads = 8, batch_size = "auto" }
+
+[[variants]]
+id = "xtim-current-records-8c"
+implementation_id = "xtim-4.3.0"
+workloads = "cpu-release"
+execution = { job = "records", threads = 8, batch_size = "auto" }

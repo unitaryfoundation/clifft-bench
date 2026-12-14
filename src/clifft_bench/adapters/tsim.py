@@ -6,10 +6,8 @@ import os
 import time
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any
 
-from clifft_bench.adapters._shared import verify_source_installation
-from clifft_bench.adapters.base import Adapter, Counts, PreparedAdapter, Sample
+from clifft_bench.adapters.base import JOBS, Adapter, Counts, PreparedAdapter, Sample
 from clifft_bench.selection import detector_mask
 
 MAX_BATCH_SIZE = 65536
@@ -22,7 +20,6 @@ class _PreparedTsim(PreparedAdapter):
         self._sampler = sampler
         self._batch = batch
         self._observable = observable
-        self._postselect = postselect
         self._mask = np.ones(sampler.circuit.num_detectors, dtype=bool) if postselect else None
         if postselect and selection is not None:
             self._mask = np.asarray(selection, dtype=bool)
@@ -45,7 +42,7 @@ class _PreparedTsim(PreparedAdapter):
             use_observable_reference_sample=False,
             postselection_mask=self._mask,
         )
-        if not self._postselect:
+        if self._mask is None or self._observable is None:
             return detectors, observables
         accepted = len(observables)
         if (
@@ -66,12 +63,7 @@ class _PreparedTsim(PreparedAdapter):
 class TsimAdapter(Adapter):
     name = "tsim"
     supported_threads = (1, 8)
-    supported_postselect = ("on", "off")
-
-    def verify_installation(self, *, expected_commit: str, source_url: str) -> dict[str, Any]:
-        return verify_source_installation(
-            "bloqade-tsim", expected_commit=expected_commit, source_url=source_url
-        )
+    supported_jobs = JOBS
 
     def prepare(
         self, *, artifact_path: Path, workload: dict, execution: dict, seed: int = 0
@@ -102,35 +94,31 @@ class TsimAdapter(Adapter):
         observable = int(semantics["observable_index"])
         if not 0 <= observable < circuit.num_observables:
             raise ValueError("observable index is outside the circuit")
-        parse_seconds = time.perf_counter() - started
-        started = time.perf_counter()
         sampler = circuit.compile_detector_sampler(
-            strategy="active_statevector", seed=seed
+            strategy="active_statevector", device="cpu", seed=seed
         )
         compile_seconds = time.perf_counter() - started
-        # Read-only introspection of the pinned implementation for provenance.
-        # Sampling and RNG initialization use the public API exclusively.
-        widths = [component.width for component in sampler._program.components]
+        stats = sampler.stats
         metadata = {
             "name": "tsim", "version": version("bloqade-tsim"), "threads": threads,
             "precision": "complex-fp64", "reference_convention": "raw-record-parity",
             "sampling_backend": "active_statevector", "trajectory_sharing": True,
             "batch_enabled": None if batch is None else batch > 1, "effective_batch_size": batch,
             "batch_parameter": "statevector-batch-shots",
-            "batch_size_applicable": bool(sampler._program.components),
+            "batch_size_applicable": bool(stats.component_widths),
             "seed_policy": "continuous-stream-seeded-at-prepare",
             "initial_seed": seed,
-            "record_materialization": "bit-packed-detectors-and-observables",
-            "parse_seconds": parse_seconds, "compile_seconds": parse_seconds + compile_seconds,
-            "peak_active_width": max(widths, default=0),
-            "statevector_component_widths": widths,
-            "jit_cache_policy": "upstream-numba-disk-cache; no-harness-cache-clearing",
+            "compile_seconds": compile_seconds,
+            "peak_active_width": stats.active_width,
+            "statevector_component_widths": stats.component_widths,
+            "device": stats.device,
             **{key: getattr(circuit, key) for key in (
                 "num_qubits", "num_measurements", "num_detectors", "num_observables"
             )},
         }
         return _PreparedTsim(
-            sampler, batch=batch, postselect=execution["postselect"] == "on",
+            sampler, batch=batch, postselect=execution["job"] != "records",
             selection=selection if "postselection_detector_indices" in semantics else None,
-            observable=observable, metadata=metadata,
+            observable=observable if execution["job"] == "survivor-counts" else None,
+            metadata=metadata,
         )
