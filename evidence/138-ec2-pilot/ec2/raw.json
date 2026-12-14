@@ -1,0 +1,889 @@
+{
+  "campaign": {
+    "cases": [
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 1
+        },
+        "id": "bt27-direct-x--tsim-current-records",
+        "implementation_id": "tsim-1.1.0",
+        "shots_per_call": 16384,
+        "variant_id": "tsim-current-records",
+        "workload_id": "bt27-direct-x"
+      },
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 1
+        },
+        "id": "cain-15to1-d5-p1e-3--xtim-current-records",
+        "implementation_id": "xtim-4.3.0",
+        "shots_per_call": 16384,
+        "variant_id": "xtim-current-records",
+        "workload_id": "cain-15to1-d5-p1e-3"
+      },
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 1
+        },
+        "id": "cain-15to1-d9-p1e-3--xtim-current-records",
+        "implementation_id": "xtim-4.3.0",
+        "shots_per_call": 16384,
+        "variant_id": "xtim-current-records",
+        "workload_id": "cain-15to1-d9-p1e-3"
+      },
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 8
+        },
+        "id": "bt27-direct-x--tsim-current-records-8c",
+        "implementation_id": "tsim-1.1.0",
+        "shots_per_call": 16384,
+        "variant_id": "tsim-current-records-8c",
+        "workload_id": "bt27-direct-x"
+      },
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 8
+        },
+        "id": "cain-15to1-d5-p1e-3--xtim-current-records-8c",
+        "implementation_id": "xtim-4.3.0",
+        "shots_per_call": 16384,
+        "variant_id": "xtim-current-records-8c",
+        "workload_id": "cain-15to1-d5-p1e-3"
+      },
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 8
+        },
+        "id": "cain-15to1-d9-p1e-3--xtim-current-records-8c",
+        "implementation_id": "xtim-4.3.0",
+        "shots_per_call": 16384,
+        "variant_id": "xtim-current-records-8c",
+        "workload_id": "cain-15to1-d9-p1e-3"
+      }
+    ],
+    "classification": "smoke",
+    "collection": {
+      "memory_limit_gib": 32,
+      "run_timeout_minutes": 50
+    },
+    "hardware_epoch": "aws-m7a-4xlarge-ubuntu2404-v1",
+    "measurement": {
+      "correctness_shots": 8,
+      "min_sample_seconds": 15,
+      "repetitions": 1,
+      "request_timeout_seconds": 600,
+      "setup_timeout_seconds": 300
+    },
+    "profile_id": "peer-deadline-pilot",
+    "reference_host": {
+      "architecture": "x86_64",
+      "instance_type": "m7a.4xlarge",
+      "os_id": "ubuntu",
+      "os_version": "24.04",
+      "provider": "aws"
+    },
+    "resources": {
+      "logical_cpu": 0,
+      "memory_limit_bytes": 34359738368
+    },
+    "seed": 20260819,
+    "suite_version": "0.3.0",
+    "title": "Peer deadline pilot"
+  },
+  "cases": [
+    {
+      "case_id": "bt27-direct-x--tsim-current-records",
+      "correctness": null,
+      "error": {
+        "message": "worker first_call_warmup exceeded 600 seconds",
+        "phase": "first_call_warmup",
+        "type": "WorkerTimeout"
+      },
+      "execution": {
+        "batch_enabled": null,
+        "batch_size": "auto",
+        "batch_size_effective": null,
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 15,
+        "options": {},
+        "repetitions": 1,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 16384,
+        "threads": 1,
+        "threads_effective": 1,
+        "threads_requested": 1
+      },
+      "first_call_warmup": null,
+      "samples": [],
+      "setup": {
+        "adapter_version": "3",
+        "affinity": {
+          "applied": true,
+          "available_after": [
+            0
+          ],
+          "available_before": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "logical_cpus": [
+            0
+          ],
+          "physical_cores": [
+            {
+              "core": 0,
+              "logical_cpu": 0,
+              "socket": 0
+            }
+          ],
+          "reason": null,
+          "requested": true
+        },
+        "duration_seconds": 1.3456876159999922,
+        "runtime_metadata": {
+          "address_space_limit_bytes": 34359738368,
+          "batch_enabled": null,
+          "batch_parameter": "statevector-batch-shots",
+          "batch_size_applicable": true,
+          "compile_seconds": 0.25083506100000363,
+          "device": "cpu",
+          "effective_batch_size": null,
+          "initial_seed": 20260818,
+          "name": "tsim",
+          "num_detectors": 72,
+          "num_measurements": 135,
+          "num_observables": 9,
+          "num_qubits": 135,
+          "peak_active_width": 26,
+          "precision": "complex-fp64",
+          "reference_convention": "raw-record-parity",
+          "sampling_backend": "active_statevector",
+          "seed_policy": "continuous-stream-seeded-at-prepare",
+          "statevector_component_widths": [
+            26
+          ],
+          "thread_environment": {
+            "BLIS_NUM_THREADS": "1",
+            "JAX_DEFAULT_MATMUL_PRECISION": "highest",
+            "JAX_ENABLE_X64": "true",
+            "JAX_PLATFORMS": "cpu",
+            "MKL_NUM_THREADS": "1",
+            "NUMBA_NUM_THREADS": "1",
+            "NUMEXPR_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "VECLIB_MAXIMUM_THREADS": "1",
+            "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "threads": 1,
+          "trajectory_sharing": true,
+          "version": "1.1.0"
+        }
+      },
+      "simulator": {
+        "adapter": "tsim",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "0366e40e1d5ad6801e4bc193c50cf2185a765dc5",
+        "dependencies": {
+          "equinox": "0.13.8",
+          "jax": "0.12.1",
+          "jaxlib": "0.12.1",
+          "llvmlite": "0.47.0",
+          "numba": "0.65.0",
+          "numpy": "2.4.4",
+          "stim": "1.16.0",
+          "zxparam": "0.1.0"
+        },
+        "display_version": "1.1.0",
+        "implementation_id": "tsim-1.1.0",
+        "name": "Tsim",
+        "python_executable": "/home/ubuntu/clifft-bench-015-pr146/repo/.campaign-envs/tsim-1.1.0/bin/python",
+        "source_tag": "v1.1.0",
+        "source_url": "https://github.com/QuEraComputing/tsim",
+        "version": "1.1.0"
+      },
+      "status": "error",
+      "variant_id": "tsim-current-records",
+      "workload": {
+        "artifact": {
+          "path": "/home/ubuntu/clifft-bench-015-pr146/repo/workloads/circuits/bt27_direct_x.stim",
+          "sha256": "28339beeffe1b18f81b3be07c24210a77ba7f1edb2292ccd0afc47e8cb745a64"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim",
+          "xtim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 72,
+          "num_measurements": 135,
+          "num_observables": 9,
+          "num_qubits": 135
+        },
+        "family": "code-switching",
+        "id": "bt27-direct-x",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "physical_error_rate": 0,
+          "readout": "direct-X"
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "notes": "Merlin generator 097380fac1a3968ca47925146e211fe990f4c396, p_phys=0, target_scoring=False. Append MX and nine observable declarations on decoded logical qubits 0,1,2,27,28,29,54,55,56.",
+          "source_commit": "3d2f43f57db9a9b29c6207212c80b27d571e4d0f",
+          "source_path": "tests/fixtures/merlin_bt27.stim",
+          "source_url": "https://github.com/unitaryfoundation/clifft"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    },
+    {
+      "case_id": "cain-15to1-d5-p1e-3--xtim-current-records",
+      "correctness": null,
+      "error": {
+        "message": "worker prepare exceeded 305 seconds",
+        "phase": "setup",
+        "type": "WorkerTimeout"
+      },
+      "execution": {
+        "batch_size": "auto",
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 15,
+        "options": {},
+        "repetitions": 1,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 16384,
+        "threads": 1,
+        "threads_requested": 1
+      },
+      "first_call_warmup": null,
+      "samples": [],
+      "setup": null,
+      "simulator": {
+        "adapter": "xtim",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "75780cfc4ffca942a1d1a0e51ee7c0941aac9fe0",
+        "dependencies": {},
+        "display_version": "4.3.0",
+        "implementation_id": "xtim-4.3.0",
+        "name": "xtim",
+        "python_executable": "/home/ubuntu/clifft-bench-015-pr146/repo/.campaign-envs/xtim-4.3.0/bin/python",
+        "source_tag": "v4.3.0",
+        "source_url": "https://github.com/ikim-quantum/xtim",
+        "version": "4.3.0"
+      },
+      "status": "error",
+      "variant_id": "xtim-current-records",
+      "workload": {
+        "artifact": {
+          "path": "/home/ubuntu/clifft-bench-015-pr146/repo/workloads/circuits/cain_15to1_d5_p1e-3.stim",
+          "sha256": "a9528cae61e7f580f8d8fbb439d66351d41c924b104a245780aca6bb52a728af"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim",
+          "xtim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 4472,
+          "num_measurements": 3136,
+          "num_observables": 1,
+          "num_qubits": 1568
+        },
+        "family": "magic-state-distillation",
+        "id": "cain-15to1-d5-p1e-3",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "distance": 5,
+          "physical_error_rate": 0.001
+        },
+        "provenance": {
+          "license": "CC-BY-4.0",
+          "notes": "Generated by workloads/generate_cain_distillation.py: 15 injection S gates and the ideal readout ancilla's S become T. Observable 0 repeats the terminal logical-X parity; no decoding, feedforward or selection.",
+          "source_path": "distillation.zip:distillation/distillation_5",
+          "source_sha256": "afa0656ba71e7737ff41a4c3bcb3301ff3e40717844fbb52b05c15739593723d",
+          "source_url": "https://zenodo.org/records/15702016"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    },
+    {
+      "case_id": "cain-15to1-d9-p1e-3--xtim-current-records",
+      "correctness": null,
+      "error": {
+        "message": "worker prepare exceeded 305 seconds",
+        "phase": "setup",
+        "type": "WorkerTimeout"
+      },
+      "execution": {
+        "batch_size": "auto",
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 15,
+        "options": {},
+        "repetitions": 1,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 16384,
+        "threads": 1,
+        "threads_requested": 1
+      },
+      "first_call_warmup": null,
+      "samples": [],
+      "setup": null,
+      "simulator": {
+        "adapter": "xtim",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "75780cfc4ffca942a1d1a0e51ee7c0941aac9fe0",
+        "dependencies": {},
+        "display_version": "4.3.0",
+        "implementation_id": "xtim-4.3.0",
+        "name": "xtim",
+        "python_executable": "/home/ubuntu/clifft-bench-015-pr146/repo/.campaign-envs/xtim-4.3.0/bin/python",
+        "source_tag": "v4.3.0",
+        "source_url": "https://github.com/ikim-quantum/xtim",
+        "version": "4.3.0"
+      },
+      "status": "error",
+      "variant_id": "xtim-current-records",
+      "workload": {
+        "artifact": {
+          "path": "/home/ubuntu/clifft-bench-015-pr146/repo/workloads/circuits/cain_15to1_d9_p1e-3.stim",
+          "sha256": "d891f154f14a3ac4b307c573e031217e45c4d42eb0915a971fe2e38f6ce0b117"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim",
+          "xtim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 14832,
+          "num_measurements": 10304,
+          "num_observables": 1,
+          "num_qubits": 5152
+        },
+        "family": "magic-state-distillation",
+        "id": "cain-15to1-d9-p1e-3",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "distance": 9,
+          "physical_error_rate": 0.001
+        },
+        "provenance": {
+          "license": "CC-BY-4.0",
+          "notes": "Generated by workloads/generate_cain_distillation.py: 15 injection S gates and the ideal readout ancilla's S become T. Observable 0 repeats the terminal logical-X parity; no decoding, feedforward or selection.",
+          "source_path": "distillation.zip:distillation/distillation_9",
+          "source_sha256": "0172fcfe5ca9b2ede2d65ec572515b6989cbc32afd123b02d7af8cbe81b00353",
+          "source_url": "https://zenodo.org/records/15702016"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    },
+    {
+      "case_id": "bt27-direct-x--tsim-current-records-8c",
+      "correctness": null,
+      "error": {
+        "message": "worker first_call_warmup exceeded 600 seconds",
+        "phase": "first_call_warmup",
+        "type": "WorkerTimeout"
+      },
+      "execution": {
+        "batch_enabled": null,
+        "batch_size": "auto",
+        "batch_size_effective": null,
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 15,
+        "options": {},
+        "repetitions": 1,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 16384,
+        "threads": 8,
+        "threads_effective": 8,
+        "threads_requested": 8
+      },
+      "first_call_warmup": null,
+      "samples": [],
+      "setup": {
+        "adapter_version": "3",
+        "affinity": {
+          "applied": true,
+          "available_after": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "available_before": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "logical_cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "physical_cores": [
+            {
+              "core": 0,
+              "logical_cpu": 0,
+              "socket": 0
+            },
+            {
+              "core": 1,
+              "logical_cpu": 1,
+              "socket": 0
+            },
+            {
+              "core": 2,
+              "logical_cpu": 2,
+              "socket": 0
+            },
+            {
+              "core": 3,
+              "logical_cpu": 3,
+              "socket": 0
+            },
+            {
+              "core": 4,
+              "logical_cpu": 4,
+              "socket": 0
+            },
+            {
+              "core": 5,
+              "logical_cpu": 5,
+              "socket": 0
+            },
+            {
+              "core": 6,
+              "logical_cpu": 6,
+              "socket": 0
+            },
+            {
+              "core": 7,
+              "logical_cpu": 7,
+              "socket": 0
+            }
+          ],
+          "reason": null,
+          "requested": true
+        },
+        "duration_seconds": 1.3487447110001085,
+        "runtime_metadata": {
+          "address_space_limit_bytes": 34359738368,
+          "batch_enabled": null,
+          "batch_parameter": "statevector-batch-shots",
+          "batch_size_applicable": true,
+          "compile_seconds": 0.24892042700003003,
+          "device": "cpu",
+          "effective_batch_size": null,
+          "initial_seed": 20260818,
+          "name": "tsim",
+          "num_detectors": 72,
+          "num_measurements": 135,
+          "num_observables": 9,
+          "num_qubits": 135,
+          "peak_active_width": 26,
+          "precision": "complex-fp64",
+          "reference_convention": "raw-record-parity",
+          "sampling_backend": "active_statevector",
+          "seed_policy": "continuous-stream-seeded-at-prepare",
+          "statevector_component_widths": [
+            26
+          ],
+          "thread_environment": {
+            "BLIS_NUM_THREADS": "1",
+            "JAX_DEFAULT_MATMUL_PRECISION": "highest",
+            "JAX_ENABLE_X64": "true",
+            "JAX_PLATFORMS": "cpu",
+            "MKL_NUM_THREADS": "1",
+            "NUMBA_NUM_THREADS": "8",
+            "NUMEXPR_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "8",
+            "OPENBLAS_NUM_THREADS": "1",
+            "VECLIB_MAXIMUM_THREADS": "1",
+            "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "threads": 8,
+          "trajectory_sharing": true,
+          "version": "1.1.0"
+        }
+      },
+      "simulator": {
+        "adapter": "tsim",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "0366e40e1d5ad6801e4bc193c50cf2185a765dc5",
+        "dependencies": {
+          "equinox": "0.13.8",
+          "jax": "0.12.1",
+          "jaxlib": "0.12.1",
+          "llvmlite": "0.47.0",
+          "numba": "0.65.0",
+          "numpy": "2.4.4",
+          "stim": "1.16.0",
+          "zxparam": "0.1.0"
+        },
+        "display_version": "1.1.0",
+        "implementation_id": "tsim-1.1.0",
+        "name": "Tsim",
+        "python_executable": "/home/ubuntu/clifft-bench-015-pr146/repo/.campaign-envs/tsim-1.1.0/bin/python",
+        "source_tag": "v1.1.0",
+        "source_url": "https://github.com/QuEraComputing/tsim",
+        "version": "1.1.0"
+      },
+      "status": "error",
+      "variant_id": "tsim-current-records-8c",
+      "workload": {
+        "artifact": {
+          "path": "/home/ubuntu/clifft-bench-015-pr146/repo/workloads/circuits/bt27_direct_x.stim",
+          "sha256": "28339beeffe1b18f81b3be07c24210a77ba7f1edb2292ccd0afc47e8cb745a64"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim",
+          "xtim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 72,
+          "num_measurements": 135,
+          "num_observables": 9,
+          "num_qubits": 135
+        },
+        "family": "code-switching",
+        "id": "bt27-direct-x",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "physical_error_rate": 0,
+          "readout": "direct-X"
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "notes": "Merlin generator 097380fac1a3968ca47925146e211fe990f4c396, p_phys=0, target_scoring=False. Append MX and nine observable declarations on decoded logical qubits 0,1,2,27,28,29,54,55,56.",
+          "source_commit": "3d2f43f57db9a9b29c6207212c80b27d571e4d0f",
+          "source_path": "tests/fixtures/merlin_bt27.stim",
+          "source_url": "https://github.com/unitaryfoundation/clifft"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    },
+    {
+      "case_id": "cain-15to1-d5-p1e-3--xtim-current-records-8c",
+      "correctness": null,
+      "error": {
+        "message": "worker prepare exceeded 305 seconds",
+        "phase": "setup",
+        "type": "WorkerTimeout"
+      },
+      "execution": {
+        "batch_size": "auto",
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 15,
+        "options": {},
+        "repetitions": 1,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 16384,
+        "threads": 8,
+        "threads_requested": 8
+      },
+      "first_call_warmup": null,
+      "samples": [],
+      "setup": null,
+      "simulator": {
+        "adapter": "xtim",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "75780cfc4ffca942a1d1a0e51ee7c0941aac9fe0",
+        "dependencies": {},
+        "display_version": "4.3.0",
+        "implementation_id": "xtim-4.3.0",
+        "name": "xtim",
+        "python_executable": "/home/ubuntu/clifft-bench-015-pr146/repo/.campaign-envs/xtim-4.3.0/bin/python",
+        "source_tag": "v4.3.0",
+        "source_url": "https://github.com/ikim-quantum/xtim",
+        "version": "4.3.0"
+      },
+      "status": "error",
+      "variant_id": "xtim-current-records-8c",
+      "workload": {
+        "artifact": {
+          "path": "/home/ubuntu/clifft-bench-015-pr146/repo/workloads/circuits/cain_15to1_d5_p1e-3.stim",
+          "sha256": "a9528cae61e7f580f8d8fbb439d66351d41c924b104a245780aca6bb52a728af"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim",
+          "xtim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 4472,
+          "num_measurements": 3136,
+          "num_observables": 1,
+          "num_qubits": 1568
+        },
+        "family": "magic-state-distillation",
+        "id": "cain-15to1-d5-p1e-3",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "distance": 5,
+          "physical_error_rate": 0.001
+        },
+        "provenance": {
+          "license": "CC-BY-4.0",
+          "notes": "Generated by workloads/generate_cain_distillation.py: 15 injection S gates and the ideal readout ancilla's S become T. Observable 0 repeats the terminal logical-X parity; no decoding, feedforward or selection.",
+          "source_path": "distillation.zip:distillation/distillation_5",
+          "source_sha256": "afa0656ba71e7737ff41a4c3bcb3301ff3e40717844fbb52b05c15739593723d",
+          "source_url": "https://zenodo.org/records/15702016"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    },
+    {
+      "case_id": "cain-15to1-d9-p1e-3--xtim-current-records-8c",
+      "correctness": null,
+      "error": {
+        "message": "worker prepare exceeded 305 seconds",
+        "phase": "setup",
+        "type": "WorkerTimeout"
+      },
+      "execution": {
+        "batch_size": "auto",
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 15,
+        "options": {},
+        "repetitions": 1,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 16384,
+        "threads": 8,
+        "threads_requested": 8
+      },
+      "first_call_warmup": null,
+      "samples": [],
+      "setup": null,
+      "simulator": {
+        "adapter": "xtim",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "75780cfc4ffca942a1d1a0e51ee7c0941aac9fe0",
+        "dependencies": {},
+        "display_version": "4.3.0",
+        "implementation_id": "xtim-4.3.0",
+        "name": "xtim",
+        "python_executable": "/home/ubuntu/clifft-bench-015-pr146/repo/.campaign-envs/xtim-4.3.0/bin/python",
+        "source_tag": "v4.3.0",
+        "source_url": "https://github.com/ikim-quantum/xtim",
+        "version": "4.3.0"
+      },
+      "status": "error",
+      "variant_id": "xtim-current-records-8c",
+      "workload": {
+        "artifact": {
+          "path": "/home/ubuntu/clifft-bench-015-pr146/repo/workloads/circuits/cain_15to1_d9_p1e-3.stim",
+          "sha256": "d891f154f14a3ac4b307c573e031217e45c4d42eb0915a971fe2e38f6ce0b117"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim",
+          "xtim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 14832,
+          "num_measurements": 10304,
+          "num_observables": 1,
+          "num_qubits": 5152
+        },
+        "family": "magic-state-distillation",
+        "id": "cain-15to1-d9-p1e-3",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "distance": 9,
+          "physical_error_rate": 0.001
+        },
+        "provenance": {
+          "license": "CC-BY-4.0",
+          "notes": "Generated by workloads/generate_cain_distillation.py: 15 injection S gates and the ideal readout ancilla's S become T. Observable 0 repeats the terminal logical-X parity; no decoding, feedforward or selection.",
+          "source_path": "distillation.zip:distillation/distillation_9",
+          "source_sha256": "0172fcfe5ca9b2ede2d65ec572515b6989cbc32afd123b02d7af8cbe81b00353",
+          "source_url": "https://zenodo.org/records/15702016"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    }
+  ],
+  "format": "clifft-bench/raw/v3",
+  "run": {
+    "classification": "smoke",
+    "finished_at": "2026-12-14T18:44:33.936113Z",
+    "id": "a2ff424c-cb81-4229-9793-ddcb0d0cc69d",
+    "overrides": {},
+    "profile_id": "peer-deadline-pilot",
+    "schedule_policy": "serial-campaign-order",
+    "selection": null,
+    "started_at": "2026-12-14T18:04:09.813274Z",
+    "workflow": {
+      "image_os": "ubuntu-24.04",
+      "image_version": "ami-0a951420c495183dc",
+      "provider": "aws-ec2-manual",
+      "ref": "codex/138-cleanup",
+      "repository": "https://github.com/unitaryfoundation/clifft-bench.git",
+      "run_id": "a2ff424c-cb81-4229-9793-ddcb0d0cc69d",
+      "runner_os": "Linux",
+      "sha": "fa8390dfda21b9dedd96b27ca3ac8307584059ce",
+      "workflow": "scripts/ec2-run.sh"
+    }
+  },
+  "runner": {
+    "accelerator": null,
+    "allowed_logical_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "cloud": {
+      "availability_zone": "us-east-1c",
+      "image_id": "ami-0a951420c495183dc",
+      "instance_type": "m7a.4xlarge",
+      "lifecycle": "on-demand",
+      "provider": "aws",
+      "region": "us-east-1"
+    },
+    "cpu_model": "AMD EPYC 9R14",
+    "kernel_version": "#19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026",
+    "load_average_at_start": [
+      0.39794921875,
+      0.12890625,
+      0.03857421875
+    ],
+    "logical_cpus": 16,
+    "machine": "x86_64",
+    "memory_bytes": 65971580928,
+    "os": "Linux",
+    "os_release": "7.0.0-1018-aws",
+    "physical_cores": 16,
+    "python": "3.12.3",
+    "python_compiler": "GCC 13.3.0",
+    "suite_source": {
+      "commit": "fa8390dfda21b9dedd96b27ca3ac8307584059ce",
+      "dirty": false
+    }
+  }
+}

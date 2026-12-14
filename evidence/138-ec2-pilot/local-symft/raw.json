@@ -1,0 +1,294 @@
+{
+  "campaign": {
+    "cases": [
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "survivor-counts",
+          "options": {
+            "sample_chunk_shots": 0
+          },
+          "threads": 1
+        },
+        "id": "coherent-surface-d5-r5-p1e-3-rz2e-2--symft-current",
+        "implementation_id": "symft-2026.10.8",
+        "shots_per_call": 16384,
+        "variant_id": "symft-current",
+        "workload_id": "coherent-surface-d5-r5-p1e-3-rz2e-2"
+      }
+    ],
+    "classification": "smoke",
+    "collection": {
+      "memory_limit_gib": 32,
+      "run_timeout_minutes": 22
+    },
+    "hardware_epoch": "aws-m7a-4xlarge-ubuntu2404-v1",
+    "measurement": {
+      "correctness_shots": 8,
+      "min_sample_seconds": 15,
+      "repetitions": 1,
+      "request_timeout_seconds": 600,
+      "setup_timeout_seconds": 300
+    },
+    "profile_id": "local-symft-d5",
+    "reference_host": {
+      "architecture": "x86_64",
+      "instance_type": "m7a.4xlarge",
+      "os_id": "ubuntu",
+      "os_version": "24.04",
+      "provider": "aws"
+    },
+    "resources": {
+      "logical_cpu": 0,
+      "memory_limit_bytes": 12884901888
+    },
+    "seed": 20260819,
+    "suite_version": "0.3.0",
+    "title": "Clifft and peer CPU release matrix"
+  },
+  "cases": [
+    {
+      "case_id": "coherent-surface-d5-r5-p1e-3-rz2e-2--symft-current",
+      "correctness": {
+        "check_id": "endpoint-and-circuit-metadata-v1",
+        "details": {
+          "accepted_shots": 0,
+          "attempted_shots": 8,
+          "discarded_shots": 8,
+          "duration_seconds": 0.22729523200541735,
+          "logical_errors": 0
+        },
+        "errors": [],
+        "status": "passed",
+        "timed_region": false
+      },
+      "error": null,
+      "execution": {
+        "batch_enabled": true,
+        "batch_size": "auto",
+        "batch_size_effective": 1,
+        "job": "survivor-counts",
+        "memory_limit_bytes": 12884901888,
+        "min_sample_seconds": 15,
+        "options": {
+          "sample_chunk_shots": 0
+        },
+        "repetitions": 1,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 16384,
+        "threads": 1,
+        "threads_effective": 1,
+        "threads_requested": 1
+      },
+      "first_call_warmup": {
+        "accepted_shots": 120,
+        "attempted_shots": 16384,
+        "discarded_shots": 16264,
+        "duration_seconds": 539.592985469033,
+        "logical_errors": 0
+      },
+      "samples": [
+        {
+          "accepted_shots": 125,
+          "api_calls": 1,
+          "attempted_shots": 16384,
+          "discarded_shots": 16259,
+          "duration_seconds": 559.6450185219292,
+          "logical_errors": 0,
+          "peak_rss_bytes": 80740352,
+          "repetition": 0,
+          "seed_first": 20270819,
+          "seed_last": 20270819,
+          "sequence_index": 0,
+          "started_at": "2026-12-14T18:30:07.040581Z",
+          "throughput_attempted_shots_per_second": 29.27570059190656
+        }
+      ],
+      "setup": {
+        "adapter_version": "3",
+        "affinity": {
+          "applied": true,
+          "available_after": [
+            0
+          ],
+          "available_before": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "logical_cpus": [
+            0
+          ],
+          "physical_cores": [
+            {
+              "core": 0,
+              "logical_cpu": 0,
+              "socket": 0
+            }
+          ],
+          "reason": null,
+          "requested": true
+        },
+        "duration_seconds": 0.07707577000837773,
+        "runtime_metadata": {
+          "address_space_limit_bytes": 12884901888,
+          "batch_enabled": true,
+          "compile_seconds": 0.03709934500511736,
+          "effective_batch_size": 1,
+          "name": "symft",
+          "num_detectors": 120,
+          "num_measurements": 145,
+          "num_observables": 1,
+          "num_qubits": 64,
+          "peak_active_width": 22,
+          "precision": "complex-fp64",
+          "reference_convention": "raw-record-parity",
+          "sample_chunk_shots": 2048,
+          "sampling_backend": "compile_counts_sampler",
+          "seed_policy": "per-call-counts-stream-id",
+          "simd_backend": "avx512",
+          "thread_environment": {
+            "BLIS_NUM_THREADS": "1",
+            "JAX_DEFAULT_MATMUL_PRECISION": "highest",
+            "JAX_ENABLE_X64": "true",
+            "JAX_PLATFORMS": "cpu",
+            "MKL_NUM_THREADS": "1",
+            "NUMBA_NUM_THREADS": "1",
+            "NUMEXPR_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "VECLIB_MAXIMUM_THREADS": "1",
+            "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "threads": 1,
+          "version": "2026.10.8"
+        }
+      },
+      "simulator": {
+        "adapter": "symft",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "81d28499b6da8c0b84b7567482c4692f509bd416",
+        "dependencies": {
+          "numpy": "2.5.2"
+        },
+        "display_version": "2026.10.8",
+        "implementation_id": "symft-2026.10.8",
+        "name": "SymFT",
+        "python_executable": "/tmp/bench138-F1ZIE6/peers/bin/python",
+        "source_tag": "v0.1.0",
+        "source_url": "https://github.com/haoliri0/SOFT",
+        "version": "2026.10.8"
+      },
+      "status": "success",
+      "variant_id": "symft-current",
+      "workload": {
+        "artifact": {
+          "path": "/home/exedev/clifft-bench/workloads/circuits/coherent_d5_r5.stim",
+          "sha256": "54088bbd5f06b441596e414f9fa99d8eeaff8a4a1a862b911e0ad40092c5e549"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "symft",
+          "tsim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 120,
+          "num_measurements": 145,
+          "num_observables": 1,
+          "num_qubits": 64
+        },
+        "family": "coherent-noise-surface-code",
+        "id": "coherent-surface-d5-r5-p1e-3-rz2e-2",
+        "jobs": [
+          "survivor-counts",
+          "survivor-records",
+          "records"
+        ],
+        "parameters": {
+          "coherent_z_rotation": 0.02,
+          "distance": 5,
+          "physical_error_rate": 0.001,
+          "rounds": 5
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "notes": "Byte-for-byte copy of the paper workload.",
+          "source_commit": "db7dc9f13a2c2854690e92390c779048a1ac1400",
+          "source_path": "qec_bench/circuits/coherent_d5_r5.stim",
+          "source_url": "https://github.com/unitaryfoundation/clifft-paper"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": true
+        }
+      }
+    }
+  ],
+  "format": "clifft-bench/raw/v3",
+  "run": {
+    "classification": "smoke",
+    "finished_at": "2026-12-14T18:39:26.751559Z",
+    "id": "e39f400c-318e-4aa7-a008-4c1a02594893",
+    "overrides": {
+      "python_executable": "/tmp/bench138-F1ZIE6/peers/bin/python"
+    },
+    "profile_id": "local-symft-d5",
+    "schedule_policy": "serial-campaign-order",
+    "selection": null,
+    "started_at": "2026-12-14T18:21:07.043009Z",
+    "workflow": {
+      "image_os": null,
+      "image_version": null,
+      "provider": null,
+      "ref": null,
+      "repository": null,
+      "run_attempt": null,
+      "run_id": null,
+      "runner_os": null,
+      "sha": null,
+      "workflow": null
+    }
+  },
+  "runner": {
+    "accelerator": null,
+    "allowed_logical_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cloud": null,
+    "cpu_model": "AMD EPYC 9554P 64-Core Processor",
+    "kernel_version": "#1 SMP PREEMPT Fri Dec  4 19:26:46 UTC 2026",
+    "load_average_at_start": [
+      0.63134765625,
+      0.845703125,
+      1.251953125
+    ],
+    "logical_cpus": 8,
+    "machine": "x86_64",
+    "memory_bytes": 33659101184,
+    "os": "Linux",
+    "os_release": "7.0.0-1018-exe",
+    "physical_cores": 8,
+    "python": "3.14.2",
+    "python_compiler": "Clang 21.1.4 ",
+    "suite_source": {
+      "commit": "fa8390dfda21b9dedd96b27ca3ac8307584059ce",
+      "dirty": false
+    }
+  }
+}
