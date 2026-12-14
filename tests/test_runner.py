@@ -247,7 +247,7 @@ def test_sample_interval_must_fit_inside_request_timeout(tmp_path: Path) -> None
         )
 
 
-def test_cli_preserves_expected_unsupported_evidence(tmp_path):
+def test_cli_preserves_expected_symft_unsupported_evidence(tmp_path):
     from clifft_bench.cli import main
 
     path, run, software = _write_fixture_suite(tmp_path)
