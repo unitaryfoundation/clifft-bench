@@ -362,6 +362,11 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
         _require(execution["batch_size_effective"] == (
             min(capacity, execution["shots_per_call"]) if capacity is not None else None
         ), "effective batch differs from native capacity")
+        if simulator["adapter"] == "xtim":
+            _require(metadata["sampling_backend"] in ("xdem", "twirl"), "invalid xtim route")
+            if execution["memory_limit_bytes"]:
+                _require(metadata["max_state_bytes"] == execution["memory_limit_bytes"],
+                         "xtim state limit differs from worker limit")
         if simulator["adapter"] == "tsim" and case["status"] == "success":
             _require(
                 metadata["sampling_backend"] == "active_statevector"

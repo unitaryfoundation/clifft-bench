@@ -300,6 +300,8 @@ def review_summary(report: dict) -> str:
             )
         )
         detail = detail.replace("|", "\\|").replace("\n", " ")
+        if case["setup"] and case["simulator"]["adapter"] == "xtim":
+            detail += f", {case['setup']['runtime_metadata']['sampling_backend']}"
         if case["status"] == "success":
             events = event_counts(case)
             if "accepted_shots" in events:
@@ -610,6 +612,8 @@ def throughput_data(report: dict) -> dict:
                     "disagreement": entry.get("disagreements", {}).get(variant),
                     "events": (event_counts(case) if case and case["status"] == "success"
                                else None),
+                    "sampling_backend": (case["setup"]["runtime_metadata"].get("sampling_backend")
+                                         if case and case["setup"] else None),
                     "count_method": (
                         "derived" if case["simulator"]["adapter"] in ("tsim", "xtim")
                         else "native"

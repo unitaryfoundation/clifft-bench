@@ -175,6 +175,8 @@ def main() -> int:
                 address_space_limit = apply_address_space_limit(
                     request.get("memory_limit_gib")
                 )
+                if request["adapter"] == "xtim" and address_space_limit:
+                    os.environ["XTIM_MAX_STATE_BYTES"] = str(address_space_limit)
                 started = time.perf_counter()
                 with deadline(float(request["timeout_seconds"])):
                     with redirect_stdout(sys.stderr):

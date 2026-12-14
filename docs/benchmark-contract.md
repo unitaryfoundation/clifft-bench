@@ -229,9 +229,8 @@ system entropy backed by hardware entropy when available.
 Maintained campaigns set `batch_size="auto"`; there is no harness search.
 Adapters request Clifft's `"auto"`, Tsim's `None`, and SymFT's `batch=True`,
 `batch_size=0`, `sample_chunk_shots=0`. Stim and xtim receive each full public call
-without harness chunking. Positive integer overrides remain available for focused
-checks; they specify internal capacity for Clifft/SymFT/Tsim and output chunks for
-xtim's counts endpoint. Its packed endpoint receives the complete public call. SymFT uses `cpu_backend="legacy"` for both core budgets.
+without harness chunking. Focused checks can set positive integer capacities
+for Clifft, SymFT and Tsim. SymFT uses `cpu_backend="legacy"` for both budgets.
 
 `batch_size_effective` records a reported native capacity, capped at the public
 call size, or null if unavailable. Automatic capacity is not inferred from the
@@ -271,9 +270,13 @@ release wheel; the recorded extension identifies the SIMD implementation used.
 
 ## xtim comparison
 
-Compile xtim 4.3.0 with `compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`.
-The sampler owns its in-memory plans and receives a fresh seed and the worker's
-thread budget per call. Its first full call reports the effective worker count.
+Attempt `Circuit.detector_error_model_text(format="xdem")` and compile an
+`XdemSampler`. Only an export refusal (`XtimDemError`) selects
+`compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`. Include export and
+compilation in setup time. Both routes receive the full public call with a
+fresh seed and the requested thread budget. XDEM returns packed rows with
+`status=False`. Only twirl reports the effective worker count. Set
+`XTIM_MAX_STATE_BYTES` to the worker address-space limit before import.
 
 xtim returns reference-relative channels. Use the same comparison as for
 Stim. Only for counting original input qubits, map T, T_DAG and CCZ to

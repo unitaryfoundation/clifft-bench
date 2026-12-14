@@ -72,9 +72,8 @@ without postselection. The conformance checks count observable-0 ones.
 Tests check probabilities 3/8 for BT and (1 − 1/√2)/2 for Reed-Muller; the BT
 reference is a logical-model prediction, not an independent full-circuit simulation.
 
-Clifft supplies packed samples for BT27 and BT81. Clifft and Tsim supply
-packed samples for measured Reed–Muller. xtim parses all three circuits but
-lacks a verified raw reference. The case table records its exclusions.
+Clifft and xtim supply packed samples for all three. Tsim also supplies
+packed samples for measured Reed–Muller.
 
 The fold-transversal d3/d5 inputs use Wan and Zapirain's
 [frozen native-T models](https://github.com/kh428/exact_ler_for_msc/tree/332bc0481843ebc9718e152e92f5ee10f8f0b148/data/alternatives/inputs)
@@ -83,9 +82,8 @@ The d3 model is a terminated core without the noisy pre-escape round; d5 is an
 explicit reconstruction, not an author-supplied noisy T circuit. Both retain
 noiseless terminal code projection and omit escape/decoding. Clifft and Tsim pass the
 native sampling checks. SymFT rejects the fold circuits at the first `CCZ`
-instruction. xtim parses the circuits, but
-lacks a verified raw reference for their non-Clifford gates in either mode.
-The release campaign includes both distances in both output modes.
+instruction. xtim accepts d5 but rejects the noncommuting operations in d3.
+Both distances run all three jobs on Clifft and Tsim.
 
 [The converter](generate_fold_transversal.py) verifies the source model hashes,
 densely renumbers qubits, and preserves native gate/noise placement. Its
@@ -104,8 +102,8 @@ Observable 0 repeats the existing final logical-X readout on patch 0: Z parity
 along its `x=d-1/2` data boundary after terminal H gates. Its unconditioned ideal bit
 is 50/50, not a logical error flag. All source detectors, including the 32 raw
 logical readouts, are retained. Clifft and Tsim support packed output.
-SymFT lacks this paired detector/observable endpoint. xtim parses both Cain
-circuits but cannot verify their raw reference parity. Both distances run in packed mode with a fixed public call size for each circuit.
+SymFT lacks this paired detector/observable endpoint. Both Cain distances
+use packed all-shot records. Include xtim in the bounded host pilot.
 
 To reproduce either input, download `distillation.zip` from that record and run
 (use `9` for d9):

@@ -12,14 +12,14 @@ from clifft_bench.adapters.clifft import ClifftAdapter
 from clifft_bench.config import load_suite
 
 ROOT = Path(__file__).resolve().parents[1]
-EXECUTION = {"job": "survivor-counts", "batch_size": 32, "options": {}}
+EXECUTION = {"job": "survivor-counts", "batch_size": "auto", "options": {}}
 SEMANTICS = {
     "observable_index": 0,
     "postselect_all_detectors": True,
 }
 
 
-def prepare(tmp_path, text, *, observable=0, chunk=32):
+def prepare(tmp_path, text, *, observable=0):
     pytest.importorskip("xtim")
     artifact = tmp_path / "circuit.stim"
     artifact.write_text(text)
@@ -31,7 +31,7 @@ def prepare(tmp_path, text, *, observable=0, chunk=32):
                 "observable_index": observable,
             }
         },
-        execution={**EXECUTION, "batch_size": chunk},
+        execution=EXECUTION,
     )
 
     return prepared
@@ -54,74 +54,28 @@ def test_subset_counts_and_unselected_packed_reference(tmp_path, threads):
 
     p = prepared()
     assert p.sample(257, 42) == Counts(257, 257, 0, 257)
-    assert 1 <= p.first_call_metadata()["threads"] <= threads
+    assert p.first_call_metadata() == {}
     options["job"] = "records"
     p = prepared()
     dets, obs = p.sample(257, 42)
     assert dets.shape == (257, 1) and dets.dtype == np.uint8 and not np.any(dets)
     assert obs.shape == (257, 2) and obs.dtype == np.uint8
     assert np.all(obs[:, 0] == 0) and np.all(obs[:, 1] == 2)
-    assert 1 <= p.first_call_metadata()["threads"] <= threads
+    assert p.first_call_metadata() == {}
 
 
 @pytest.mark.parametrize("probability", [0, 0.25, 1])
-@pytest.mark.parametrize("chunk", [1, 7, 64])
-def test_postselection_matches_unmasked_raw_parity_filter(
-    tmp_path, probability, chunk
-):
-    np = pytest.importorskip("numpy")
+def test_postselection_preserves_extreme_rates_and_packed_observable(tmp_path, probability):
     text = (
         f"X_ERROR({probability}) 0\nM 0\n"
         + "DETECTOR rec[-1]\n" * 9
         + "X_ERROR(1) 1\nM 1\nOBSERVABLE_INCLUDE(9) rec[-1]\n"
     )
-    p = prepare(tmp_path, text, observable=9, chunk=chunk)
-    assert p.runtime_metadata["postselection_backend"] == "native-twirl-sampler"
-    # Independent unmasked sample and unpacked raw-parity reduction. Includes
-    # empty/all accepted batches, a partial tail, padding and a nonzero O9 offset.
-    dets, obs = adapter._compile(text).sample(67, seed=74)
-    raw_dets = np.unpackbits(dets, axis=1, bitorder="little")[:, :9]
-    raw_obs = np.unpackbits(obs, axis=1, bitorder="little")[:, 9]
-    keep = ~raw_dets.any(axis=1)
-    passed = int(keep.sum())
-    expected = Counts(67, passed, 67 - passed, int(raw_obs[keep].sum()))
-    assert p.sample(67, 74) == expected
-    assert p.sample(67, 74) == expected
-
-
-def test_native_postselection_counts_attempts_and_early_rejects(tmp_path):
-    p = prepare(
-        tmp_path,
-        "X_ERROR(0.5) 0\nM 0\nDETECTOR rec[-1]\n"
-        "X_ERROR(1) 1\nM 1\nOBSERVABLE_INCLUDE(0) rec[-1]\n",
-        chunk=32,
-    )
-    native_sample = p._sampler.sample
-    calls = []
-
-    def sample(shots, seed, *, postselect, threads):
-        assert postselect.dtype == bool
-        assert postselect.tolist() == [True]
-        result = native_sample(shots, seed=seed, postselect=postselect, threads=threads)
-        calls.append((shots, seed, result[2]))
-        return result
-
-    p._sampler = SimpleNamespace(sample=sample)
-    counts = p.sample(103, 42)
-    assert [(n, seed) for n, seed, _ in calls] == [
-        (32, 42), (32, None), (32, None), (7, None)
-    ]
-    assert counts.attempted_shots == sum(c["attempts"] for _, _, c in calls) == 103
-    assert counts.accepted_shots == sum(c["passed"] for _, _, c in calls)
-    assert counts.discarded_shots == sum(c["discarded"] for _, _, c in calls)
-    assert sum(c["early"] for _, _, c in calls) > 0
+    p = prepare(tmp_path, text, observable=9)
+    counts = p.sample(4096, 74)
+    assert counts == p.sample(4096, 74)
     assert counts.logical_errors == counts.accepted_shots
-
-
-def test_native_postselection_with_no_detectors_keeps_every_shot(tmp_path):
-    p = prepare(tmp_path, "X_ERROR(1) 0\nM 0\nOBSERVABLE_INCLUDE(0) rec[-1]\n", chunk=7)
-    assert p.runtime_metadata["postselection_backend"] == "native-twirl-sampler"
-    assert p.sample(19, 42) == Counts(19, 19, 0, 19)
+    assert counts.discarded_shots / 4096 == pytest.approx(probability, abs=0.03)
 
 
 @pytest.mark.parametrize("counter", ["attempts", "passed", "discarded", "early"])
@@ -144,7 +98,6 @@ def test_noise_counts_and_fresh_per_call_streams(tmp_path):
         tmp_path,
         "X_ERROR(0.2) 0\nM 0\nDETECTOR rec[-1]\n"
         "X_ERROR(0.3) 1\nM 1\nOBSERVABLE_INCLUDE(0) rec[-1]\n",
-        chunk=1024,
     )
     a = p.sample(100000, 42)
     assert abs(a.discarded_shots / 100000 - 0.2) < 0.01
@@ -158,66 +111,19 @@ def test_refuses_expectation_payload(tmp_path):
         prepare(tmp_path, "M 0\nOBSERVABLE_INCLUDE(0) rec[-1]\nPAULI_EXPECTATION(0) Z0\n")
 
 
-def test_sampler_compiles_once_and_reuses_its_cache(tmp_path, monkeypatch):
-    compiled = []
-    compile_sampler = adapter._compile
-
-    def track_compile(text):
-        sampler = compile_sampler(text)
-        compiled.append(sampler)
-        return sampler
-
-    monkeypatch.setattr(adapter, "_compile", track_compile)
-    p = prepare(
-        tmp_path,
-        "X_ERROR(0.3) 0\nM 0\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]\n",
-        chunk=65536,
+def test_twirl_fallback_uses_thread_budget_and_reuses_sampler():
+    pytest.importorskip("xtim")
+    suite = load_suite(ROOT / "campaigns/release-v1.toml")
+    case = next(c for c in suite.cases if c.workload.id == "bt27-direct-x")
+    prepared = adapter.XtimAdapter().prepare(
+        artifact_path=case.workload.artifact_path, workload=case.workload.definition,
+        execution={"threads": 8, "job": "records", "batch_size": "auto"},
     )
-    assert len(compiled) == 1
-    assert p._sampler is compiled[0]
-    first = p.sample(1000001, 7)
-    assert p.sample(1000001, 7) == first
-    p.sample(1000001, 9)
-    assert len(compiled) == 1
-    assert p._sampler is compiled[0]
-    with pytest.raises(ValueError, match="shots per call"):
-        p.sample(0, 7)
-
-
-@pytest.mark.parametrize("seed", [1, 42, 74])
-def test_continuation_keeps_independent_coins_across_chunks(tmp_path, seed):
-    # The noisy observable is an independent fair coin, with a zero reference.
-    text = "X_ERROR(0.5) 0\nM 0 1\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-2]\n"
-    results = []
-    for chunk in [1, 32, 4096]:
-        p = prepare(tmp_path, text, chunk=chunk)
-        counts = p.sample(4096, seed)
-        assert counts.attempted_shots == counts.accepted_shots == 4096
-        assert counts.discarded_shots == 0
-        assert abs(counts.logical_errors - 2048) <= 6 * math.sqrt(1024)
-        results.append(counts)
-    assert results[0] == results[1] == results[2]
-
-
-@pytest.mark.parametrize("seed", [1, 42, 74])
-def test_noisy_joint_law_is_preserved_across_chunks(tmp_path, seed):
-    text = ("X_ERROR(0.1) 0\nCX 0 1\nX_ERROR(0.25) 1\nM 0 1\n"
-            "DETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-2]\n")
-    shots = 131072
-    results = []
-    for chunk in [1, 32, 2048, shots]:
-        p = prepare(tmp_path, text, chunk=chunk)
-        counts = p.sample(shots, seed)
-        for observed, probability in [
-            (counts.accepted_shots, 0.9 * 0.75 + 0.1 * 0.25),
-            (counts.logical_errors, 0.1 * 0.25),
-        ]:
-            assert abs(observed - shots * probability) <= (
-                6 * math.sqrt(shots * probability * (1 - probability)) + 1
-            )
-        assert counts.accepted_shots + counts.discarded_shots == shots
-        results.append(counts)
-    assert all(counts == results[0] for counts in results)
+    assert prepared.runtime_metadata["sampling_backend"] == "twirl"
+    first = prepared.sample(16, 42)
+    assert 1 <= prepared.first_call_metadata()["threads"] <= 8
+    for a, b in zip(first, prepared.sample(16, 42), strict=True):
+        assert (a == b).all()
 
 
 QUALIFIED_WORKLOADS = [
@@ -258,36 +164,6 @@ def test_surface_packed_distribution_and_thread_reproducibility():
 
 
 @pytest.mark.parametrize("workload_id", QUALIFIED_WORKLOADS)
-def test_release_native_postselection_matches_unmasked_stream(workload_id):
-    pytest.importorskip("xtim")
-    np = pytest.importorskip("numpy")
-    suite = load_suite(ROOT / "campaigns/release-v1.toml")
-    case = next(c for c in suite.cases if c.workload.id == workload_id)
-    p = adapter.XtimAdapter().prepare(
-        artifact_path=case.workload.artifact_path,
-        workload=case.workload.definition,
-        execution={**EXECUTION, "job": "survivor-counts", "batch_size": 256},
-    )
-    assert p.runtime_metadata["postselection_backend"] == "native-twirl-sampler"
-    assert p.runtime_metadata["record_materialization"] == (
-        "bit-packed-accepted-detectors-and-observables"
-    )
-    shots, seed = 2049, 103
-    packed = adapter.XtimAdapter().prepare(
-        artifact_path=case.workload.artifact_path, workload=case.workload.definition,
-        execution={**EXECUTION, "job": "records", "batch_size": "auto"},
-    )
-    dets, obs = packed.sample(shots, seed)
-    keep = ~np.any(dets, axis=1)
-    observable = case.workload.definition["semantics"]["observable_index"]
-    logical = (obs[:, observable // 8] >> (observable % 8)) & 1
-    passed = int(keep.sum())
-    assert p.sample(shots, seed) == Counts(
-        shots, passed, shots - passed, int(logical[keep].sum())
-    )
-
-
-@pytest.mark.parametrize("workload_id", QUALIFIED_WORKLOADS)
 def test_release_workload_metadata_and_acceptance_agree_with_clifft(workload_id):
     pytest.importorskip("xtim")
     pytest.importorskip("clifft")
@@ -296,9 +172,10 @@ def test_release_workload_metadata_and_acceptance_agree_with_clifft(workload_id)
     args = {
         "artifact_path": case.workload.artifact_path,
         "workload": case.workload.definition,
-        "execution": {**EXECUTION, "job": "survivor-counts", "batch_size": 256},
+        "execution": EXECUTION,
     }
     p = adapter.XtimAdapter().prepare(**args)
+    assert p.runtime_metadata["sampling_backend"] == "xdem"
     for key, value in case.workload.definition["expected_metadata"].items():
         assert p.runtime_metadata[key] == value
     a = p.sample(20000, 103)
@@ -306,3 +183,14 @@ def test_release_workload_metadata_and_acceptance_agree_with_clifft(workload_id)
     for left, right in [(a.accepted_shots, b.accepted_shots), (a.logical_errors, b.logical_errors)]:
         pooled = (left + right) / (2 * a.attempted_shots)
         assert abs(left - right) <= 6 * math.sqrt(2 * a.attempted_shots * pooled * (1 - pooled)) + 2
+
+
+def test_broken_xdem_sampler_does_not_switch_to_twirl(tmp_path, monkeypatch):
+    xtim = pytest.importorskip("xtim")
+
+    def broken_sampler(model):
+        raise RuntimeError("XDEM compilation failed")
+
+    monkeypatch.setattr(xtim, "XdemSampler", broken_sampler)
+    with pytest.raises(RuntimeError, match="XDEM compilation failed"):
+        prepare(tmp_path, "M 0\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")

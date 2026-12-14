@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import re
 import time
 from pathlib import Path
-from typing import Any
 
 from clifft_bench.adapters.base import (
     JOBS,
@@ -17,26 +17,18 @@ from clifft_bench.adapters.base import (
 from clifft_bench.selection import detector_mask
 
 
-def _compile(text: str) -> Any:
-    import xtim
-
-    return xtim.compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)
-
-
 class _PreparedXtim(PreparedAdapter):
-    def __init__(self, sampler, chunk, observable, mask, threads, metadata):
-        self._chunk = chunk
-        self._multiple_chunks = False
-        self._detector_mask = mask
-        self._threads = threads
-        self._observable = observable
-        self.runtime_metadata = metadata
+    def __init__(self, sampler, observable, mask, threads, metadata):
         self._sampler = sampler
+        self._observable = observable
+        self._mask = mask
+        self._threads = threads
+        self.runtime_metadata = metadata
+        self._options = {"status": False} if metadata["sampling_backend"] == "xdem" else {}
 
     def first_call_metadata(self) -> dict:
-        # Explicit multi-chunk counts calls can use several worker widths.
-        if self._multiple_chunks:
-            return {"threads": None}
+        if self.runtime_metadata["sampling_backend"] == "xdem":
+            return {}  # XDEM does not expose an effective thread count.
         plan = self._sampler.record_report()["threads"]
         if plan["requested"] != self._threads or not 1 <= plan["effective"] <= self._threads:
             raise ValueError(f"xtim returned an invalid thread plan: {plan}")
@@ -47,34 +39,21 @@ class _PreparedXtim(PreparedAdapter):
 
         if shots < 1:
             raise ValueError("xtim shots per call must be positive")
-        self._multiple_chunks = self._chunk is not None and shots > self._chunk
-        if self._detector_mask is None:
-            return self._sampler.sample(shots, seed=seed, threads=self._threads)
-        attempted = accepted = discarded = errors = 0
-        chunk = self._chunk or shots
-        for offset in range(0, shots, chunk):
-            n = min(chunk, shots - offset)
-            # Reseed once per harness call, then continue the stream for chunks.
-            chunk_seed = seed if offset == 0 else None
-            dets, obs, native = self._sampler.sample(
-                n, seed=chunk_seed, postselect=self._detector_mask, threads=self._threads
-            )
-            attempts = int(native["attempts"])
-            kept = int(native["passed"])
-            rejected = int(native["discarded"])
-            if (attempts != n or kept != len(dets) or kept != len(obs)
-                    or kept + rejected != attempts or not 0 <= int(native["early"]) <= rejected):
-                raise RuntimeError(f"xtim returned inconsistent postselection counts: {native}")
-            if self._observable is None:
-                return dets, obs
-            logical_errors = int(np.count_nonzero(
-                obs[:, self._observable // 8] & (1 << (self._observable % 8))
-            ))
-            attempted += attempts
-            accepted += kept
-            discarded += attempts - kept
-            errors += logical_errors
-        return Counts(attempted, accepted, discarded, errors)
+        result = self._sampler.sample(
+            shots, seed=seed, threads=self._threads, postselect=self._mask, **self._options
+        )
+        if self._mask is None:
+            return result
+        dets, obs, counts = result
+        kept = counts["passed"]
+        if (counts["attempts"] != shots or kept != len(dets) or kept != len(obs)
+                or kept + counts["discarded"] != shots
+                or not 0 <= counts["early"] <= counts["discarded"]):
+            raise RuntimeError(f"xtim returned inconsistent postselection counts: {counts}")
+        if self._observable is None:
+            return dets, obs
+        errors = np.count_nonzero(obs[:, self._observable // 8] & (1 << (self._observable % 8)))
+        return Counts(shots, kept, shots - kept, int(errors))
 
 
 class XtimAdapter(Adapter):
@@ -84,8 +63,8 @@ class XtimAdapter(Adapter):
 
     def validate_execution(self, execution, workload):
         threads = super().validate_execution(execution, workload)
-        if execution["job"] != "survivor-counts" and execution["batch_size"] != "auto":
-            raise ValueError('packed xtim sampling requires batch_size="auto"')
+        if execution["batch_size"] != "auto":
+            raise ValueError('xtim requires batch_size="auto"')
         return threads
 
     def prepare(
@@ -93,11 +72,11 @@ class XtimAdapter(Adapter):
     ) -> PreparedAdapter:
         threads = self.validate_execution(execution, workload)
         import numpy as np
+        import stim
         import xtim
 
         semantics = workload["semantics"]
         postselect = execution["job"] != "records"
-        chunk = None if execution["batch_size"] == "auto" else int(execution["batch_size"])
         text = artifact_path.read_text()
         circuit = xtim.Circuit(text)
         if circuit.num_expectations:
@@ -112,11 +91,16 @@ class XtimAdapter(Adapter):
             if selected:
                 mask[:] = selected
         # xtim inserts ancillas for MPP. Count input qubits on the layout only.
-        import stim
-
         layout = stim.Circuit(re.sub(r"(?m)^(T_DAG|T|CCZ)\b", "I", text))
         started = time.perf_counter()
-        sampler = _compile(text)
+        try:
+            model = circuit.detector_error_model_text(format="xdem")
+        except xtim.XtimDemError:
+            backend = "twirl"
+            sampler = xtim.compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)
+        else:
+            backend = "xdem"
+            sampler = xtim.XdemSampler(model)
         compile_seconds = time.perf_counter() - started
         metadata = {
             "name": "xtim",
@@ -124,16 +108,11 @@ class XtimAdapter(Adapter):
             "threads": None,
             "precision": "complex-fp64",
             "reference_convention": "reference-relative",
-            "batch_enabled": None if chunk is None else chunk > 1,
-            "effective_batch_size": chunk,
-            "batch_parameter": "public-twirl-sampler-chunk-shots",
-            "seed_policy": "per-call-seed-with-continuous-chunks",
-            "sampling_backend": "compile_twirl_sampler",
-            "record_materialization": ("bit-packed-accepted-detectors-and-observables" if postselect
-                                       else "bit-packed-detectors-and-observables"),
-            "postselection_backend": "native-twirl-sampler" if postselect else None,
-            "cache_policy": "worker-local; reused-after-first-call",
-            "selfcheck": 0,
+            "batch_enabled": None,
+            "effective_batch_size": None,
+            "seed_policy": "per-call",
+            "sampling_backend": backend,
+            "max_state_bytes": int(os.environ.get("XTIM_MAX_STATE_BYTES", 0)) or None,
             "compile_seconds": compile_seconds,
             "num_qubits": layout.num_qubits,
             "native_num_qubits": circuit.num_qubits,
@@ -143,7 +122,6 @@ class XtimAdapter(Adapter):
         }
         return _PreparedXtim(
             sampler,
-            chunk,
             observable if execution["job"] == "survivor-counts" else None,
             mask,
             threads,
