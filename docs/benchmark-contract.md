@@ -52,6 +52,7 @@ q20 with 32 shots. Core budgets share a seed and can repeat the same evidence.
 Marginals cannot establish joint laws or detect duplicated random streams.
 
 A flagged pair is `disagrees`. Withhold its comparison and peer marker.
+Disagreement details list the baseline first and the candidate second.
 Investigate with a fresh seed and a larger call before publication. A flag
 does not identify which implementation is responsible. Keep both raw runs.
 Recheck reused peers against the new Clifft samples within the same release.
@@ -96,7 +97,8 @@ the review tables. Call sizes and jobs are in `cases.csv`; exact
 masks remain in `raw.json`.
 
 Release figures lay out 1-core and 8-core budgets side by side sharing one y-axis of
-circuit names. They use a single logarithmic ratio axis (`Current / previous`) when
+circuit names. Within each circuit, list all-shot records, survivor records and
+survivor counts in that order. Use a single logarithmic ratio axis (`Current / previous`) when
 any measured change exceeds ±50%, and a linear percentage axis (`0% = unchanged`)
 when all measured changes stay within ±50%. Both figures use the same circuit
 selection and ordering; the release figure includes only measured pairs. New pairs
@@ -125,7 +127,9 @@ themselves. This is the data interface for the
   `eight_core_speedup` divides its median attempted shots/s by the matching
   one-core median in the same source execution. Both cases must succeed and
   uniquely match in implementation, circuit, output, call size, batching,
-  simulator options, memory limit, and measurement settings. Other values are null.
+  simulator options, memory limit, and measurement settings. The field is
+  `null` for one-core points, when these conditions fail, or when a peer
+  disagrees with the current Clifft run at either core budget.
   MAD describes sample dispersion. It does not estimate a confidence interval.
 - `outcome` is `measured`, `out of scope`, `failed`, `disagrees`, or
   `not measured` for an absent measurement. Only measured points show rates.

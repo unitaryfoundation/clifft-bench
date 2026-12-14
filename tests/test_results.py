@@ -294,6 +294,18 @@ def test_disagreement_blocks_only_the_affected_pair(raw_result, field):
     assert all(c["status"] == "success" for c in raw_result["cases"])
 
 
+def test_disagreement_preserves_baseline_order_for_unequal_samples(raw_result):
+    from clifft_bench.results import disagreement
+
+    left, right = raw_result["cases"]
+    for case, shots, accepted in [(left, 2000, 1500), (right, 1000, 100)]:
+        case["samples"] = [dict(attempted_shots=shots, accepted_shots=accepted, logical_errors=0)]
+    forward = disagreement(left, right)
+    reverse = disagreement(right, left)
+    assert forward.index("1500/2000") < forward.index("100/1000")
+    assert reverse.index("100/1000") < reverse.index("1500/2000")
+
+
 @pytest.mark.parametrize("adapter", ["stim", "xtim"])
 @pytest.mark.parametrize("measurement", ["X 0\nM 0", "M !0", "MPP !Z0"])
 def test_inverted_read_is_detected_on_native_rows(tmp_path, adapter, measurement):

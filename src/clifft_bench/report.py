@@ -38,6 +38,7 @@ THROUGHPUT_MODES = (
         "Accepted shots and selected observable counts",
     ),
 )
+THROUGHPUT_JOBS = tuple(job for job, _, _, _ in THROUGHPUT_MODES)
 THROUGHPUT_STEMS = tuple(stem for _, stem, _, _ in THROUGHPUT_MODES)
 FIGURES = (*THROUGHPUT_STEMS, "release-change")
 WORKLOAD_GROUPS = (
@@ -68,11 +69,10 @@ THEMES = {
 }
 
 
-def _measurement_rows(document: dict) -> dict[str, dict]:
+def _add_speedups(cases: list[dict], rows: dict[str, dict], flagged: set[str]) -> None:
     """Match core counts within one execution, using the full measurement inputs."""
-    rows = {row["case_id"]: row for row in case_rows(document)}
     groups = {}
-    for case in document["cases"]:
+    for case in cases:
         execution, workload = case["execution"], case["workload"]
         key = (
             case["simulator"]["implementation_id"], case["simulator"]["commit_sha"],
@@ -89,14 +89,14 @@ def _measurement_rows(document: dict) -> dict[str, dict]:
     for budgets in groups.values():
         single, multi = budgets.get(1, []), budgets.get(8, [])
         if (len(single) == len(multi) == 1
-                and single[0]["status"] == multi[0]["status"] == "success"):
+                and single[0]["status"] == multi[0]["status"] == "success"
+                and single[0]["case_id"] not in flagged and multi[0]["case_id"] not in flagged):
             rate = "median_attempted_shots_per_second"
             multi[0]["eight_core_speedup"] = multi[0][rate] / single[0][rate]
-    return rows
 
 
 def build_report(document: dict, *, peer_document: dict | None = None) -> dict[str, Any]:
-    rows = _measurement_rows(document)
+    rows = {row["case_id"]: row for row in case_rows(document)}
     pairs = comparison_pairs(document)
     variants = {case["variant_id"]: case["simulator"] for case in document["cases"]}
     release_ids = set()
@@ -139,6 +139,11 @@ def build_report(document: dict, *, peer_document: dict | None = None) -> dict[s
     }
     if peer_document is not None:
         _add_peer_results(report, peer_document)
+    # Reused peers are screened against this execution's Clifft samples.
+    flagged = {entry["cases"][variant]["case_id"] for entry in report["tools"]
+               for variant in entry.get("disagreements", {})}
+    for source in report["sources"].values():
+        _add_speedups(source["cases"], report["rows"], flagged)
     return report
 
 
@@ -237,6 +242,11 @@ def _count_method(simulator: dict, job: str) -> str | None:
     return "derived" if simulator["adapter"] in ("tsim", "xtim") else "native"
 
 
+def _simulator_label(simulator: dict, job: str) -> str:
+    suffix = " (derived)" if _count_method(simulator, job) == "derived" else ""
+    return simulator["name"] + suffix
+
+
 def _coverage(report: dict) -> list[dict]:
     """Count each current Clifft workload once per peer, job and core budget."""
     peers = {s["implementation_id"]: s for s in report["variants"].values()
@@ -252,11 +262,8 @@ def _coverage(report: dict) -> list[dict]:
         variants = {report["variants"][v]["implementation_id"]: v
                     for v in entry["cases"] if v in report["variants"]}
         for peer, simulator in peers.items():
-            name = simulator["name"]
-            if _count_method(simulator, job) == "derived":
-                name += " (derived)"
             row = groups.setdefault((job, threads, peer), {
-                "job": job, "threads": threads, "peer": name,
+                "job": job, "threads": threads, "peer": _simulator_label(simulator, job),
                 "wins": None if "peers" in report["sources"] else 0,
                 "measured": 0, "out of scope": 0, "failed": 0, "disagrees": 0, "not measured": 0,
             })
@@ -518,7 +525,8 @@ def _workload_order(case: dict) -> tuple:
         "num_qubits", workload["expected_metadata"].get("num_qubits", 0)
     )))
     return (*_workload_group(case)[:2], workload["family"], size,
-            parameters.get("rounds", 0), workload["id"], case["variant_id"])
+            parameters.get("rounds", 0), workload["id"],
+            THROUGHPUT_JOBS.index(case["execution"]["job"]), case["variant_id"])
 
 
 def _throughput_entries(report: dict) -> list[dict]:
@@ -687,9 +695,8 @@ def throughput_data(report: dict) -> dict:
                     )},
                 }
                 if outcome == "disagrees":
-                    for field in ("median_attempted_shots_per_second",
-                                  "mad_attempted_shots_per_second", "eight_core_speedup"):
-                        value[field] = None
+                    value["median_attempted_shots_per_second"] = None
+                    value["mad_attempted_shots_per_second"] = None
                 values.append(value)
                 if outcome == "measured":
                     rates.append(value["median_attempted_shots_per_second"])
@@ -1029,7 +1036,7 @@ def _render_throughput_mode(
         if variant not in used:
             continue
         simulator = report["variants"].get(variant)
-        name = simulator["name"] if simulator else variant
+        name = _simulator_label(simulator, job) if simulator else variant
         if name in names_seen:
             continue
         names_seen.add(name)

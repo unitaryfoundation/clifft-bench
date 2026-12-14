@@ -290,6 +290,21 @@ def test_main_figures_share_selection_without_dropping_detailed_outcomes(raw_res
     assert all(case["case_id"] in summary for case in report["current"])
 
 
+def test_release_jobs_follow_output_order_within_each_workload(raw_result):
+    from clifft_bench.report import _release_pairs
+
+    expected = ("records", "survivor-records", "survivor-counts")
+    report = build_report(raw_result)
+    pair, = report["release"]
+    report["release"] = []
+    for i, job in enumerate(reversed(expected)):
+        variant = copy.deepcopy(pair)
+        variant["candidate"]["variant_id"] = f"variant-{i}"
+        variant["candidate"]["execution"]["job"] = job
+        report["release"].append(variant)
+    assert tuple(p["candidate"]["execution"]["job"] for p in _release_pairs(report)) == expected
+
+
 def test_future_release_pairs_join_the_shared_thematic_order(raw_result):
     from clifft_bench.report import _release_pairs, _representative, _throughput_entries
 
@@ -803,24 +818,15 @@ def test_both_endpoints_render_separate_panels_from_one_canonical_workload(tmp_p
 
 @pytest.mark.parametrize("mismatch", [None, "shots_per_call", "batch_size", "status", "ambiguous"])
 def test_scaling_requires_matched_successful_calls(raw_result, mismatch):
-    for case, contract in zip(list(raw_result["cases"]), list(raw_result["campaign"]["cases"]),
-                              strict=True):
-        multi, definition = copy.deepcopy(case), copy.deepcopy(contract)
-        variant = case["variant_id"] + "-8c"
-        multi.update(case_id=variant, variant_id=variant)
-        definition.update(id=variant, variant_id=variant)
-        multi["execution"].update(threads=8, threads_requested=8)
-        definition["execution"]["threads"] = 8
-        for sample in multi["samples"]:
-            sample["throughput_attempted_shots_per_second"] *= 3
-            sample["duration_seconds"] /= 3
+    _add_eight_core_cases(raw_result)
+    for multi in raw_result["cases"]:
+        if multi["execution"]["threads_requested"] != 8:
+            continue
         if mismatch == "status":
             multi.update(status="error", error={"phase": "sampling", "type": "Timeout",
                                                "message": "timeout"})
         elif mismatch in {"shots_per_call", "batch_size"}:
             multi["execution"][mismatch] = 1024
-        raw_result["cases"].append(multi)
-        raw_result["campaign"]["cases"].append(definition)
     if mismatch == "ambiguous":
         duplicate = copy.deepcopy(raw_result["cases"][1])
         contract = copy.deepcopy(raw_result["campaign"]["cases"][1])
@@ -828,10 +834,6 @@ def test_scaling_requires_matched_successful_calls(raw_result, mismatch):
         contract.update(id="also-current", variant_id="also-current")
         raw_result["cases"].append(duplicate)
         raw_result["campaign"]["cases"].append(contract)
-    raw_result["campaign"]["comparisons"].append({
-        "id": "eight-core-releases", "baseline_variant": "previous-8c",
-        "candidate_variants": ["current-8c"],
-    })
     report = build_report(raw_result)
     assert len(report["release"]) == 2
     panels = throughput_data(report)["panels"]
@@ -840,20 +842,11 @@ def test_scaling_requires_matched_successful_calls(raw_result, mismatch):
     values = {v["threads_requested"]: v for panel in panels for row in panel["rows"]
               for v in row["values"]}
     assert values[1]["eight_core_speedup"] is None
-    assert values[8]["eight_core_speedup"] == (None if mismatch else 3)
+    assert values[8]["eight_core_speedup"] == (None if mismatch else 10)
 
 
-def test_release_and_peer_figures_use_side_by_side_cores_and_omit_peerless_rows(
-    raw_result, peer_result,
-):
-    pytest.importorskip("matplotlib")
-    import matplotlib.pyplot as plt
-
-    from clifft_bench.report import THEMES, _render_release, _render_throughput
-
-    # Add an 8-core pair for the existing workload and a peerless Clifft-only workload
-    # in a second thematic family so we exercise both 2-column charts and peerless filtering.
-    for source in (raw_result, peer_result):
+def _add_eight_core_cases(*sources):
+    for source in sources:
         originals = list(zip(source["cases"], source["campaign"]["cases"], strict=True))
         for case, contract in originals:
             multi, definition = copy.deepcopy(case), copy.deepcopy(contract)
@@ -876,6 +869,37 @@ def test_release_and_peer_figures_use_side_by_side_cores_and_omit_peerless_rows(
             for comp in list(source["campaign"]["comparisons"])
         )
 
+
+@pytest.mark.parametrize("cores,other", [(1, 8), (8, 1)])
+@pytest.mark.parametrize("changed", ["current", "peer"])
+def test_peer_speedup_requires_both_budgets_to_pass(raw_result, peer_result, cores, other, changed):
+    _add_eight_core_cases(raw_result, peer_result)
+    assert build_report(peer_result)["rows"]["peer-8c"]["eight_core_speedup"] == 2
+    variant = changed if cores == 1 else changed + "-8c"
+    case = next(c for c in peer_result["cases"] if c["variant_id"] == variant)
+    for sample in case["samples"]:
+        sample["logical_errors"] = sample["accepted_shots"]
+    fresh = build_report(peer_result)
+    assert fresh["rows"]["peer-8c"]["eight_core_speedup"] is None
+    points = {v["threads_requested"]: v for panel in throughput_data(fresh)["panels"]
+              for row in panel["rows"] for v in row["values"] if v["case_id"].startswith("peer")}
+    assert points[cores]["outcome"] == "disagrees"
+    assert points[other]["outcome"] == "measured"
+    assert points[8]["eight_core_speedup"] is None
+    # Reuse replaces the old Clifft samples, keeping the peer samples.
+    reused = build_report(raw_result, peer_document=peer_result)
+    assert reused["rows"]["peer-8c"]["eight_core_speedup"] == (2 if changed == "current" else None)
+
+
+def test_release_and_peer_figures_use_side_by_side_cores_and_omit_peerless_rows(
+    raw_result, peer_result,
+):
+    pytest.importorskip("matplotlib")
+    import matplotlib.pyplot as plt
+
+    from clifft_bench.report import THEMES, _render_release, _render_throughput
+
+    _add_eight_core_cases(raw_result, peer_result)
     for suffix in ("", "-8c"):
         base_case = next(c for c in raw_result["cases"] if c["variant_id"] == "current" + suffix)
         base_def = next(
@@ -1160,6 +1184,23 @@ def test_coverage_identifies_derived_counts(peer_result, adapter):
                  for v in r["values"] if v["case_id"] == "peer")
     assert point["count_method"] == "derived"
     assert point["count_method"] in row["peer"]
+
+
+@pytest.mark.parametrize("adapter", ["tsim", "xtim", "symft"])
+def test_counts_legend_matches_coverage(peer_result, adapter):
+    pytest.importorskip("matplotlib")
+    import matplotlib.pyplot as plt
+
+    from clifft_bench.report import _render_throughput
+
+    peer_result["cases"][-1]["simulator"].update(adapter=adapter, name=adapter)
+    report = build_report(peer_result)
+    row, = throughput_data(report)["coverage"]
+    figure = _render_throughput(report, "light", job="survivor-counts")
+    try:
+        assert row["peer"] in [t.get_text() for t in figure.legends[0].get_texts()]
+    finally:
+        plt.close(figure)
 
 
 @pytest.mark.parametrize("variant", ["current", "peer"])
