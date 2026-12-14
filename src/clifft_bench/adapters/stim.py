@@ -57,7 +57,7 @@ class _PreparedStim(PreparedAdapter):
 
 class StimAdapter(Adapter):
     name = "stim"
-    supported_postselect = ("off",)
+    supported_jobs = ("records",)
 
     def validate_execution(self, execution: dict[str, Any], workload: dict[str, Any]) -> int:
         threads = super().validate_execution(execution, workload)

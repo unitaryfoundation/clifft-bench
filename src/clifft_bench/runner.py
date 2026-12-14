@@ -174,7 +174,7 @@ def _workload_record(case: Case) -> dict[str, Any]:
         "expected_metadata": definition["expected_metadata"],
         "compatible_adapters": definition["compatible_adapters"],
         "semantics": definition["semantics"],
-        "postselect_modes": definition["postselect_modes"],
+        "jobs": definition["jobs"],
         "artifact": {
             "path": str(case.workload.artifact_path),
             "sha256": case.workload.artifact_sha256,

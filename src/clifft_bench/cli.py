@@ -151,7 +151,7 @@ def _run(args: argparse.Namespace) -> int:
             execution = case["execution"]
             if error["type"] == UnsupportedReferenceCircuit.__name__:
                 sources = case["workload"]["semantics"].get("raw_zero_reference", {})
-                expected = adapter.name == "xtim" and execution["postselect"] not in sources
+                expected = adapter.name == "xtim" and execution["job"] not in sources
             else:
                 try:
                     adapter.validate_execution(execution, case["workload"])

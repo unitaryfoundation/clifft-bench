@@ -163,7 +163,7 @@ For a Clifft-only release refresh, use `release-clifft` in the same command:
 ```
 
 This campaign repeats the full run's Clifft cases at both core budgets,
-including packed output on the candidate. It retains the original measurement settings.
+including all three jobs on both releases. It retains the original measurement settings.
 It installs only the two Clifft environments and produces a fresh paired release
 comparison. Keep existing peer measurements tied to their original execution;
 the new execution contains no peer comparison data. Use a new output directory
@@ -211,7 +211,8 @@ review summary without writing files or importing plotting dependencies. Without
 writes `report/review.md`, `report/simulator-throughput.json`, and these light/dark
 PNG pairs:
 
-- `simulator-throughput-packed-{light,dark}.png` and
+- `simulator-throughput-packed-{light,dark}.png`,
+  `simulator-throughput-survivor-records-{light,dark}.png` and
   `simulator-throughput-survivors-{light,dark}.png`: Clifft and peer throughput
   split by output mode, with 1-core and 8-core budgets side by side across
   independent log-scale thematic bands (omitting peerless rows when peer
@@ -290,8 +291,8 @@ uv run --extra report python scripts/render_history.py
 
 ## Adding a workload
 
-Declare `postselect_modes = ["on", "off"]` or `["off"]` on the canonical workload;
-set `execution.postselect` on each case/variant. Reuse the circuit across modes.
+Declare the supported `jobs` on the canonical workload and select `execution.job`
+on each variant or case. Reuse the circuit across jobs.
 
 1. Add the immutable circuit under [`workloads/circuits/`](workloads/circuits/)
    with its license.

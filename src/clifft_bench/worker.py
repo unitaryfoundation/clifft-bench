@@ -83,11 +83,11 @@ def aggregate_sample(
     shots_per_call: int,
     min_seconds: float,
     seed: int,
-    postselect: bool,
+    job: str,
     max_api_calls: int,
 ) -> dict[str, Any]:
     total = {"attempted_shots": 0}
-    if postselect:
+    if job == "survivor-counts":
         total.update(accepted_shots=0, discarded_shots=0, logical_errors=0)
     packed_output = None
     calls = 0
@@ -100,12 +100,17 @@ def aggregate_sample(
                 f"sample exceeded its non-overlapping seed range of {max_api_calls} calls"
             )
         sample, duration = timed_sample(prepared, shots_per_call, seed + calls)
-        evidence = sample_evidence(sample, shots=shots_per_call, postselect=postselect,
+        evidence = sample_evidence(sample, shots=shots_per_call, job=job,
                                    metadata=prepared.runtime_metadata)
         del sample  # Release output outside the next timed native call.
         for key in total:
             total[key] += evidence[key]
-        packed_output = evidence.get("packed_output")
+        if "packed_output" in evidence:
+            if packed_output is None:
+                packed_output = evidence["packed_output"]
+            else:
+                for key, shape in packed_output.items():
+                    shape[0] += evidence["packed_output"][key][0]
         for key, value in evidence.get("adapter_timing", {}).items():
             adapter_timing_totals[key] += float(value)
         elapsed += duration
@@ -204,7 +209,7 @@ def main() -> int:
                 )
                 evidence = sample_evidence(
                     sample, shots=int(request["shots"]),
-                    postselect=execution["postselect"] == "on",
+                    job=execution["job"],
                     metadata=prepared.runtime_metadata,
                 )
                 del sample
@@ -236,7 +241,7 @@ def main() -> int:
                             shots_per_call=int(request["shots_per_call"]),
                             min_seconds=float(request["min_seconds"]),
                             seed=int(request["seed"]),
-                            postselect=execution["postselect"] == "on",
+                            job=execution["job"],
                             max_api_calls=int(request["max_api_calls"]),
                         ),
                     }

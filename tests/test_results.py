@@ -130,7 +130,7 @@ def test_failed_cases_keep_evidence_without_exporting_throughput(raw_result, pha
 
 
 @pytest.mark.parametrize(
-    "field", ["digest", "selection", "calls", "memory", "threads", "postselect"]
+    "field", ["digest", "selection", "calls", "memory", "threads", "job"]
 )
 def test_comparisons_reject_incompatible_inputs(raw_result, field):
     case = raw_result["cases"][1]
@@ -142,8 +142,8 @@ def test_comparisons_reject_incompatible_inputs(raw_result, field):
         case["execution"]["shots_per_call"] += 1
     elif field == "threads":
         case["execution"]["threads_requested"] = 8
-    elif field == "postselect":
-        case["execution"]["postselect"] = "off"
+    elif field == "job":
+        case["execution"]["job"] = "records"
     else:
         case["execution"]["memory_limit_bytes"] = 1 << 30
     with pytest.raises(ValueError, match="incompatible comparison"):
@@ -269,14 +269,14 @@ def test_first_call_failure_has_no_throughput(raw_result, tmp_path):
 
 
 @pytest.mark.parametrize("adapter,postselect,threads,status,exit_code", [
-    ("clifft", "off", 1, "unsupported", 1),
-    ("stim", "off", 8, "unsupported", 0),
-    ("stim", "on", 1, "unsupported", 0),
-    ("stim", "off", 1, "unsupported", 1),
-    ("xtim", "on", 1, "unsupported", 1),
-    ("symft", "on", 1, "unsupported", 1),
-    ("clifft", "off", 1, "error", 1),
-    ("clifft", "on", 1, "interrupted", 1),
+    ("clifft", "records", 1, "unsupported", 1),
+    ("stim", "records", 8, "unsupported", 0),
+    ("stim", "survivor-counts", 1, "unsupported", 0),
+    ("stim", "records", 1, "unsupported", 1),
+    ("xtim", "survivor-counts", 1, "unsupported", 1),
+    ("symft", "survivor-counts", 1, "unsupported", 1),
+    ("clifft", "records", 1, "error", 1),
+    ("clifft", "survivor-counts", 1, "interrupted", 1),
 ])
 def test_run_cli_only_accepts_declared_unsupported_capabilities(
     monkeypatch, tmp_path, capsys, adapter, postselect, threads, status, exit_code
@@ -287,7 +287,7 @@ def test_run_cli_only_accepts_declared_unsupported_capabilities(
         {"case_id": "measured", "status": "success"},
         {"case_id": "other", "status": status,
          "simulator": {"adapter": adapter},
-         "execution": {"postselect": postselect, "threads": threads, "batch_size": "auto"},
+         "execution": {"job": postselect, "threads": threads, "batch_size": "auto"},
          "workload": {"semantics": {"postselect_all_detectors": True}},
          "error": {"phase": "setup", "type": "UnsupportedConfiguration",
                    "message": "endpoint unavailable"}},
@@ -297,14 +297,14 @@ def test_run_cli_only_accepts_declared_unsupported_capabilities(
         assert "Unexpected unsupported" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("sources,exit_code", [({}, 0), ({"on": "clifft"}, 1),
-                                              ({"off": "stim"}, 0)])
+@pytest.mark.parametrize("sources,exit_code", [({}, 0), ({"survivor-counts": "clifft"}, 1),
+                                              ({"records": "stim"}, 0)])
 def test_xtim_reference_loss_fails_declared_endpoint(monkeypatch, tmp_path, sources, exit_code):
     from clifft_bench import cli
 
     case = {"case_id": "xtim-on", "status": "unsupported",
             "simulator": {"adapter": "xtim", "version": "4.1.2"},
-            "execution": {"postselect": "on", "threads": 1},
+            "execution": {"job": "survivor-counts", "threads": 1},
             "workload": {"semantics": {"raw_zero_reference": sources} if sources else {}},
             "error": {"phase": "setup", "type": "UnsupportedReferenceCircuit",
                       "message": "raw reference parity unavailable"}}

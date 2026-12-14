@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from clifft_bench.adapters.base import (
+    JOBS,
     Adapter,
     Counts,
     PreparedAdapter,
@@ -100,6 +101,8 @@ class _PreparedXtim(PreparedAdapter):
             if (attempts != n or kept != len(dets) or kept != len(obs)
                     or kept + rejected != attempts or not 0 <= int(native["early"]) <= rejected):
                 raise RuntimeError(f"xtim returned inconsistent postselection counts: {native}")
+            if self._observable is None:
+                return dets, obs
             logical_errors = int(np.count_nonzero(
                 obs[:, self._observable // 8] & (1 << (self._observable % 8))
             ))
@@ -112,12 +115,12 @@ class _PreparedXtim(PreparedAdapter):
 
 class XtimAdapter(Adapter):
     name = "xtim"
-    supported_postselect = ("on", "off")
+    supported_jobs = JOBS
     supported_threads = (1, 8)
 
     def validate_execution(self, execution, workload):
         threads = super().validate_execution(execution, workload)
-        if execution["postselect"] == "off" and execution["batch_size"] != "auto":
+        if execution["job"] != "survivor-counts" and execution["batch_size"] != "auto":
             raise ValueError('packed xtim sampling requires batch_size="auto"')
         return threads
 
@@ -129,7 +132,7 @@ class XtimAdapter(Adapter):
         import xtim
 
         semantics = workload["semantics"]
-        postselect = execution["postselect"] == "on"
+        postselect = execution["job"] != "records"
         chunk = None if execution["batch_size"] == "auto" else int(execution["batch_size"])
         data = artifact_path.read_bytes()
         text = data.decode()
@@ -145,7 +148,7 @@ class XtimAdapter(Adapter):
             mask = np.zeros(circuit.num_detectors, dtype=bool)
             if selected:
                 mask[:] = selected
-        reference = _reference_metadata(data, workload, execution["postselect"], mask, observable)
+        reference = _reference_metadata(data, workload, execution["job"], mask, observable)
 
         started = time.perf_counter()
         sampler = _compile(text)
@@ -185,7 +188,7 @@ class XtimAdapter(Adapter):
         return _PreparedXtim(
             sampler,
             chunk,
-            observable,
+            observable if execution["job"] == "survivor-counts" else None,
             mask,
             threads,
             metadata,

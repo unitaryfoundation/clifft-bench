@@ -14,7 +14,7 @@ from clifft_bench.config import load_suite, read_toml
 from clifft_bench.selection import detector_mask
 
 ROOT = Path(__file__).resolve().parents[1]
-EXECUTION = {"postselect": "on", "batch_size": 32, "options": {}}
+EXECUTION = {"job": "survivor-counts", "batch_size": 32, "options": {}}
 SEMANTICS = {
     "observable_index": 0,
     "postselect_all_detectors": True,
@@ -54,7 +54,7 @@ def test_subset_counts_and_unselected_packed_reference(tmp_path, threads):
                         "DETECTOR rec[-2]\nOBSERVABLE_INCLUDE(9) rec[-1]\n")
     workload = {"semantics": {"postselect_all_detectors": False,
                               "postselection_detector_indices": [0], "observable_index": 9}}
-    options = {"threads": threads, "batch_size": "auto", "postselect": "on"}
+    options = {"threads": threads, "batch_size": "auto", "job": "survivor-counts"}
     def prepared():
         return adapter.XtimAdapter().prepare(
             artifact_path=artifact, workload=workload, execution=options,
@@ -63,7 +63,7 @@ def test_subset_counts_and_unselected_packed_reference(tmp_path, threads):
     p = prepared()
     assert p.sample(257, 42) == Counts(257, 257, 0, 257)
     assert 1 <= p.first_call_metadata()["threads"] <= threads
-    options["postselect"] = "off"
+    options["job"] = "records"
     with pytest.raises(UnsupportedConfiguration, match="zero raw reference"):
         prepared()
     artifact.write_text(artifact.read_text().replace("M !0", "M 0"))
@@ -249,11 +249,11 @@ def test_extended_circuits_require_verified_raw_reference(workload_id):
     pytest.importorskip("xtim")
     workload = next(w for w in read_toml(ROOT / "workloads.toml")["workloads"]
                     if w["id"] == workload_id)
-    for mode in workload["postselect_modes"]:
+    for mode in workload["jobs"]:
         with pytest.raises(adapter.UnsupportedReferenceCircuit, match="raw reference parity"):
             adapter.XtimAdapter().prepare(
                 artifact_path=ROOT / workload["artifact"]["path"], workload=workload,
-                execution={"postselect": mode, "batch_size": "auto"},
+                execution={"job": mode, "batch_size": "auto"},
             )
 
 
@@ -284,10 +284,10 @@ def test_declared_endpoint_has_deterministic_zero_raw_reference(workload):
         # Preparing also checks xtim's determinism classification for these channels.
         adapter.XtimAdapter().prepare(
             artifact_path=ROOT / workload["artifact"]["path"], workload=workload,
-            execution={**EXECUTION, "postselect": mode, "batch_size": "auto"},
+            execution={**EXECUTION, "job": mode, "batch_size": "auto"},
         )
         det, obs = raw.detectors, raw.observables
-        if mode == "on":
+        if mode == "survivor-counts":
             selected = detector_mask(semantics, det.shape[1])
             det = det[:, np.flatnonzero(selected)]
             obs = obs[:, semantics["observable_index"]]
@@ -301,22 +301,22 @@ def test_extended_reference_requires_matching_bytes_and_endpoint(tmp_path):
     path = tmp_path / "extended.stim"
     path.write_text(text)
     workload = {"artifact": {"sha256": hashlib.sha256(path.read_bytes()).hexdigest()},
-                "semantics": {**SEMANTICS, "raw_zero_reference": {"on": "clifft"}},
+                "semantics": {**SEMANTICS, "raw_zero_reference": {"survivor-counts": "clifft"}},
                 "expected_metadata": {"num_qubits": 1}}
     def run(mode):
         return adapter.XtimAdapter().prepare(
             artifact_path=path, workload=workload,
-            execution={**EXECUTION, "postselect": mode, "batch_size": "auto"},
+            execution={**EXECUTION, "job": mode, "batch_size": "auto"},
         )
-    run("on")
+    run("survivor-counts")
     with pytest.raises(adapter.UnsupportedReferenceCircuit):
-        run("off")
-    workload["semantics"]["raw_zero_reference"]["on"] = "stim"
+        run("records")
+    workload["semantics"]["raw_zero_reference"]["survivor-counts"] = "stim"
     with pytest.raises(ValueError, match="Stim could not parse"):
-        run("on")
+        run("survivor-counts")
     path.write_text(text.replace("M 0", "M !0"))
     with pytest.raises(ValueError, match="SHA-256"):
-        run("on")
+        run("survivor-counts")
 
 
 def test_surface_packed_distribution_and_thread_reproducibility():
@@ -330,7 +330,7 @@ def test_surface_packed_distribution_and_thread_reproducibility():
     def sample(threads):
         p = adapter.XtimAdapter().prepare(
             artifact_path=path, workload=workload,
-            execution={"threads": threads, "batch_size": "auto", "postselect": "off"},
+            execution={"threads": threads, "batch_size": "auto", "job": "records"},
         )
         return p.sample(shots, seed=101)
     single, multi = sample(1), sample(8)
@@ -357,7 +357,7 @@ def test_release_native_postselection_matches_unmasked_stream(workload_id):
     p = adapter.XtimAdapter().prepare(
         artifact_path=case.workload.artifact_path,
         workload=case.workload.definition,
-        execution={**EXECUTION, "postselect": "on", "batch_size": 256},
+        execution={**EXECUTION, "job": "survivor-counts", "batch_size": 256},
     )
     assert p.runtime_metadata["postselection_backend"] == "native-twirl-sampler"
     assert p.runtime_metadata["record_materialization"] == (
@@ -366,7 +366,7 @@ def test_release_native_postselection_matches_unmasked_stream(workload_id):
     shots, seed = 2049, 103
     packed = adapter.XtimAdapter().prepare(
         artifact_path=case.workload.artifact_path, workload=case.workload.definition,
-        execution={**EXECUTION, "postselect": "off", "batch_size": "auto"},
+        execution={**EXECUTION, "job": "records", "batch_size": "auto"},
     )
     dets, obs = packed.sample(shots, seed)
     keep = ~np.any(dets, axis=1)
@@ -387,7 +387,7 @@ def test_release_workload_metadata_and_acceptance_agree_with_clifft(workload_id)
     args = {
         "artifact_path": case.workload.artifact_path,
         "workload": case.workload.definition,
-        "execution": {**EXECUTION, "postselect": "on", "batch_size": 256},
+        "execution": {**EXECUTION, "job": "survivor-counts", "batch_size": 256},
     }
     p = adapter.XtimAdapter().prepare(**args)
     for key, value in case.workload.definition["expected_metadata"].items():

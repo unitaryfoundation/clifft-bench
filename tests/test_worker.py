@@ -23,7 +23,7 @@ def test_aggregate_sample_sums_adapter_timings_without_retaining_each_call(
         shots_per_call=4,
         min_seconds=0.25,
         seed=10,
-        postselect=True,
+        job="survivor-counts",
         max_api_calls=100,
     )
 
@@ -42,7 +42,7 @@ def test_aggregate_sample_stops_before_reusing_the_next_repetition_seed(monkeypa
             shots_per_call=1,
             min_seconds=0.3,
             seed=10,
-            postselect=True,
+            job="survivor-counts",
             max_api_calls=2,
         )
 
@@ -58,7 +58,7 @@ def test_aggregate_sample_records_timing_and_peak_rss(monkeypatch):
     prepared = SimpleNamespace(runtime_metadata={})
     result = worker.aggregate_sample(
         prepared, shots_per_call=10, min_seconds=0.4, seed=1,
-        postselect=True, max_api_calls=10,
+        job="survivor-counts", max_api_calls=10,
     )
     assert calls == [1, 2, 3, 4]
     assert result["attempted_shots"] == 40
@@ -71,7 +71,7 @@ def test_aggregate_sample_rejects_a_partial_call(monkeypatch):
     with pytest.raises(ValueError, match="attempted shots differ from requested shots"):
         worker.aggregate_sample(
             SimpleNamespace(runtime_metadata={}), shots_per_call=4, min_seconds=0.1, seed=1,
-            postselect=True, max_api_calls=10,
+            job="survivor-counts", max_api_calls=10,
         )
 
 
@@ -120,7 +120,7 @@ def test_worker_compiles_once_then_times_first_full_call_and_reuses_sampler(
         {"command": "prepare", "adapter": "fixture", "artifact_path": "unused",
          "workload": {"semantics": {"postselect_all_detectors": False},
                       "expected_metadata": {"num_qubits": 1}},
-         "execution": {"threads": 1, "postselect": "on", "batch_size": "auto"}, "seed": 9,
+         "execution": {"threads": 1, "job": "survivor-counts", "batch_size": "auto"}, "seed": 9,
          "timeout_seconds": 5, "expected_commit": "test", "source_url": "test",
          "expected_version": "test", "dependency_distributions": []},
         {"command": "first_call_warmup", "shots": 16, "seed": 9},
@@ -173,13 +173,13 @@ def test_packed_calls_validate_outside_timer_without_reducing_counts(monkeypatch
     monkeypatch.setattr(worker, "sample_evidence", slow_validation)
     result = worker.aggregate_sample(
         SimpleNamespace(sample=sample, runtime_metadata=metadata),
-        shots_per_call=10, min_seconds=0.5, seed=1, postselect=False, max_api_calls=10,
+        shots_per_call=10, min_seconds=0.5, seed=1, job="records", max_api_calls=10,
     )
     assert result["api_calls"] == 2
     assert result["attempted_shots"] == 20
     assert result["duration_seconds"] == 0.5
     assert result["throughput_attempted_shots_per_second"] == 40
-    assert result["packed_output"] == {"detectors": [10, 2], "observables": [10, 3]}
+    assert result["packed_output"] == {"detectors": [20, 2], "observables": [20, 3]}
     assert not {"accepted_shots", "discarded_shots", "logical_errors"} & result.keys()
 
 
@@ -197,5 +197,21 @@ def test_packed_endpoint_rejects_wrong_output(damage):
     else:
         sample = Counts(4, 4, 0, 0)
     with pytest.raises(ValueError, match="uint8|requires packed"):
-        worker.sample_evidence(sample, shots=4, postselect=False,
+        worker.sample_evidence(sample, shots=4, job="records",
                                metadata={"num_detectors": 9, "num_observables": 0})
+
+
+def test_survivor_records_accumulate_rows_independently_of_attempts(monkeypatch):
+    import numpy as np
+
+    def sample(_prepared, shots, seed):
+        rows = 0 if seed == 1 else 3
+        return (np.zeros((rows, 1), dtype=np.uint8), np.zeros((rows, 2), dtype=np.uint8)), 1
+
+    monkeypatch.setattr(worker, "timed_sample", sample)
+    result = worker.aggregate_sample(
+        SimpleNamespace(runtime_metadata={"num_detectors": 8, "num_observables": 9}),
+        shots_per_call=10, min_seconds=2, seed=1, job="survivor-records", max_api_calls=2,
+    )
+    assert result["attempted_shots"] == 20
+    assert result["packed_output"] == {"detectors": [3, 1], "observables": [3, 2]}

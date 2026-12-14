@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from toml_helpers import write_toml
 
+from clifft_bench.adapters import load_adapter
 from clifft_bench.cli import main
 from clifft_bench.config import load_suite, read_toml, repository_root, validate_workloads
 
@@ -114,11 +115,15 @@ def test_release_matches_modes_core_budgets_and_one_public_call_size_per_circuit
         workload = case.workload.definition
         assert case.definition["shots_per_call"] == workload["shots_per_call"]
         assert execution["batch_size"] == "auto"
-        assert execution["postselect"] in workload["postselect_modes"]
+        assert execution["job"] in workload["jobs"]
         assert case.implementation.definition["adapter"] in workload["compatible_adapters"]
-        key = case.implementation.id, case.workload.id, execution["postselect"]
+        key = case.implementation.id, case.workload.id, execution["job"]
         paired_cores.setdefault(key, set()).add(execution["threads"])
-    assert all(cores == {1, 8} for cores in paired_cores.values())
+    for (implementation, _, job), cores in paired_cores.items():
+        adapter = next(c.implementation.definition["adapter"] for c in suite.cases
+                       if c.implementation.id == implementation)
+        assert cores == set(load_adapter(adapter).supported_threads)
+        assert job in load_adapter(adapter).supported_jobs
     variants = {v["id"]: v for v in suite.run["variants"]}
     for v in variants.values():
         adapter = next(c.implementation.definition["adapter"] for c in suite.cases
@@ -127,7 +132,7 @@ def test_release_matches_modes_core_budgets_and_one_public_call_size_per_circuit
             w["id"] for w in suite.workloads_document["workloads"]
             if w["id"] in suite.workloads_document["groups"]["cpu-release"]
             and adapter in w["compatible_adapters"]
-            and v["execution"]["postselect"] in w["postselect_modes"]
+            and v["execution"]["job"] in w["jobs"]
         }
         assert {w["workload_id"] for w in v["workloads"]} == expected
 
@@ -231,7 +236,7 @@ def test_source_provenance_requires_an_immutable_identity(identity):
         validate_workloads(workloads)
 
 
-@pytest.mark.parametrize("sources", [{"off": "unknown"}, {"counts": "clifft"}, [], {}])
+@pytest.mark.parametrize("sources", [{"records": "unknown"}, {"counts": "clifft"}, [], {}])
 def test_raw_reference_declaration_requires_known_endpoint_and_source(sources):
     workloads = read_toml(ROOT / "workloads.toml")
     workloads["workloads"][0]["semantics"]["raw_zero_reference"] = sources
@@ -303,7 +308,7 @@ def test_comparisons_require_distinct_existing_variants(tmp_path, change, messag
         load_suite(path)
 
 
-@pytest.mark.parametrize("field", ["shots_per_call", "threads", "postselect"])
+@pytest.mark.parametrize("field", ["shots_per_call", "threads", "job"])
 def test_comparison_rejects_unequal_execution_contracts(tmp_path, field):
     suite = load_suite(ROOT / "campaigns/release-v1.toml")
     run = copy.deepcopy(suite.run)
@@ -314,8 +319,8 @@ def test_comparison_rejects_unequal_execution_contracts(tmp_path, field):
     workload = next(w for w in variant["workloads"] if w["workload_id"] in baseline_workloads)
     if field == "threads":
         variant["execution"]["threads"] = 8
-    elif field == "postselect":
-        variant["execution"]["postselect"] = "off"
+    elif field == "job":
+        variant["execution"]["job"] = "records"
     else:
         workload["shots_per_call"] += 1
     run["workloads_file"] = str(suite.workloads_path)
@@ -384,7 +389,7 @@ def test_listing_does_not_import_simulator_packages():
 def test_groups_preserve_order_and_propagate_defaults_with_explicit_overrides(tmp_path, call_size):
     _, workloads, workloads_path, run = _suite_with_local_workloads(tmp_path)
     clifft = [c for c in run["cases"] if c["variant_id"] == "clifft-current"
-              and c["execution"]["postselect"] == "on"]
+              and c["execution"]["job"] == "survivor-counts"]
     members = list(dict.fromkeys(c["workload_id"] for c in clifft))[:2][::-1]
     for workload in workloads["workloads"]:
         if workload["id"] in members:

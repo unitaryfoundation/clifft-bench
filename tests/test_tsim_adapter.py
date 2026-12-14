@@ -31,7 +31,8 @@ def prepare(tmp_path, text, *, observable=0, postselect=True, batch=256, seed=42
         workload={"semantics": {
             **SEMANTICS, "observable_index": observable, "postselect_all_detectors": postselect,
         }},
-        execution={"postselect": "on" if postselect else "off", "batch_size": batch, "options": {}},
+        execution={"job": "survivor-counts" if postselect else "records",
+                   "batch_size": batch, "options": {}},
         seed=seed,
     )
 
@@ -173,7 +174,7 @@ def test_tsim_rejects_inconsistent_native_rows(damage):
 @pytest.mark.parametrize("threads", [1, 8])
 def test_tsim_requires_explicit_and_effective_thread_budget(tmp_path, monkeypatch, threads):
     monkeypatch.delenv("NUMBA_NUM_THREADS")
-    execution = {"threads": threads, "postselect": "on", "batch_size": 1}
+    execution = {"threads": threads, "job": "survivor-counts", "batch_size": 1}
     with pytest.raises(ValueError, match="NUMBA_NUM_THREADS"):
         TsimAdapter().prepare(artifact_path=tmp_path, workload={}, execution=execution)
     monkeypatch.setenv("NUMBA_NUM_THREADS", str(threads))
@@ -209,7 +210,7 @@ def test_tsim_records_requested_numba_pool(tmp_path, monkeypatch, threads):
     monkeypatch.setattr(adapter_module, "version", lambda name: "test")
     prepared = TsimAdapter().prepare(
         artifact_path=artifact, workload={"semantics": SEMANTICS},
-        execution={"threads": threads, "postselect": "on", "batch_size": 32},
+        execution={"threads": threads, "job": "survivor-counts", "batch_size": 32},
     )
     assert prepared.runtime_metadata["threads"] == threads
 
@@ -226,7 +227,7 @@ def test_tsim_release_circuit_metadata_and_counts(workload_id):
     case = next(c for c in suite.cases if c.workload.id == workload_id)
     p = TsimAdapter().prepare(
         artifact_path=case.workload.artifact_path, workload=case.workload.definition,
-        execution={"postselect": "on", "batch_size": 16, "options": {}}, seed=42,
+        execution={"job": "survivor-counts", "batch_size": 16, "options": {}}, seed=42,
     )
     assert all(p.runtime_metadata[k] == v
                for k, v in case.workload.definition["expected_metadata"].items())

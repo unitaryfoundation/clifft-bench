@@ -19,7 +19,7 @@ def test_direct_prepare_rejects_invalid_batch_size(tmp_path, adapter_name, batch
         load_adapter(adapter_name).prepare(
             artifact_path=tmp_path / "unused.stim",
             workload={"semantics": {"postselect_all_detectors": False}},
-            execution={"postselect": "off" if adapter_name == "stim" else "on",
+            execution={"job": "records" if adapter_name == "stim" else "survivor-counts",
                        "batch_size": batch_size},
         )
 
@@ -30,11 +30,11 @@ def test_execution_accepts_auto_and_positive_batch_sizes(adapter_name, batch_siz
     if adapter_name == "stim" and batch_size != "auto":
         with pytest.raises(ValueError, match='Stim requires batch_size="auto"'):
             load_adapter(adapter_name).validate_execution(
-                {"postselect": "off", "batch_size": batch_size}, {},
+                {"job": "records", "batch_size": batch_size}, {},
             )
         return
     assert load_adapter(adapter_name).validate_execution(
-        {"postselect": "off" if adapter_name == "stim" else "on",
+        {"job": "records" if adapter_name == "stim" else "survivor-counts",
                        "batch_size": batch_size},
         {"semantics": {"postselect_all_detectors": False}},
     ) == 1
@@ -125,7 +125,7 @@ def test_symft_rejects_effective_batching_mismatch(
                 }
             },
             execution={
-                "postselect": "on", "batch_size": 32,
+                "job": "survivor-counts", "batch_size": 32,
                 "options": {"sample_chunk_shots": 2048},
             },
         )
@@ -205,7 +205,7 @@ def test_clifft_explicit_batch_is_forwarded_and_recorded(
             }
         },
         execution={
-            "postselect": "on", "batch_size": batch_size,
+            "job": "survivor-counts", "batch_size": batch_size,
             "threads": requested_threads,
             "options": {},
         },
@@ -240,7 +240,7 @@ def test_symft_counts_use_native_threads_and_legacy_backend(
         artifact_path=tmp_path / "unused.stim",
         workload={"semantics": {"observable_index": 0, "postselect_all_detectors": postselect},
                   "expected_metadata": {"num_detectors": 0}},
-        execution={"postselect": "on", "batch_size": batch_size, "threads": threads},
+        execution={"job": "survivor-counts", "batch_size": batch_size, "threads": threads},
     )
     assert prepared.runtime_metadata["threads"] == threads
     assert prepared.runtime_metadata["effective_batch_size"] == (64 if batch_size == "auto" else 32)
@@ -277,7 +277,7 @@ def test_symft_single_backend_normalizes_disabled_batch_sentinel(
             }
         },
         execution={
-            "postselect": "on", "batch_size": 1,
+            "job": "survivor-counts", "batch_size": 1,
             "options": {"sample_chunk_shots": 2048},
         },
     )

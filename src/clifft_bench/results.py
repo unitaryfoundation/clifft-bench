@@ -12,11 +12,11 @@ from pathlib import Path
 from typing import Any
 
 from clifft_bench.adapters import load_adapter
-from clifft_bench.adapters.base import UNSUPPORTED_ERROR_TYPES, Counts, validate_counts
+from clifft_bench.adapters.base import JOBS, UNSUPPORTED_ERROR_TYPES, Counts, validate_counts
 from clifft_bench.selection import detector_mask, validate_reference_sources
 from clifft_bench.system import thread_environment
 
-FORMAT = "clifft-bench/raw/v2"
+FORMAT = "clifft-bench/raw/v3"
 CONTRACT_KEYS = (
     "postselect_all_detectors",
     "postselection_detector_indices",
@@ -36,7 +36,7 @@ CASE_FIELDS = (
     "error_phase",
     "error_type",
     "error_message",
-    "postselect",
+    "job",
     "shots_per_call",
     "threads_requested",
     "threads_effective",
@@ -101,9 +101,9 @@ def _timestamp(value: Any) -> datetime:
     return result
 
 
-def _sample(sample: dict, execution: dict, metadata: dict, *, shots: int) -> None:
+def _sample(sample: dict, execution: dict, metadata: dict) -> None:
     _number(sample["attempted_shots"], "attempted_shots", integer=True, positive=True)
-    if execution["postselect"] == "on":
+    if execution["job"] == "survivor-counts":
         values = {key: sample[key] for key in (
             "attempted_shots", "accepted_shots", "discarded_shots", "logical_errors"
         )}
@@ -115,8 +115,13 @@ def _sample(sample: dict, execution: dict, metadata: dict, *, shots: int) -> Non
     else:
         _require(not {"accepted_shots", "discarded_shots", "logical_errors"} & sample.keys(),
                  "packed endpoint must not report reduced counts")
+        rows = sample["attempted_shots"]
+        if execution["job"] == "survivor-records":
+            rows = sample["packed_output"]["detectors"][0]
+            _number(rows, "survivor rows", integer=True)
+            _require(0 <= rows <= sample["attempted_shots"], "invalid survivor rows")
         _require(sample["packed_output"] == {
-            name: [shots, (metadata[f"num_{name}"] + 7) // 8]
+            name: [rows, (metadata[f"num_{name}"] + 7) // 8]
             for name in ("detectors", "observables")
         }, "invalid packed output dimensions")
     _number(sample["duration_seconds"], "duration_seconds", positive=True)
@@ -214,7 +219,7 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
         f"case {identifier}: invalid workload digest",
     )
     semantics = workload["semantics"]
-    validate_reference_sources(semantics, workload.get("postselect_modes", ["on", "off"]))
+    validate_reference_sources(semantics, workload.get("jobs", ["survivor-counts", "records"]))
     expected_metadata = workload["expected_metadata"]
     for key in ("num_qubits", "num_measurements", "num_detectors", "num_observables"):
         _number(expected_metadata[key], key, integer=True)
@@ -243,9 +248,9 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
     environment = thread_environment(threads)
     _require(execution["threads"] == execution["threads_requested"] == threads,
              "mismatched thread budget")
-    _require(execution["postselect"] in workload["postselect_modes"]
-             and execution["postselect"] in {"on", "off"}
-             and execution["postselect"] == contract["execution"]["postselect"],
+    _require(execution["job"] in workload["jobs"]
+             and execution["job"] in JOBS
+             and execution["job"] == contract["execution"]["job"],
              "invalid selection contract")
     _require(case["status"] in {"success", "error", "unsupported", "interrupted"},
              "no terminal case outcome")
@@ -262,8 +267,7 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
             and case["correctness"]["timed_region"] is False,
             "correctness did not pass",
         )
-        _sample(case["correctness"]["details"], execution, expected_metadata,
-                shots=campaign["measurement"]["correctness_shots"])
+        _sample(case["correctness"]["details"], execution, expected_metadata)
         _require(case["correctness"]["details"]["attempted_shots"]
                  == campaign["measurement"]["correctness_shots"],
                  "correctness call differs from requested shots")
@@ -282,7 +286,7 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
         )
     first_call = case["first_call_warmup"]
     if first_call is not None:
-        _sample(first_call, execution, expected_metadata, shots=execution["shots_per_call"])
+        _sample(first_call, execution, expected_metadata)
         _require(first_call["attempted_shots"] == execution["shots_per_call"],
                  "first call differs from public call size")
     if case["status"] == "success":
@@ -360,7 +364,7 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
                 "invalid Tsim runtime provenance",
             )
     for repetition, sample in enumerate(case["samples"]):
-        _sample(sample, execution, expected_metadata, shots=execution["shots_per_call"])
+        _sample(sample, execution, expected_metadata)
         _number(sample["api_calls"], "api_calls", integer=True, positive=True)
         _number(sample["peak_rss_bytes"], "peak RSS", integer=True, positive=True)
         _number(sample["throughput_attempted_shots_per_second"], "throughput", positive=True)
@@ -488,7 +492,7 @@ def _compatible(left: dict, right: dict) -> None:
         "incompatible comparison workload/selection semantics",
     )
     for key in (
-        "postselect",
+        "job",
         "shots_per_call",
         "memory_limit_bytes",
         "threads_requested",
@@ -529,7 +533,7 @@ def case_rows(document: dict) -> list[dict]:
                 "error_phase": error.get("phase", ""),
                 "error_type": error.get("type", ""),
                 "error_message": error.get("message", ""),
-                "postselect": execution["postselect"],
+                "job": execution["job"],
                 "shots_per_call": execution["shots_per_call"],
                 "threads_requested": execution["threads_requested"],
                 "threads_effective": (

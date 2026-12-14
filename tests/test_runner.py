@@ -44,7 +44,7 @@ def _write_fixture_suite(
             {
                 "id": "tiny-fixture",
                 "family": "test",
-                "postselect_modes": ["on", "off"],
+                "jobs": ["survivor-counts", "records"],
                 "description": "Deterministic harness fixture.",
                 "artifact": {"path": "tiny.stim", "sha256": digest},
                 "parameters": parameters or {},
@@ -95,7 +95,7 @@ def _write_fixture_suite(
             "implementation_id": identifier,
             "shots_per_call": 8,
             "execution": {
-                "postselect": "on", "batch_size": 1,
+                "job": "survivor-counts", "batch_size": 1,
                 "options": {},
             },
         }
@@ -248,7 +248,7 @@ def test_sample_interval_must_fit_inside_request_timeout(tmp_path: Path) -> None
 
 
 @pytest.mark.parametrize("adapter,circuit_prefix,exit_code,message", [
-    ("symft", "", 0, "postselect=off"),
+    ("symft", "", 0, "job=records"),
     ("stim", "", 1, "reference-relative output"),
     ("xtim", "T 0\n", 0, "raw reference parity"),
 ])
@@ -261,7 +261,7 @@ def test_cli_preserves_expected_and_unexpected_unsupported_evidence(
         pytest.importorskip("xtim")
     path, run, software = _write_fixture_suite(tmp_path)
     run["cases"] = run["cases"][:1]
-    run["cases"][0]["execution"].update(postselect="off", batch_size="auto")
+    run["cases"][0]["execution"].update(job="records", batch_size="auto")
     software["implementations"][0]["adapter"] = adapter
     if adapter == "xtim":
         implementations = read_toml(repository_root() / "software.toml")["implementations"]
@@ -506,7 +506,7 @@ def test_unsupported_threads_survive_export_on_a_restricted_host(tmp_path, batch
     path, run, software = _write_fixture_suite(tmp_path)
     run["cases"] = run["cases"][:1]
     run["cases"][0]["execution"].update(
-        threads=8, batch_size=batch_size, postselect="off")
+        threads=8, batch_size=batch_size, job="records")
     software["implementations"][0]["adapter"] = adapter
     workloads = read_toml(tmp_path / "workloads.toml")
     workload = workloads["workloads"][0]
@@ -543,17 +543,18 @@ def test_packed_worker_evidence_round_trips_without_counts(tmp_path):
 
     path, run, _ = _write_fixture_suite(tmp_path)
     for case in run["cases"]:
-        case["execution"]["postselect"] = "off"
+        case["execution"]["job"] = "records"
     _write(path, run)
     result = run_suite(load_suite(path), python_executable=sys.executable,
                        output_dir=tmp_path / "result")
     persisted = json.loads((tmp_path / "result/raw.json").read_text())
     validate_result(persisted)
-    assert {row["postselect"] for row in case_rows(persisted)} == {"off"}
+    assert {row["job"] for row in case_rows(persisted)} == {"records"}
     for case in result["cases"]:
         assert case["status"] == "success", case["error"]
         for sample in [case["first_call_warmup"], case["correctness"]["details"], *case["samples"]]:
-            assert sample["packed_output"] == {"detectors": [8, 0], "observables": [8, 1]}
+            rows = sample["attempted_shots"]
+            assert sample["packed_output"] == {"detectors": [rows, 0], "observables": [rows, 1]}
             assert not {"accepted_shots", "discarded_shots", "logical_errors"} & sample.keys()
     persisted["cases"][0]["samples"][0]["packed_output"]["observables"][1] = 0
     with pytest.raises(ValueError, match="packed output dimensions"):

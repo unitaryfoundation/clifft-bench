@@ -446,7 +446,7 @@ def test_review_measurements_preserve_zero_missing_and_failed_values(raw_result,
         (current, ["1.25", "2.5", "—", "125"]),
         (peer, ["3.25", "4.5", "7", "—"]),
     ):
-        assert rows[case["case_id"]] == [case["execution"]["postselect"],
+        assert rows[case["case_id"]] == [case["execution"]["job"],
                                            str(case["execution"]["shots_per_call"]), *expected,
                                            str(case["execution"]["threads_requested"]), "—"]
 
@@ -467,7 +467,7 @@ def test_peer_reuse_rejects_incompatible_collection(raw_result, peer_result, sec
         build_report(raw_result, peer_document=peer_result)
 
 
-@pytest.mark.parametrize("field", ["digest", "selection", "shots_per_call", "postselect"])
+@pytest.mark.parametrize("field", ["digest", "selection", "shots_per_call", "job"])
 def test_peer_reuse_checks_cross_collection_workload_contract(raw_result, peer_result, field):
     # Change every source case consistently so its internal pairs still agree.
     for case in peer_result["cases"]:
@@ -477,8 +477,8 @@ def test_peer_reuse_checks_cross_collection_workload_contract(raw_result, peer_r
             case["workload"]["semantics"]["postselect_all_detectors"] = (
                 not case["workload"]["semantics"]["postselect_all_detectors"]
             )
-        elif field == "postselect":
-            case["execution"][field] = "off"
+        elif field == "job":
+            case["execution"][field] = "records"
         else:
             case["execution"][field] *= 2
     with pytest.raises(ValueError, match="incompatible comparison"):
@@ -769,7 +769,7 @@ def test_both_endpoints_render_separate_panels_from_one_canonical_workload(tmp_p
     for case in originals:
         case["id"] += "-off"
         case["variant_id"] += "-off"
-        case["execution"]["postselect"] = "off"
+        case["execution"]["job"] = "records"
         run["cases"].append(case)
     run["comparisons"] = [
         {"id": f"tools{suffix}", "baseline_variant": f"fixture-a{suffix}",
@@ -791,9 +791,9 @@ def test_both_endpoints_render_separate_panels_from_one_canonical_workload(tmp_p
         "tiny-fixture"
     }
     for panel in data["panels"]:
-        modes = {row["postselect"] for row in panel["rows"]}
+        modes = {row["job"] for row in panel["rows"]}
         assert len(modes) == 1
-        assert f"Postselection {next(iter(modes))}" in panel["title"]
+        assert next(iter(modes)).replace("-", " ").capitalize() in panel["title"]
         assert all(v["outcome"] == "measured" for row in panel["rows"] for v in row["values"])
 
 

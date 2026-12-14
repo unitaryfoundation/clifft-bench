@@ -62,7 +62,7 @@ def reed_muller_probability() -> float:
 def _case(workload_id):
     suite = load_suite(ROOT / "campaigns/release-v1.toml")
     return next(c for c in suite.cases if c.workload.id == workload_id
-                and c.definition["variant_id"] == "clifft-current-off")
+                and c.definition["variant_id"] == "clifft-current-records")
 
 
 def _check_readout(sample, shots, probability):
@@ -82,7 +82,7 @@ def test_new_circuits_are_part_of_the_release_campaign():
     release = load_suite(ROOT / "campaigns/release-v1.toml")
     cases = [case for case in release.cases if case.workload.id in NEW_WORKLOADS]
     assert {c.workload.id for c in cases} == NEW_WORKLOADS
-    assert all(c.definition["execution"]["postselect"] == "off" for c in cases)
+    assert all(c.definition["execution"]["job"] == "records" for c in cases)
     for case in cases:
         assert not case.workload.definition["semantics"]["postselect_all_detectors"]
         assert case.definition["shots_per_call"] == case.workload.definition["shots_per_call"]
@@ -103,8 +103,8 @@ def test_measured_reed_muller_sampling(adapter, batch_size):
     pytest.importorskip(adapter)
     case = _case("reed-muller-measured")
     sampler = load_adapter(adapter)
-    mode = "off" if "off" in sampler.supported_postselect else "on"
-    execution = {"postselect": mode, "batch_size": batch_size,
+    mode = "records" if "records" in sampler.supported_jobs else "survivor-counts"
+    execution = {"job": mode, "batch_size": batch_size,
                  "options": {"sample_chunk_shots": 2048} if adapter == "symft" else {}}
     prepared = sampler.prepare(
         artifact_path=case.workload.artifact_path, workload=case.workload.definition,
@@ -120,7 +120,7 @@ def test_measured_reed_muller_sampling(adapter, batch_size):
 def test_current_clifft_code_switching_sampling(workload_id, width, batch_size):
     pytest.importorskip("clifft")
     sampler = load_adapter("clifft")
-    if "off" not in sampler.supported_postselect:
+    if "records" not in sampler.supported_jobs:
         pytest.skip("requires Clifft packed sampling")
     case = _case(workload_id)
     execution = dict(case.definition["execution"], batch_size=batch_size)

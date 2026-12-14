@@ -33,86 +33,98 @@ baseline_variant = "clifft-previous"
 candidate_variants = ["clifft-current"]
 
 [[comparisons]]
+id = "current-vs-previous-survivor-records"
+baseline_variant = "clifft-previous-survivor-records"
+candidate_variants = ["clifft-current-survivor-records"]
+
+[[comparisons]]
+id = "current-vs-previous-records"
+baseline_variant = "clifft-previous-records"
+candidate_variants = ["clifft-current-records"]
+
+[[comparisons]]
 id = "current-vs-previous-8c"
 baseline_variant = "clifft-previous-8c"
 candidate_variants = ["clifft-current-8c"]
+
+[[comparisons]]
+id = "current-vs-previous-survivor-records-8c"
+baseline_variant = "clifft-previous-survivor-records-8c"
+candidate_variants = ["clifft-current-survivor-records-8c"]
+
+[[comparisons]]
+id = "current-vs-previous-records-8c"
+baseline_variant = "clifft-previous-records-8c"
+candidate_variants = ["clifft-current-records-8c"]
 
 [[variants]]
 id = "clifft-previous"
 implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current"
 implementation_id = "clifft-main"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
 [[variants]]
-id = "clifft-previous-off"
+id = "clifft-previous-survivor-records"
 implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 1
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
 [[variants]]
-id = "clifft-current-off"
+id = "clifft-current-survivor-records"
 implementation_id = "clifft-main"
 workloads = "cpu-release"
+execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
-[variants.execution]
-postselect = "off"
-threads = 1
-batch_size = "auto"
+[[variants]]
+id = "clifft-previous-records"
+implementation_id = "clifft-0.14.0"
+workloads = "cpu-release"
+execution = { job = "records", threads = 1, batch_size = "auto" }
+
+[[variants]]
+id = "clifft-current-records"
+implementation_id = "clifft-main"
+workloads = "cpu-release"
+execution = { job = "records", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-previous-8c"
 implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current-8c"
 implementation_id = "clifft-main"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "on"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
 [[variants]]
-id = "clifft-previous-off-8c"
+id = "clifft-previous-survivor-records-8c"
 implementation_id = "clifft-0.14.0"
 workloads = "cpu-release"
-
-[variants.execution]
-postselect = "off"
-threads = 8
-batch_size = "auto"
+execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
 [[variants]]
-id = "clifft-current-off-8c"
+id = "clifft-current-survivor-records-8c"
 implementation_id = "clifft-main"
 workloads = "cpu-release"
+execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
-[variants.execution]
-postselect = "off"
-threads = 8
-batch_size = "auto"
+[[variants]]
+id = "clifft-previous-records-8c"
+implementation_id = "clifft-0.14.0"
+workloads = "cpu-release"
+execution = { job = "records", threads = 8, batch_size = "auto" }
+
+[[variants]]
+id = "clifft-current-records-8c"
+implementation_id = "clifft-main"
+workloads = "cpu-release"
+execution = { job = "records", threads = 8, batch_size = "auto" }

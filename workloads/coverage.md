@@ -6,11 +6,8 @@ The coverage smoke profile exercises these inputs and the fold-transversal and
 Cain circuits with bounded calls. The corpus also preserves the unverified d7
 proxy and its original provenance.
 
-Postselection on/off uses the same canonical circuit, digest, noise, and public
-call size. Cases select the mode explicitly; on returns survivor counts and off
-returns all packed detector/observable rows. These compare whole workflows and
-do not isolate postselection cost. Unsupported pinned endpoints remain explicit
-outcomes. Modes and supported circuit adapters are declared in `workloads.toml`.
+All jobs use the same circuit, digest, noise and public call size. The supported
+jobs and circuit adapters are declared in `workloads.toml`.
 
 ## Cultivation sources and semantics
 

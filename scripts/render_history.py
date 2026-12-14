@@ -122,6 +122,8 @@ def _load_release_ratios(execution_dir: Path) -> tuple[str, str, dict[str, float
     prev_versions = {_normalize_version(r["simulator_display_version"]) for r in prev_rows}
     curr_versions = {_normalize_version(r["simulator_display_version"]) for r in curr_rows}
     for row in (*prev_rows, *curr_rows):
+        if "job" in row and row["job"] != "survivor-counts":
+            raise ValueError(f"Expected survivor-counts job in {cases_path}: {row}")
         if row.get("postselect") not in (None, "", "on"):
             raise ValueError(f"Expected survivor-count postselect=on in {cases_path}: {row}")
         if row.get("threads_requested") not in (None, "", "1"):
