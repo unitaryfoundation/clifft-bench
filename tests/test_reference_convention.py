@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from clifft_bench.adapters import load_adapter
-from clifft_bench.config import load_suite, read_toml, repository_root
+from clifft_bench.config import read_toml
 
 
 def _prepare(
@@ -30,6 +30,7 @@ def _prepare(
     prepared = load_adapter(adapter_name).prepare(
         artifact_path=artifact_path,
         workload={
+            "expected_metadata": {"num_detectors": circuit.count("DETECTOR")},
             "semantics": {
                 "observable_index": 0,
                 "postselect_all_detectors": True,
@@ -79,12 +80,10 @@ def test_logical_errors_use_raw_record_parity(
 
 
 @pytest.mark.parametrize("batch_size", [1, 32])
-def test_clifft_scheduled_counts_match_exact_noisy_branch_probabilities(
+def test_clifft_counts_match_exact_noisy_branch_probabilities(
     tmp_path, batch_size,
 ):
     clifft = pytest.importorskip("clifft")
-    if not hasattr(clifft, "ActiveWidthSchedulePass"):
-        pytest.skip("this Clifft release predates active-width scheduling")
     source = (
         "R_PAULI(0.3) X0*X1\nZ_ERROR(0.3) 0\n"
         "R_PAULI(0.3) Z0*Y1\nMPP Y0*Y1\nMPP Y0\n"
@@ -98,24 +97,15 @@ def test_clifft_scheduled_counts_match_exact_noisy_branch_probabilities(
     )
     artifact = tmp_path / "noisy.stim"
     artifact.write_text(source + "DETECTOR rec[-2]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
-    options = (
-        load_suite(repository_root() / "campaigns/release-v1.toml")
-        .cases[0]
-        .definition["execution"]["options"]["scheduler"]
-    )
     prepared = load_adapter("clifft").prepare(
         artifact_path=artifact,
-        workload={"semantics": {
+        workload={"expected_metadata": {"num_detectors": 1}, "semantics": {
             "observable_index": 0, "postselect_all_detectors": True,
         }},
         execution={
             "postselect": "on", "batch_size": batch_size,
-            "options": {"scheduler": options},
         },
     )
-    stats = prepared.runtime_metadata["scheduler_statistics"]
-    assert stats["applied"]
-    assert stats["result_peak"] < stats["incumbent_peak"]
     counts = prepared.sample(32768, 27)
     assert counts.attempted_shots == counts.accepted_shots + counts.discarded_shots
     assert counts.accepted_shots / counts.attempted_shots == pytest.approx(
@@ -125,33 +115,23 @@ def test_clifft_scheduled_counts_match_exact_noisy_branch_probabilities(
 
 
 @pytest.mark.parametrize("batch_size", [1, 32])
-@pytest.mark.parametrize("scheduled", [False, True])
-def test_clifft_default_pipeline_reduces_prepared_adder(batch_size, scheduled):
-    clifft = pytest.importorskip("clifft")
-    if not hasattr(clifft, "RotationSimplificationPass"):
-        pytest.skip("this Clifft release predates rotation simplification")
+def test_clifft_default_pipeline_reduces_prepared_adder(batch_size):
+    pytest.importorskip("clifft")
     root = Path(__file__).resolve().parents[1]
     manifest = read_toml(root / "workloads.toml")
     workload = next(
         item for item in manifest["workloads"]
         if item["id"] == "draper-adder-m16-basis-all-observables"
     )
-    execution = dict(
-        load_suite(root / "campaigns/release-v1.toml").cases[0].definition["execution"]
-    )
-    execution["options"] = dict(execution["options"])
-    execution["batch_size"] = batch_size
-    if not scheduled:
-        execution["options"].pop("scheduler")
+    execution = {"postselect": "off", "batch_size": batch_size}
     prepared = load_adapter("clifft").prepare(
         artifact_path=root / workload["artifact"]["path"],
         workload=workload,
         execution=execution,
     )
     assert prepared.runtime_metadata["peak_active_width"] == 0
-    counts = prepared.sample(shots=32, seed=7)
-    assert counts.attempted_shots == counts.accepted_shots == 32
-    assert counts.discarded_shots == counts.logical_errors == 0
+    _, obs = prepared.sample(shots=32, seed=7)
+    assert not (obs[:, 0] & 1).any()
 
 
 def test_clifft_early_selection_preserves_noisy_control_law(tmp_path):
@@ -164,7 +144,6 @@ def test_clifft_early_selection_preserves_noisy_control_law(tmp_path):
                  "OBSERVABLE_INCLUDE(0) rec[-1]\n"),
     )
     assert prepared._batch_size == 1
-    assert prepared.runtime_metadata["batch_control"] == "explicit"
     shots = 16384
     counts = prepared.sample(shots, 901)
     # With detector 0, the two independent depolarizing faults give joint
@@ -176,9 +155,6 @@ def test_clifft_early_selection_preserves_noisy_control_law(tmp_path):
         assert abs(actual - shots*probability) < (
             6 * math.sqrt(shots * probability * (1-probability)) + 1
         )
-    if prepared.runtime_metadata["postselection_before_optimization"]:
-        assert prepared.runtime_metadata["peak_active_width"] == 0
-        assert prepared.runtime_metadata["optimized_t_gates"] == 0
 
 
 @pytest.mark.parametrize("adapter_name", ["clifft", "symft", "xtim", "tsim"])
@@ -191,7 +167,8 @@ def test_native_auto_preserves_noisy_counts_across_reused_calls(adapter_name, tm
     )
     prepared = load_adapter(adapter_name).prepare(
         artifact_path=path,
-        workload={"semantics": {"observable_index": 0, "postselect_all_detectors": True}},
+        workload={"expected_metadata": {"num_detectors": 1},
+                  "semantics": {"observable_index": 0, "postselect_all_detectors": True}},
         execution={"postselect": "on", "batch_size": "auto", "options": {}}, seed=7,
     )
     assert prepared.runtime_metadata["compile_seconds"] >= 0
@@ -203,9 +180,7 @@ def test_native_auto_preserves_noisy_counts_across_reused_calls(adapter_name, tm
 
 @pytest.mark.parametrize("mode", ["on", "off"])
 def test_clifft_sampling_plan_preserves_raw_packed_parity_and_subset(tmp_path, mode):
-    clifft = pytest.importorskip("clifft")
-    if not hasattr(clifft, "SamplingExecution"):
-        pytest.skip("requires the Clifft selective-output API")
+    pytest.importorskip("clifft")
     from clifft_bench.adapters.base import Counts
 
     path = tmp_path / "subset.stim"
@@ -216,7 +191,7 @@ def test_clifft_sampling_plan_preserves_raw_packed_parity_and_subset(tmp_path, m
                       "postselection_detector_indices": [0]},
         "expected_metadata": {"num_detectors": 2},
     }
-    prepared = load_adapter("clifft", clifft.version()).prepare(
+    prepared = load_adapter("clifft").prepare(
         artifact_path=path, workload=workload,
         execution={"postselect": mode, "batch_size": "auto", "threads": 1},
     )

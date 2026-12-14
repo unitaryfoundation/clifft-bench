@@ -113,6 +113,6 @@ def test_identity_probe_executes_version_and_source_checks(
     else:
         exec(command[2], {})
         imported.assert_called_once_with("example")
-        loader.assert_called_once_with("fixture", "1")
+        loader.assert_called_once_with("fixture")
         adapter.verify_installation.assert_called_once_with(
             expected_commit="a"*40, source_url="https://example.com/source")

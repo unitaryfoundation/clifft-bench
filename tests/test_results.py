@@ -269,7 +269,7 @@ def test_first_call_failure_has_no_throughput(raw_result, tmp_path):
 
 
 @pytest.mark.parametrize("adapter,postselect,threads,status,exit_code", [
-    ("clifft", "off", 1, "unsupported", 0),
+    ("clifft", "off", 1, "unsupported", 1),
     ("stim", "off", 8, "unsupported", 0),
     ("stim", "on", 1, "unsupported", 0),
     ("stim", "off", 1, "unsupported", 1),
@@ -286,7 +286,7 @@ def test_run_cli_only_accepts_declared_unsupported_capabilities(
     monkeypatch.setattr(cli, "run_suite", lambda *args, **kwargs: {"cases": [
         {"case_id": "measured", "status": "success"},
         {"case_id": "other", "status": status,
-         "simulator": {"adapter": adapter, "version": "0.13.0"},
+         "simulator": {"adapter": adapter},
          "execution": {"postselect": postselect, "threads": threads, "batch_size": "auto"},
          "workload": {"semantics": {"postselect_all_detectors": True}},
          "error": {"phase": "setup", "type": "UnsupportedConfiguration",

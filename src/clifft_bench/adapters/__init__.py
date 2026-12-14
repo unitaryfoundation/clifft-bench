@@ -5,14 +5,11 @@ from __future__ import annotations
 from clifft_bench.adapters.base import Adapter
 
 
-def load_adapter(name: str, version: str | None = None) -> Adapter:
-    """Select an implementation by version. Unversioned Clifft uses the legacy options schema."""
+def load_adapter(name: str) -> Adapter:
     if name == "clifft":
-        from clifft_bench.adapters.clifft import ClifftAdapter, ClifftPlanAdapter
+        from clifft_bench.adapters.clifft import ClifftAdapter
 
-        if version is None or version == "0.13.0":
-            return ClifftAdapter()
-        return ClifftPlanAdapter()
+        return ClifftAdapter()
     if name == "symft":
         from clifft_bench.adapters.symft import SymftAdapter
 

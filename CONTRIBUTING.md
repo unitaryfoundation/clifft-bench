@@ -53,9 +53,9 @@ For a new Clifft release:
    [CI](.github/workflows/ci.yml) to exercise both maintained implementations.
    Remove superseded software entries and environments after updating consumers.
 3. Point the current Clifft variants and their smoke cases at the candidate.
-   Pin the previous Clifft survivor-count variants to the last release and keep
-   its scheduled compiler configuration. Use the current compiler defaults for
-   the candidate. Both release profiles must resolve the same Clifft cases.
+   Pin the previous Clifft variants to the last release.
+   Use each version's public compiler defaults. Both release profiles must
+   resolve the same Clifft cases.
 4. Keep each workload's `shots_per_call` aligned across every variant and
    release within each comparison. Record which sizes were measured directly and
    which implement a shared bulk-call policy. For newly enlarged calls without
@@ -92,8 +92,8 @@ legacy tools described under [historical evidence](#historical-evidence).
 
 `workloads.toml` owns circuit identities, provenance, expected metadata,
 selection/output semantics, default `shots_per_call`, and ordered workload groups.
-`software.toml` owns exact implementation identities, build settings, and shared
-adapter option presets. `campaigns/*.toml` select cases, resource limits,
+`software.toml` owns exact implementation identities and build settings.
+`campaigns/*.toml` select cases, resource limits,
 measurements, and explicit comparison groups.
 
 A variant's `workloads` is either a group name or a list of workload selections.
@@ -101,10 +101,8 @@ Selections and explicit cases inherit the workload's default call size unless
 they set `shots_per_call`. A named group expands in order to circuits that
 list both the requested adapter and the requested mode. Explicit selections
 must satisfy those same eligibility checks. The release group uses one call
-size per circuit across all variants. Simulator settings use either inline
-`execution.options` or one `execution.options_preset` from `software.toml`, with
-no merging or inheritance between presets. The owning adapter validates the
-resolved options without importing the simulator. Unknown keys, invalid values,
+size per circuit across all variants. The owning adapter validates inline
+`execution.options` without importing the simulator. Unknown keys, invalid values,
 and references are rejected before workers start.
 
 `bootstrap`, `list`, and `run` default to `smoke`. Select the release campaign

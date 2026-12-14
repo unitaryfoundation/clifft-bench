@@ -90,7 +90,8 @@ def test_partial_selection_counts_only_selected_raw_detector(adapter, batch, sel
     semantics = {"observable_index": 0,
                  "postselect_all_detectors": False, "postselection_detector_indices": [selected]}
     prepared = load_adapter(adapter).prepare(
-        artifact_path=circuit, workload={"semantics": semantics},
+        artifact_path=circuit,
+        workload={"semantics": semantics, "expected_metadata": {"num_detectors": 2}},
         execution={"postselect": "on", "batch_size": batch,
                    "options": {}}, seed=918,
     )
@@ -156,8 +157,8 @@ def _observable_ones(result, shots, observable):
 @pytest.mark.parametrize("batch", [1, 32])
 @pytest.mark.parametrize("observable", [0, 9])
 def test_repeated_qv10_matches_independent_statevector(adapter, batch, observable):
-    module = pytest.importorskip(adapter)
-    sampler = load_adapter(adapter, module.version() if adapter == "clifft" else None)
+    pytest.importorskip(adapter)
+    sampler = load_adapter(adapter)
     suite = load_suite(ROOT / "campaigns/release-v1.toml")
     case = next(c for c in suite.cases
                 if c.workload.id == "quantum-volume-q10-seed42-all-observables"
@@ -184,8 +185,8 @@ def test_repeated_qv10_matches_independent_statevector(adapter, batch, observabl
 @pytest.mark.parametrize("batch", [1, 32])
 @pytest.mark.parametrize("observable", [1, 16, 17, 32])
 def test_adder_readout_matches_basis_sum(adapter, batch, observable):
-    module = pytest.importorskip(adapter)
-    sampler = load_adapter(adapter, module.version() if adapter == "clifft" else None)
+    pytest.importorskip(adapter)
+    sampler = load_adapter(adapter)
     suite = load_suite(ROOT / "campaigns/release-v1.toml")
     case = next(c for c in suite.cases
                 if c.workload.id == "draper-adder-m16-basis-all-observables"

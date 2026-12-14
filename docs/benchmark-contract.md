@@ -181,7 +181,7 @@ single-core smoke runs may record unavailable affinity.
 
 Thread settings are recorded per worker: environment, CPU mask, physical-core
 identities, and requested/effective counts. Effective counts describe the native
-pool or plan, or are null when unreported (including multi-core Clifft 0.13.0).
+pool or plan, or are null when unreported.
 Release/peer ratios require equal core budgets.
 
 Official workers receive a 32 GiB address-space ceiling on the 64 GiB reference host. The requested ceiling is embedded in the
@@ -222,7 +222,7 @@ physical-core budgets and compared implementations.
 
 ## Compiler configuration
 
-Clifft 0.14 uses its public default compiler, including automatic scheduling and
+Each Clifft version uses its public default compiler, including automatic scheduling and
 reconstruction. Survivor counts compile with the raw-zero selection mask and
 call `sample_survivors(..., keep_records=False)`. Packed sampling compiles
 with no selected detectors and calls `sample(..., keep_records="syndromes",
@@ -231,33 +231,6 @@ the sampling plan for the requested outputs. The first full call supplies the
 native executor, sharing decision, batch capacity, and shot and intra-shot
 worker counts. Their product is the effective thread count for that call.
 The smaller correctness call can select a different configuration.
-
-The 0.13 baseline uses the opt-in `ActiveWidthSchedulePass` after its default
-pipeline, with the `clifft-scheduled` preset from
-[`software.toml`](../software.toml).
-Use the same settings across the release workloads. The four pass options must
-be explicit; the benchmark supplies no defaults. Scheduling is disabled when the
-resolved `execution.options` has no `scheduler` table. Unsupported installations
-fail when the pass is requested.
-
-The 0.13 adapter sets the HIR `postselection_mask` before optimization and
-supplies the same mask to lowering. Its runtime metadata includes
-`postselection_before_optimization`, `batch_control`, and, when available,
-`optimized_t_gates`. The 0.14 adapter records the output-specific plan and
-the worker layout reported by the first full call.
-
-With `execution` containing the resolved options, the public Python configuration is:
-
-```python
-manager = clifft.default_hir_pass_manager()
-manager.add(clifft.ActiveWidthSchedulePass(**execution["options"]["scheduler"]))
-manager.run(hir)
-```
-
-Raw execution records contain the explicit scheduler options. Runtime metadata
-records whether the pass changed the schedule, its width/work estimates and
-search counters, compilation time, and the final program's width. Finalization
-requires scheduler statistics for successful cases that requested the pass.
 
 ## Stim compatibility and fast configuration
 

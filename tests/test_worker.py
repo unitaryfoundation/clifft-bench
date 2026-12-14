@@ -113,7 +113,7 @@ def test_worker_compiles_once_then_times_first_full_call_and_reuses_sampler(
         monkeypatch.setenv(key, value)
     monkeypatch.setattr(worker, "isolate_protocol_stream", lambda: None)
     monkeypatch.setattr(worker, "apply_affinity", lambda cpu, threads: {"applied": True})
-    monkeypatch.setattr(worker, "load_adapter", lambda name, version: adapter)
+    monkeypatch.setattr(worker, "load_adapter", lambda name: adapter)
     monkeypatch.setattr(worker, "emit", emitted.append)
     monkeypatch.setattr(worker.time, "perf_counter", lambda: clock[0])
     requests = [

@@ -147,7 +147,7 @@ def _run(args: argparse.Namespace) -> int:
         error = case.get("error") or {}
         outcome = "Failed"
         if case["status"] == "unsupported":
-            adapter = load_adapter(case["simulator"]["adapter"], case["simulator"]["version"])
+            adapter = load_adapter(case["simulator"]["adapter"])
             execution = case["execution"]
             if error["type"] == UnsupportedReferenceCircuit.__name__:
                 sources = case["workload"]["semantics"].get("raw_zero_reference", {})

@@ -225,7 +225,7 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
     )
     detector_mask(semantics, expected_metadata["num_detectors"])
     _require(simulator["adapter"] in workload["compatible_adapters"], "incompatible adapter")
-    load_adapter(simulator["adapter"], simulator["version"]).validate_options(execution["options"])
+    load_adapter(simulator["adapter"]).validate_options(execution["options"])
     _require(execution["options"] == contract["execution"]["options"], "mismatched options")
     requested_batch = contract["execution"]["batch_size"]
     if requested_batch != "auto":
@@ -352,11 +352,6 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
         _require(execution["batch_size_effective"] == (
             min(capacity, execution["shots_per_call"]) if capacity is not None else None
         ), "effective batch differs from native capacity")
-        if "scheduler" in execution["options"] and case["status"] == "success":
-            _require(
-                type(metadata["scheduler_statistics"]["applied"]) is bool,
-                "missing scheduler statistics",
-            )
         if simulator["adapter"] == "tsim" and case["status"] == "success":
             _require(
                 metadata["sampling_backend"] == "active_statevector"

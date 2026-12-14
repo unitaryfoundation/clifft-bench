@@ -100,9 +100,9 @@ def test_logical_reference_probabilities():
 @pytest.mark.parametrize("adapter", ["clifft", "symft", "tsim"])
 @pytest.mark.parametrize("batch_size", [1, 32])
 def test_measured_reed_muller_sampling(adapter, batch_size):
-    module = pytest.importorskip(adapter)
+    pytest.importorskip(adapter)
     case = _case("reed-muller-measured")
-    sampler = load_adapter(adapter, module.version() if adapter == "clifft" else None)
+    sampler = load_adapter(adapter)
     mode = "off" if "off" in sampler.supported_postselect else "on"
     execution = {"postselect": mode, "batch_size": batch_size,
                  "options": {"sample_chunk_shots": 2048} if adapter == "symft" else {}}
@@ -118,8 +118,8 @@ def test_measured_reed_muller_sampling(adapter, batch_size):
 @pytest.mark.parametrize("workload_id,width", [("bt27-direct-x", 9), ("bt81-direct-x", 6)])
 @pytest.mark.parametrize("batch_size", [1, 32])
 def test_current_clifft_code_switching_sampling(workload_id, width, batch_size):
-    clifft = pytest.importorskip("clifft")
-    sampler = load_adapter("clifft", clifft.version())
+    pytest.importorskip("clifft")
+    sampler = load_adapter("clifft")
     if "off" not in sampler.supported_postselect:
         pytest.skip("requires Clifft packed sampling")
     case = _case(workload_id)

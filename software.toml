@@ -81,13 +81,13 @@ precision = "complex-fp64"
 compiler_flags = []
 
 [[implementations]]
-id = "clifft-0.13.0"
+id = "clifft-0.14.0"
 name = "Clifft"
 adapter = "clifft"
 distribution = "clifft"
-version = "0.13.0"
-commit_sha = "9b9091c8267321e2a2fd967f0674a65e4baf0e38"
-source_tag = "v0.13.0"
+version = "0.14.0"
+commit_sha = "4d72003d6351cbf4f5ce3562b62ad82a3496592b"
+source_tag = "v0.14.0"
 source_url = "https://github.com/unitaryfoundation/clifft"
 dependency_distributions = ["numpy"]
 
@@ -99,14 +99,12 @@ precision = "complex-fp64"
 compiler_flags = []
 
 [[implementations]]
-id = "clifft-0.14.0rc3"
+id = "clifft-main"
 name = "Clifft"
 adapter = "clifft"
 distribution = "clifft"
-version = "0.14.0rc3"
-display_version = "0.14.0"
-commit_sha = "fc333207e051f453bb984d394311564a21aeaf17"
-source_tag = "v0.14.0rc3"
+version = "0.14.1.dev37+g86d1c3db7"
+commit_sha = "86d1c3db768b6acb741758089731119a2633b37a"
 source_url = "https://github.com/unitaryfoundation/clifft"
 dependency_distributions = ["numpy"]
 
@@ -116,16 +114,3 @@ import_modules = ["clifft"]
 [implementations.build]
 precision = "complex-fp64"
 compiler_flags = []
-
-[option_presets]
-
-[option_presets.clifft-scheduled]
-adapter = "clifft"
-
-[option_presets.clifft-scheduled.options]
-
-[option_presets.clifft-scheduled.options.scheduler]
-beam_width = 8
-search_budget = 16.0
-noise_transparent = true
-sink_neutral_rotations = true

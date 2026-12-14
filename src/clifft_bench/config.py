@@ -6,7 +6,6 @@ import hashlib
 import math
 import re
 import tomllib
-from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -151,14 +150,6 @@ def _resolve_selections(run: dict, workloads: dict, software: dict) -> None:
                 if "shots_per_call" not in definitions[identifier]:
                     raise ValueError(f"workload {identifier!r} needs an explicit shots_per_call")
                 selection["shots_per_call"] = definitions[identifier]["shots_per_call"]
-        if "options_preset" in execution:
-            name = execution.pop("options_preset")
-            preset = software.get("option_presets", {}).get(name)
-            if preset is None:
-                raise ValueError(f"unknown options preset {name!r}")
-            if adapter != preset["adapter"]:
-                raise ValueError(f"options preset {name!r} requires adapter {preset['adapter']!r}")
-            execution["options"] = deepcopy(preset["options"])
 
 
 def load_suite(run_path: Path, *, verify_artifacts: bool = True) -> Suite:
@@ -239,7 +230,7 @@ def load_suite(run_path: Path, *, verify_artifacts: bool = True) -> Suite:
                 f"workload {workload_id!r}"
             )
         execution = definition["execution"]
-        configured_adapter = load_adapter(adapter, implementation.definition["version"])
+        configured_adapter = load_adapter(adapter)
         configured_adapter.validate_options(execution["options"])
         cases.append(Case(definition, workload, implementation))
 
@@ -391,7 +382,7 @@ def _version(document: dict) -> None:
 
 
 def _validate_execution(execution: dict) -> None:
-    _fields(execution, "batch_size postselect", "options options_preset threads")
+    _fields(execution, "batch_size postselect", "options threads")
     if execution["postselect"] not in ("on", "off"):
         raise ValueError("postselect must be on or off")
     threads = execution.setdefault("threads", 1)
@@ -399,11 +390,6 @@ def _validate_execution(execution: dict) -> None:
         raise ValueError("threads must be 1 or 8")
     if execution["batch_size"] != "auto":
         _number(execution["batch_size"], "batch_size", integer=True)
-    if "options_preset" in execution:
-        _identifier(execution["options_preset"])
-        if "options" in execution:
-            raise ValueError("declare options or options_preset, not both")
-        return
     execution.setdefault("options", {})
     if not isinstance(execution["options"], dict):
         raise ValueError("options must be a table")
@@ -551,18 +537,8 @@ def validate_workloads(document: dict) -> None:
 
 
 def validate_software(document: dict) -> None:
-    _fields(document, "suite_version implementations", "option_presets")
+    _fields(document, "suite_version implementations")
     _version(document)
-    presets = document.get("option_presets", {})
-    if not isinstance(presets, dict):
-        raise ValueError("option_presets must be a table")
-    for name, preset in presets.items():
-        _identifier(name)
-        _fields(preset, "adapter options")
-        _text(preset["adapter"], "adapter")
-        if not isinstance(preset["options"], dict):
-            raise ValueError("preset options must be a table")
-        load_adapter(preset["adapter"]).validate_options(preset["options"])
     for imp in _entries(document, "implementations"):
         _fields(
             imp,
@@ -579,7 +555,7 @@ def validate_software(document: dict) -> None:
             "source_url",
         ):
             _text(imp[key], key)
-        load_adapter(imp["adapter"], imp["version"])
+        load_adapter(imp["adapter"])
         if not re.fullmatch(r"[0-9a-f]{40}", imp["commit_sha"]):
             raise ValueError("invalid implementation commit")
         for key in ("display_version", "source_tag"):
