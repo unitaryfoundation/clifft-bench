@@ -1134,3 +1134,18 @@ def test_reuse_excludes_previous_release(raw_result, peer_result):
     peer_result["cases"][1]["simulator"]["version"] = "0.9.0rc1"
     with pytest.raises(ValueError, match="same Clifft release"):
         build_report(raw_result, peer_document=peer_result)
+
+
+def test_coverage_counts_only_fresh_eligible_pairs(raw_result, peer_result):
+    fresh, = throughput_data(build_report(peer_result))["coverage"]
+    assert fresh["measured"] == 1 and fresh["wins"] == 0
+    for sample in peer_result["cases"][-1]["samples"]:
+        sample["throughput_attempted_shots_per_second"] = 1
+    faster, = throughput_data(build_report(peer_result))["coverage"]
+    assert faster["wins"] == faster["measured"] == 1
+    reused, = throughput_data(build_report(raw_result, peer_document=peer_result))["coverage"]
+    assert reused["wins"] is None and reused["measured"] == 1
+    for sample in peer_result["cases"][-1]["samples"]:
+        sample["logical_errors"] = sample["accepted_shots"]
+    flagged, = throughput_data(build_report(peer_result))["coverage"]
+    assert flagged["disagrees"] == 1 and flagged["measured"] == flagged["wins"] == 0

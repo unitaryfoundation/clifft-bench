@@ -234,7 +234,10 @@ For retired formats or adapter options, validate executions with their recorded
 `runner.suite_source.commit`; regenerate reports with the renderer revision
 documented alongside the results.
 
-When a new RC reruns only Clifft, reuse unchanged peer results explicitly:
+Before publishing, invite peer authors to review the adapters, resolve flagged
+comparisons, and review wins alongside coverage by job and core budget.
+When a new RC reruns only Clifft, reuse unchanged peers from the same release
+with this command.
 
 ```bash
 uv run --extra report clifft-bench report /path/to/clifft-rc-execution \

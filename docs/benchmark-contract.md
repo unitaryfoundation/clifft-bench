@@ -85,7 +85,7 @@ band; absolute labels remain comparable across bands. Within each theme, circuit
 follow a stable family and size order, independent of measured speed. Each rate is
 directly labeled; short circuit names and consistent simulator colors and shapes aid
 comparison. When peer comparisons are present, circuits with no peer measurements
-(such as `BT27` and `BT81`) are omitted from the static peer-comparison PNGs while
+are omitted from the static peer-comparison PNGs while
 remaining in `raw.json`, `cases.csv`, `review.md`, and `simulator-throughput.json`.
 The unverified cultivation proxy and bulk-call variants stay in the detailed tables
 rather than the main figures. Unsupported pairings have no marker; failed and
@@ -129,6 +129,9 @@ themselves. This is the data interface for the
   `not measured` for an absent measurement. Only measured points show rates.
   Errors and disagreements have details. Each point includes event totals
   for the check and the count method where applicable.
+- `coverage` counts pair outcomes for each peer, job and core budget. A win
+  means a higher Clifft median on an eligible pair in the same execution.
+  Ties do not count as wins. A reused peer has no win count.
 - `series` supplies variant and exact simulator identities, semantic marker
   names (`circle`, `square`, `diamond`, `triangle`, filled `plus`), and light/dark
   colors. `themes` supplies the matching background, foreground, and grid colors.

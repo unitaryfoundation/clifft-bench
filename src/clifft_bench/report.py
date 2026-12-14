@@ -231,6 +231,41 @@ def _point_outcome(entry, variant, report):
                     report["variants"].get(variant))
 
 
+def _coverage(report: dict) -> list[dict]:
+    """Count each current Clifft workload once per peer, job and core budget."""
+    peers = {s["implementation_id"]: s for s in report["variants"].values()
+             if s["adapter"] != "clifft"}
+    groups = {}
+    rate = "median_attempted_shots_per_second"
+    for entry in report["tools"]:
+        current = entry["cases"][entry["variant"]]
+        if not current or current["simulator"]["adapter"] != "clifft":
+            continue
+        job = current["execution"]["job"]
+        threads = current["execution"]["threads_requested"]
+        variants = {report["variants"][v]["implementation_id"]: v
+                    for v in entry["cases"] if v in report["variants"]}
+        for peer, simulator in peers.items():
+            row = groups.setdefault((job, threads, peer), {
+                "job": job, "threads": threads, "peer": simulator["name"],
+                "wins": None if "peers" in report["sources"] else 0,
+                "measured": 0, "out of scope": 0, "failed": 0, "disagrees": 0, "not measured": 0,
+            })
+            variant = variants.get(peer)
+            if variant is None:
+                state = "not measured" if report["document"]["run"]["selection"] else "out of scope"
+            else:
+                state = _point_outcome(entry, variant, report)
+                if state == "measured" and current["status"] != "success":
+                    state = _outcome(current, None, None)
+            row[state] += 1
+            if state == "measured" and row["wins"] is not None:
+                case = entry["cases"][variant]
+                row["wins"] += (report["rows"][current["case_id"]][rate]
+                                > report["rows"][case["case_id"]][rate])
+    return list(groups.values())
+
+
 def _release_change_band(document: dict) -> float | None:
     """Paired single-core release runs on the commissioned host epoch."""
     if (document["run"]["classification"] == "official"
@@ -287,6 +322,20 @@ def review_summary(report: dict) -> str:
                or ("Numba JIT" if simulator["adapter"] == "tsim" else "unspecified"))
         lines.append(f"| {identifier} | {simulator['version']} | "
                      f"`{simulator['commit_sha']}` | {cpu} |")
+    coverage = _coverage(report)
+    if coverage:
+        lines += [
+            "", "## Peer coverage", "",
+            "Wins count higher Clifft medians among measured pairs in the same execution.",
+            "They do not establish statistical significance. Reused peers have no win count.",
+            "",
+            "| Job | Cores | Peer | Wins | Measured | Out of scope | Failed | Disagrees | Absent |",
+            "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+        for row in coverage:
+            lines.append("| " + " | ".join(
+                str(value) if value is not None else "—" for value in row.values()
+            ) + " |")
     lines += ["", "## Outcomes", "", "| Case | Outcome | Detail |", "| --- | --- | --- |"]
     for case in cases:
         error = case["error"]
@@ -649,6 +698,7 @@ def throughput_data(report: dict) -> dict:
         "themes": {theme: {"background": background, "foreground": foreground, "grid": grid}
                    for theme, (background, foreground, grid, _) in THEMES.items()},
         "series": series,
+        "coverage": _coverage(report),
         "panels": panels,
     }
 
