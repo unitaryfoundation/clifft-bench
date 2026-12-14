@@ -24,7 +24,10 @@ class _PreparedXtim(PreparedAdapter):
         self._mask = mask
         self._threads = threads
         self.runtime_metadata = metadata
-        self._options = {"status": False} if metadata["sampling_backend"] == "xdem" else {}
+        self._options = (
+            {"status": False, "compute_cspace": False}
+            if metadata["sampling_backend"] == "xdem" else {}
+        )
 
     def first_call_metadata(self) -> dict:
         if self.runtime_metadata["sampling_backend"] == "xdem":

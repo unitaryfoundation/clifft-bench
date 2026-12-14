@@ -123,7 +123,7 @@ To refresh a peer lock on Linux x86-64 with Python 3.12, edit its `.in` and run
 the following from the repository root with the corresponding filename.
 
 ```bash
-input=environments/xtim-4.3.0.in
+input=environments/xtim-4.4.0.in
 python3.12 -m pip install --dry-run --ignore-installed --only-binary=:all: \
   --report - --quiet -r "$input" | jq -r '.install[] |
   "\(.metadata.name | ascii_downcase | gsub("_"; "-"))==\(.metadata.version) --hash=sha256:\(.download_info.archive_info.hashes.sha256)"' |

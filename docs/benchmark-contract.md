@@ -283,10 +283,11 @@ release wheel; the recorded extension identifies the SIMD implementation used.
 
 Attempt `Circuit.detector_error_model_text(format="xdem")` and compile an
 `XdemSampler`. Only an export refusal (`XtimDemError`) selects
-`compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`. Include parsing, the export attempt
-and compilation of the selected sampler in `compile_seconds`. Both routes receive the full public call with a
-fresh seed and the requested thread budget. XDEM returns packed rows with
-`status=False`. Only twirl reports the effective worker count. Set
+`compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`. Include parsing, the
+export attempt and compilation of the selected sampler in `compile_seconds`.
+Both routes receive the full public call with a fresh seed and the requested
+thread budget. XDEM uses `status=False, compute_cspace=False` to skip unused
+status calculations. Only twirl reports the effective worker count. Set
 `XTIM_MAX_STATE_BYTES` to the worker address-space limit before import.
 
 xtim returns reference-relative channels. Use the same comparison as for

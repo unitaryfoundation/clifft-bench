@@ -38,7 +38,7 @@ jobs:
       - run: clifft-bench run --python "$(command -v python)" --case clifft-previous --min-sample-seconds 0.01 --repetitions 1 --memory-limit-gib 12 --output-dir /tmp/previous-smoke
       - run: clifft-bench validate /tmp/previous-smoke/raw.json
       - run: >-
-          python -m pip install --require-hashes --only-binary=:all: -r environments/symft-2026.10.8.txt -r environments/xtim-4.3.0.txt
+          python -m pip install --require-hashes --only-binary=:all: -r environments/symft-2026.10.8.txt -r environments/xtim-4.4.0.txt
       - run: python -m pip check
       - run: python -m pytest tests/test_reference_convention.py tests/test_results.py tests/test_symft_adapter.py tests/test_stim_adapter.py tests/test_xtim_adapter.py tests/test_distillation_15to1.py tests/test_code_switching.py
       - run: python -m pytest tests/test_workload_coverage.py -k 'not clifft'
