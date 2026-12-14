@@ -268,45 +268,54 @@ def test_first_call_failure_has_no_throughput(raw_result, tmp_path):
     assert case_rows(raw_result)[0]["median_attempted_shots_per_second"] == ""
 
 
-@pytest.mark.parametrize("adapter,postselect,threads,status,exit_code", [
-    ("clifft", "records", 1, "unsupported", 1),
-    ("stim", "records", 8, "unsupported", 0),
-    ("stim", "survivor-counts", 1, "unsupported", 0),
-    ("stim", "records", 1, "unsupported", 1),
-    ("xtim", "survivor-counts", 1, "unsupported", 1),
-    ("symft", "survivor-counts", 1, "unsupported", 1),
-    ("clifft", "records", 1, "error", 1),
-    ("clifft", "survivor-counts", 1, "interrupted", 1),
-])
-def test_run_cli_only_accepts_declared_unsupported_capabilities(
-    monkeypatch, tmp_path, capsys, adapter, postselect, threads, status, exit_code
-):
+@pytest.mark.parametrize("status", ["error", "interrupted"])
+def test_run_cli_reports_incomplete_cases(monkeypatch, tmp_path, capsys, status):
     from clifft_bench import cli
 
     monkeypatch.setattr(cli, "run_suite", lambda *args, **kwargs: {"cases": [
         {"case_id": "measured", "status": "success"},
         {"case_id": "other", "status": status,
-         "simulator": {"adapter": adapter},
-         "execution": {"job": postselect, "threads": threads, "batch_size": "auto"},
-         "workload": {"semantics": {"postselect_all_detectors": True}},
-         "error": {"phase": "setup", "type": "UnsupportedConfiguration",
-                   "message": "endpoint unavailable"}},
+         "error": {"phase": "setup", "type": "ValueError", "message": "endpoint unavailable"}},
     ]})
-    assert main(["run", "--output-dir", str(tmp_path / "result")]) == exit_code
-    if status == "unsupported" and exit_code:
-        assert "Unexpected unsupported" in capsys.readouterr().err
+    assert main(["run", "--output-dir", str(tmp_path / "result")]) == 1
+    assert "endpoint unavailable" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("sources,exit_code", [({}, 0), ({"survivor-counts": "clifft"}, 1),
-                                              ({"records": "stim"}, 0)])
-def test_xtim_reference_loss_fails_declared_endpoint(monkeypatch, tmp_path, sources, exit_code):
-    from clifft_bench import cli
+@pytest.mark.parametrize("field", ["accepted_shots", "logical_errors"])
+def test_disagreement_blocks_only_the_affected_pair(raw_result, field):
+    for case in raw_result["cases"]:
+        for sample in case["samples"]:
+            sample.update(attempted_shots=10000, accepted_shots=5000, logical_errors=0)
+    assert comparison_pairs(raw_result)[0]["ratio"] is not None
+    for sample in raw_result["cases"][1]["samples"]:
+        sample[field] += 1000
+    pair, = comparison_pairs(raw_result)
+    assert pair["disagreement"] and pair["ratio"] is None
+    assert all(c["status"] == "success" for c in raw_result["cases"])
 
-    case = {"case_id": "xtim-on", "status": "unsupported",
-            "simulator": {"adapter": "xtim", "version": "4.1.2"},
-            "execution": {"job": "survivor-counts", "threads": 1},
-            "workload": {"semantics": {"raw_zero_reference": sources} if sources else {}},
-            "error": {"phase": "setup", "type": "UnsupportedReferenceCircuit",
-                      "message": "raw reference parity unavailable"}}
-    monkeypatch.setattr(cli, "run_suite", lambda *args, **kwargs: {"cases": [case]})
-    assert main(["run", "--output-dir", str(tmp_path / "result")]) == exit_code
+
+@pytest.mark.parametrize("adapter", ["stim", "xtim"])
+@pytest.mark.parametrize("measurement", ["X 0\nM 0", "M !0", "MPP !Z0"])
+def test_inverted_read_is_detected_on_native_rows(tmp_path, adapter, measurement):
+    pytest.importorskip(adapter)
+    from clifft_bench.adapters import load_adapter
+    from clifft_bench.results import disagreement
+    from clifft_bench.worker import channel_ones
+
+    path = tmp_path / "inverted.stim"
+    path.write_text(measurement + "\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
+    execution = {"job": "records", "batch_size": "auto"}
+    prepared = load_adapter(adapter).prepare(
+        artifact_path=path, execution=execution,
+        workload={"semantics": {"observable_index": 0, "postselect_all_detectors": False}},
+    )
+    rows = prepared.sample(32, 77)
+    observed = channel_ones(rows, prepared.runtime_metadata)
+
+    def record(ones):
+        return {"status": "success", "execution": execution, "first_call_warmup": {
+            "attempted_shots": 32, "channel_ones": ones,
+            "packed_output": {"detectors": [32, 1], "observables": [32, 1]},
+        }}
+
+    assert disagreement(record({"detectors": [32], "observables": [32]}), record(observed))

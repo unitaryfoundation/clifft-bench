@@ -94,8 +94,6 @@ class TsimAdapter(Adapter):
         observable = int(semantics["observable_index"])
         if not 0 <= observable < circuit.num_observables:
             raise ValueError("observable index is outside the circuit")
-        parse_seconds = time.perf_counter() - started
-        started = time.perf_counter()
         sampler = circuit.compile_detector_sampler(
             strategy="active_statevector", device="cpu", seed=seed
         )
@@ -110,12 +108,10 @@ class TsimAdapter(Adapter):
             "batch_size_applicable": bool(stats.component_widths),
             "seed_policy": "continuous-stream-seeded-at-prepare",
             "initial_seed": seed,
-            "record_materialization": "bit-packed-detectors-and-observables",
-            "parse_seconds": parse_seconds, "compile_seconds": parse_seconds + compile_seconds,
+            "compile_seconds": compile_seconds,
             "peak_active_width": stats.active_width,
             "statevector_component_widths": stats.component_widths,
             "device": stats.device,
-            "jit_cache_policy": "upstream-numba-disk-cache; no-harness-cache-clearing",
             **{key: getattr(circuit, key) for key in (
                 "num_qubits", "num_measurements", "num_detectors", "num_observables"
             )},

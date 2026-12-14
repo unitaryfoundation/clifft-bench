@@ -18,7 +18,6 @@ physical_error_rate = 0.001
 stages = ["injection", "cultivation"]
 
 [workloads.semantics]
-raw_zero_reference = { survivor-counts = "clifft", survivor-records = "clifft", records = "clifft" }
 observable_index = 0
 postselect_all_detectors = true
 
@@ -53,7 +52,6 @@ physical_error_rate = 0.001
 stages = ["injection", "cultivation"]
 
 [workloads.semantics]
-raw_zero_reference = { survivor-counts = "clifft", survivor-records = "clifft", records = "clifft" }
 observable_index = 0
 postselect_all_detectors = true
 
@@ -89,7 +87,6 @@ physical_error_rate = 0.001
 basis = "Z"
 
 [workloads.semantics]
-raw_zero_reference = { survivor-counts = "stim", survivor-records = "stim", records = "stim" }
 observable_index = 0
 postselect_all_detectors = true
 
@@ -406,7 +403,6 @@ noise_model = "independent Z after each physical T; ideal preparation, checks, a
 readout = "inverse transversal T followed by logical X parity"
 
 [workloads.semantics]
-raw_zero_reference = { survivor-counts = "clifft", survivor-records = "clifft", records = "clifft" }
 observable_index = 0
 postselect_all_detectors = true
 
@@ -428,7 +424,7 @@ id = "bt27-direct-x"
 jobs = ["records"]
 family = "code-switching"
 description = "Noiseless BT27 code switching on 135 qubits with direct logical-X readout."
-compatible_adapters = ["clifft", "xtim"]
+compatible_adapters = ["clifft", "tsim", "xtim"]
 shots_per_call = 16384
 
 [workloads.artifact]
@@ -600,7 +596,7 @@ id = "fold-transversal-d3-p1e-3"
 jobs = ["survivor-counts", "survivor-records", "records"]
 family = "magic-state-cultivation"
 description = "Terminated fold-transversal d3 native-T core with ideal logical H_XY readout."
-compatible_adapters = ["clifft", "tsim", "xtim"]
+compatible_adapters = ["clifft", "tsim"]
 shots_per_call = 262144
 
 [workloads.artifact]

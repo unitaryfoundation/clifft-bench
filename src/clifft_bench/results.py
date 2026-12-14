@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from clifft_bench.adapters import load_adapter
-from clifft_bench.adapters.base import JOBS, UNSUPPORTED_ERROR_TYPES, Counts, validate_counts
-from clifft_bench.selection import detector_mask, validate_reference_sources
+from clifft_bench.adapters.base import JOBS, Counts, validate_counts
+from clifft_bench.selection import detector_mask
 from clifft_bench.system import thread_environment
 
 FORMAT = "clifft-bench/raw/v3"
@@ -219,7 +219,6 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
         f"case {identifier}: invalid workload digest",
     )
     semantics = workload["semantics"]
-    validate_reference_sources(semantics, workload.get("jobs", ["survivor-counts", "records"]))
     expected_metadata = workload["expected_metadata"]
     for key in ("num_qubits", "num_measurements", "num_detectors", "num_observables"):
         _number(expected_metadata[key], key, integer=True)
@@ -252,13 +251,8 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
              and execution["job"] in JOBS
              and execution["job"] == contract["execution"]["job"],
              "invalid selection contract")
-    _require(case["status"] in {"success", "error", "unsupported", "interrupted"},
+    _require(case["status"] in {"success", "error", "interrupted"},
              "no terminal case outcome")
-    if case["status"] == "unsupported":
-        _require(case["setup"] is None and not case["samples"]
-                 and case["error"]["phase"] == "setup"
-                 and case["error"]["type"] in UNSUPPORTED_ERROR_TYPES,
-                 "unsupported case must retain its setup rejection")
     if case["status"] == "success":
         _require(case["error"] is None, "successful case has an error")
         _require(
@@ -287,6 +281,13 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
     first_call = case["first_call_warmup"]
     if first_call is not None:
         _sample(first_call, execution, expected_metadata)
+        if execution["job"] != "survivor-counts":
+            for name in ("detectors", "observables"):
+                ones = first_call["channel_ones"][name]
+                rows = first_call["packed_output"][name][0]
+                _require(len(ones) == expected_metadata[f"num_{name}"]
+                         and all(type(n) is int and 0 <= n <= rows for n in ones),
+                         f"invalid {name} channel counts")
         _require(first_call["attempted_shots"] == execution["shots_per_call"],
                  "first call differs from public call size")
     if case["status"] == "success":
@@ -295,8 +296,7 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
     if setup is None:
         _require(
             case["status"] == "interrupted"
-            or (case["status"] in {"error", "unsupported"}
-                and case["error"]["phase"] == "setup"),
+            or (case["status"] == "error" and case["error"]["phase"] == "setup"),
             "missing setup evidence",
         )
     else:
@@ -356,6 +356,11 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
         _require(execution["batch_size_effective"] == (
             min(capacity, execution["shots_per_call"]) if capacity is not None else None
         ), "effective batch differs from native capacity")
+        if simulator["adapter"] == "xtim":
+            _require(metadata["sampling_backend"] in ("xdem", "twirl"), "invalid xtim route")
+            if execution["memory_limit_bytes"]:
+                _require(metadata["max_state_bytes"] == execution["memory_limit_bytes"],
+                         "xtim state limit differs from worker limit")
         if simulator["adapter"] == "tsim" and case["status"] == "success":
             _require(
                 metadata["sampling_backend"] == "active_statevector"
@@ -434,6 +439,57 @@ def _validate_official(document: dict) -> None:
             )
 
 
+def event_counts(case: dict) -> dict:
+    """Use timed totals for counts and a single fixed call for packed records."""
+    if case["execution"]["job"] == "survivor-counts":
+        return {key: sum(s[key] for s in case["samples"])
+                for key in ("attempted_shots", "accepted_shots", "logical_errors")}
+    first = case["first_call_warmup"]
+    counts = {"attempted_shots": first["attempted_shots"]}
+    if case["execution"]["job"] == "survivor-records":
+        counts["accepted_shots"] = first["packed_output"]["observables"][0]
+        index = case["workload"]["semantics"]["observable_index"]
+        counts["logical_errors"] = first["channel_ones"]["observables"][index]
+    return counts
+
+
+def _channels(case: dict):
+    counts = event_counts(case)
+    if "accepted_shots" in counts:
+        yield "acceptance", counts["accepted_shots"], counts["attempted_shots"]
+    if case["execution"]["job"] == "survivor-counts":
+        yield "observable", counts["logical_errors"], counts["accepted_shots"]
+    else:
+        first = case["first_call_warmup"]
+        for name in ("detectors", "observables"):
+            rows = first["packed_output"][name][0]
+            for index, ones in enumerate(first["channel_ones"][name]):
+                yield f"{name}[{index}]", ones, rows
+
+
+def disagreement(left: dict, right: dict) -> str | None:
+    """Two-sided hypergeometric Chernoff bound, Bonferroni per compared pair."""
+    if left["status"] != "success" or right["status"] != "success":
+        return None
+    channels = list(zip(_channels(left), _channels(right), strict=True))
+    if not channels:
+        return None
+    threshold = math.log(2 * len(channels) / 0.01)
+    for (name, a, n), (_, b, m) in channels:
+        if not n or not m:
+            continue
+        # Under equal rates, conditional on the pooled total, the smaller sample
+        # draws without replacement. The bound also works with zero events.
+        if n > m:
+            a, n, b, m = b, m, a, n
+        pooled = (a + b) / (n + m)
+        score = sum(x * math.log(x / (n * p))
+                    for x, p in ((a, pooled), (n - a, 1 - pooled)) if x)
+        if score > threshold:
+            return f"{name} ({a}/{n} vs {b}/{m})"
+    return None
+
+
 def comparison_pairs(document: dict) -> list[dict]:
     """Join declared comparisons; retain failed and intentionally absent sides."""
     by_variant: dict[str, dict[str, dict]] = {}
@@ -464,10 +520,11 @@ def comparison_pairs(document: dict) -> list[dict]:
             candidate = by_variant.get(candidate_id, {})
             for workload in dict.fromkeys([*baseline, *candidate]):
                 left, right = baseline.get(workload), candidate.get(workload)
-                ratio = None
+                ratio = mismatch = None
                 if left is not None and right is not None:
                     _compatible(left, right)
-                    if left["status"] == right["status"] == "success":
+                    mismatch = disagreement(left, right)
+                    if not mismatch and left["status"] == right["status"] == "success":
                         ratio = _rate(right) / _rate(left)
                         _number(ratio, "paired ratio", positive=True)
                 pairs.append(
@@ -479,6 +536,7 @@ def comparison_pairs(document: dict) -> list[dict]:
                         "baseline": left,
                         "candidate": right,
                         "ratio": ratio,
+                        "disagreement": mismatch,
                     }
                 )
     return pairs

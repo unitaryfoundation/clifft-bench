@@ -247,46 +247,21 @@ def test_sample_interval_must_fit_inside_request_timeout(tmp_path: Path) -> None
         )
 
 
-@pytest.mark.parametrize("adapter,circuit_prefix,exit_code,message", [
-    ("symft", "", 0, "job=records"),
-    ("stim", "", 1, "reference-relative output"),
-    ("xtim", "T 0\n", 0, "raw reference parity"),
+@pytest.mark.parametrize("adapter,threads,reason", [
+    ("symft", 1, "job=records"),
+    ("stim", 8, "threads=8"),
 ])
-def test_cli_preserves_expected_and_unexpected_unsupported_evidence(
-    tmp_path, adapter, circuit_prefix, exit_code, message
-):
-    from clifft_bench.cli import main
-
-    if adapter == "xtim":
-        pytest.importorskip("xtim")
+def test_manifest_rejects_ineligible_execution(tmp_path, adapter, threads, reason):
     path, run, software = _write_fixture_suite(tmp_path)
-    run["cases"] = run["cases"][:1]
-    run["cases"][0]["execution"].update(job="records", batch_size="auto")
+    run["cases"][0]["execution"].update(job="records", batch_size="auto", threads=threads)
     software["implementations"][0]["adapter"] = adapter
-    if adapter == "xtim":
-        implementations = read_toml(repository_root() / "software.toml")["implementations"]
-        pin = next(item for item in implementations if item["adapter"] == adapter)
-        software["implementations"][0].update(
-            {key: pin[key] for key in ("source_url", "commit_sha", "version")}
-        )
     workloads = read_toml(tmp_path / "workloads.toml")
-    workload = workloads["workloads"][0]
-    workload["compatible_adapters"] = [adapter]
-    artifact = tmp_path / "tiny.stim"
-    artifact.write_text(circuit_prefix + "M !0\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
-    workload["artifact"]["sha256"] = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    workloads["workloads"][0]["compatible_adapters"].append(adapter)
     _write(tmp_path / "workloads.toml", workloads)
     _write(tmp_path / "software.toml", software)
     _write(path, run)
-    output = tmp_path / "result"
-    assert main(["run", str(path), "--python", sys.executable,
-                 "--output-dir", str(output)]) == exit_code
-    result = json.loads((output / "raw.json").read_text())
-    validate_result(result)
-    case = result["cases"][0]
-    assert case["status"] == "unsupported"
-    assert message in case["error"]["message"]
-    assert case["setup"] is None and not case["samples"]
+    with pytest.raises(ValueError, match=reason):
+        load_suite(path)
 
 
 def test_tsim_worker_records_full_call_warmup_and_manifest_seed(tmp_path):
@@ -500,44 +475,6 @@ def test_eight_core_worker_records_applied_affinity_and_preimport_caps(tmp_path)
     assert metadata["address_space_limit_bytes"] == 1 << 30
 
 
-@pytest.mark.parametrize("batch_size", [1, "auto"])
-def test_unsupported_threads_survive_export_on_a_restricted_host(tmp_path, batch_size):
-    adapter = "stim"
-    path, run, software = _write_fixture_suite(tmp_path)
-    run["cases"] = run["cases"][:1]
-    run["cases"][0]["execution"].update(
-        threads=8, batch_size=batch_size, job="records")
-    software["implementations"][0]["adapter"] = adapter
-    workloads = read_toml(tmp_path / "workloads.toml")
-    workload = workloads["workloads"][0]
-    workload["compatible_adapters"].append(adapter)
-    artifact = tmp_path / "tiny.stim"
-    artifact.write_text("M 0\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
-    workload["artifact"]["sha256"] = hashlib.sha256(artifact.read_bytes()).hexdigest()
-    workload["expected_metadata"]["num_detectors"] = 1
-    _write(tmp_path / "workloads.toml", workloads)
-    _write(tmp_path / "software.toml", software)
-    _write(path, run)
-    allowed = os.sched_getaffinity(0) if hasattr(os, "sched_getaffinity") else None
-    try:
-        if allowed is not None:
-            os.sched_setaffinity(0, {min(allowed)})
-        result = run_suite(load_suite(path), python_executable=sys.executable,
-                           output_dir=tmp_path / "result")
-    finally:
-        if allowed is not None:
-            os.sched_setaffinity(0, allowed)
-    validate_result(result)
-    case = result["cases"][0]
-    assert case["status"] == "unsupported"
-    assert case["setup"] is None and case["samples"] == []
-    assert "threads=8" in case["error"]["message"]
-    with (tmp_path / "result/cases.csv").open() as stream:
-        row, = csv.DictReader(stream)
-    assert row["status"] == "unsupported"
-    assert row["median_attempted_shots_per_second"] == ""
-
-
 def test_packed_worker_evidence_round_trips_without_counts(tmp_path):
     from clifft_bench.results import case_rows
 
@@ -556,6 +493,11 @@ def test_packed_worker_evidence_round_trips_without_counts(tmp_path):
             rows = sample["attempted_shots"]
             assert sample["packed_output"] == {"detectors": [rows, 0], "observables": [rows, 1]}
             assert not {"accepted_shots", "discarded_shots", "logical_errors"} & sample.keys()
+    first = persisted["cases"][0]["first_call_warmup"]
+    first["channel_ones"]["observables"][0] = first["attempted_shots"] + 1
+    with pytest.raises(ValueError, match="channel counts"):
+        validate_result(persisted)
+    first["channel_ones"]["observables"][0] = 0
     persisted["cases"][0]["samples"][0]["packed_output"]["observables"][1] = 0
     with pytest.raises(ValueError, match="packed output dimensions"):
         validate_result(persisted)

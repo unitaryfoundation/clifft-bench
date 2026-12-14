@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import stim
 
-from clifft_bench.adapters.base import Counts, UnsupportedConfiguration
+from clifft_bench.adapters.base import Counts
 from clifft_bench.adapters.stim import StimAdapter
 from clifft_bench.config import read_toml
 
@@ -50,14 +50,8 @@ def test_surface_artifact_matches_paper_generator_and_declared_metadata():
                for k, v in w["expected_metadata"].items())
 
 
-@pytest.mark.parametrize("prefix", ["X 0\nM 0", "M !0"])
-def test_nonzero_raw_reference_is_unsupported(tmp_path, prefix):
-    with pytest.raises(UnsupportedConfiguration, match="raw detector/observable parity"):
-        prepare(tmp_path, prefix + "\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
-
-
 def test_postselection_requires_a_native_endpoint(tmp_path):
-    with pytest.raises(UnsupportedConfiguration, match="job=survivor-counts"):
+    with pytest.raises(ValueError, match="job=survivor-counts"):
         prepare(tmp_path, "M 0\nOBSERVABLE_INCLUDE(0) rec[-1]\n", postselect=True)
 
 

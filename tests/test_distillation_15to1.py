@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import math
 import os
 from collections import Counter
@@ -20,21 +19,14 @@ NOISE = "Z_ERROR(0.001) " + " ".join(map(str, range(15)))
 def _prepare(adapter, tmp_path, text):
     if adapter == "tsim":
         os.environ["NUMBA_NUM_THREADS"] = "1"
-    module = pytest.importorskip(adapter)
+    pytest.importorskip(adapter)
     path = tmp_path / "distillation.stim"
     path.write_text(text)
     suite = load_suite(ROOT / "campaigns/release-v1.toml")
     case = next(c for c in suite.cases if c.workload.id == WORKLOAD_ID)
-    execution = {"job": "survivor-counts", "batch_size": 1024,
+    execution = {"job": "survivor-counts", "batch_size": "auto" if adapter == "xtim" else 1024,
                  "options": {"sample_chunk_shots": 2048} if adapter == "symft" else {}}
     workload = case.workload.definition
-    if adapter == "xtim":
-        # These tests vary only stochastic faults. Check the ideal circuit before
-        # carrying its reference declaration onto the generated fixture bytes.
-        assert (module.Circuit(text).without_noise().text.split()
-                == module.Circuit(ARTIFACT.read_text()).without_noise().text.split())
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        workload = {**workload, "artifact": {"sha256": digest}}
     prepared = load_adapter(adapter).prepare(
         artifact_path=path, workload=workload, execution=execution,
     )
