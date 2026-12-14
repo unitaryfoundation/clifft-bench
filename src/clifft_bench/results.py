@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from clifft_bench.adapters import load_adapter
-from clifft_bench.adapters.base import JOBS, UNSUPPORTED_ERROR_TYPES, Counts, validate_counts
+from clifft_bench.adapters.base import JOBS, Counts, validate_counts
 from clifft_bench.selection import detector_mask
 from clifft_bench.system import thread_environment
 
@@ -251,13 +251,8 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
              and execution["job"] in JOBS
              and execution["job"] == contract["execution"]["job"],
              "invalid selection contract")
-    _require(case["status"] in {"success", "error", "unsupported", "interrupted"},
+    _require(case["status"] in {"success", "error", "interrupted"},
              "no terminal case outcome")
-    if case["status"] == "unsupported":
-        _require(case["setup"] is None and not case["samples"]
-                 and case["error"]["phase"] == "setup"
-                 and case["error"]["type"] in UNSUPPORTED_ERROR_TYPES,
-                 "unsupported case must retain its setup rejection")
     if case["status"] == "success":
         _require(case["error"] is None, "successful case has an error")
         _require(
@@ -301,8 +296,7 @@ def _validate_case(case: dict, contract: dict, campaign: dict) -> None:
     if setup is None:
         _require(
             case["status"] == "interrupted"
-            or (case["status"] in {"error", "unsupported"}
-                and case["error"]["phase"] == "setup"),
+            or (case["status"] == "error" and case["error"]["phase"] == "setup"),
             "missing setup evidence",
         )
     else:

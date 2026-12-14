@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import stim
 
-from clifft_bench.adapters.base import Counts, UnsupportedConfiguration
+from clifft_bench.adapters.base import Counts
 from clifft_bench.adapters.stim import StimAdapter
 from clifft_bench.config import read_toml
 
@@ -51,7 +51,7 @@ def test_surface_artifact_matches_paper_generator_and_declared_metadata():
 
 
 def test_postselection_requires_a_native_endpoint(tmp_path):
-    with pytest.raises(UnsupportedConfiguration, match="job=survivor-counts"):
+    with pytest.raises(ValueError, match="job=survivor-counts"):
         prepare(tmp_path, "M 0\nOBSERVABLE_INCLUDE(0) rec[-1]\n", postselect=True)
 
 

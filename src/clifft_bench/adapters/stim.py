@@ -29,7 +29,6 @@ class _PreparedStim(PreparedAdapter):
             "seed_policy": "continuous-stream-seeded-at-prepare",
             "initial_seed": seed,
             "compile_seconds": compile_seconds,
-            "record_materialization": "bit-packed-detectors-and-observables",
             "sampling_backend": "compiled-circuit-detector-sampler",
             "native_extensions": sorted(m for m in sys.modules if m.startswith("stim._stim_")),
             "num_qubits": circuit.num_qubits,

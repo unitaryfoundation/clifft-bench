@@ -268,33 +268,17 @@ def test_first_call_failure_has_no_throughput(raw_result, tmp_path):
     assert case_rows(raw_result)[0]["median_attempted_shots_per_second"] == ""
 
 
-@pytest.mark.parametrize("adapter,postselect,threads,status,exit_code", [
-    ("clifft", "records", 1, "unsupported", 1),
-    ("stim", "records", 8, "unsupported", 0),
-    ("stim", "survivor-counts", 1, "unsupported", 0),
-    ("stim", "records", 1, "unsupported", 1),
-    ("xtim", "survivor-counts", 1, "unsupported", 1),
-    ("symft", "survivor-counts", 1, "unsupported", 1),
-    ("clifft", "records", 1, "error", 1),
-    ("clifft", "survivor-counts", 1, "interrupted", 1),
-])
-def test_run_cli_only_accepts_declared_unsupported_capabilities(
-    monkeypatch, tmp_path, capsys, adapter, postselect, threads, status, exit_code
-):
+@pytest.mark.parametrize("status", ["error", "interrupted"])
+def test_run_cli_reports_incomplete_cases(monkeypatch, tmp_path, capsys, status):
     from clifft_bench import cli
 
     monkeypatch.setattr(cli, "run_suite", lambda *args, **kwargs: {"cases": [
         {"case_id": "measured", "status": "success"},
         {"case_id": "other", "status": status,
-         "simulator": {"adapter": adapter},
-         "execution": {"job": postselect, "threads": threads, "batch_size": "auto"},
-         "workload": {"semantics": {"postselect_all_detectors": True}},
-         "error": {"phase": "setup", "type": "UnsupportedConfiguration",
-                   "message": "endpoint unavailable"}},
+         "error": {"phase": "setup", "type": "ValueError", "message": "endpoint unavailable"}},
     ]})
-    assert main(["run", "--output-dir", str(tmp_path / "result")]) == exit_code
-    if status == "unsupported" and exit_code:
-        assert "Unexpected unsupported" in capsys.readouterr().err
+    assert main(["run", "--output-dir", str(tmp_path / "result")]) == 1
+    assert "endpoint unavailable" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("field", ["accepted_shots", "logical_errors"])

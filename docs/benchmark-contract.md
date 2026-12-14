@@ -28,8 +28,9 @@ row counts after each call outside the timer. Compare only like jobs.
 
 Clifft, Tsim and xtim support all three jobs and detector subsets. SymFT
 supports counts with all detectors selected. Stim provides single-core records
-for Clifford inputs. Unsupported combinations are out of scope. Unexpected
-setup refusals, timeouts and resource failures are failed measurements.
+for Clifford inputs. The manifest defines eligibility. Reject invalid job and
+core combinations when loading it. Runtime refusals, timeouts and resource
+failures count as failed measurements.
 
 ## Pair checks
 
@@ -46,8 +47,9 @@ hypothesis with independent shots, the smaller sample is a draw without
 replacement. For its size n, observed rate q and pooled rate p, use the
 two-sided bound `2 exp(-n KL(q || p))` with binary relative entropy.
 Apply Bonferroni at 1% over the channels of that pair. This conservative
-screen can miss small differences, especially on short calls. Marginals
-cannot establish joint laws or detect duplicated random streams.
+screen checks for gross mismatches on records-only circuits, especially QV
+q20 with 32 shots. Core budgets share a seed and can repeat the same evidence.
+Marginals cannot establish joint laws or detect duplicated random streams.
 
 A flagged pair is `disagrees`. Withhold its comparison and peer marker.
 Investigate with a fresh seed and a larger call before publication. A flag
@@ -131,6 +133,7 @@ themselves. This is the data interface for the
   for the check and the count method where applicable.
 - `coverage` counts pair outcomes for each peer, job and core budget. A win
   means a higher Clifft median on an eligible pair in the same execution.
+  Label derived counts on the peer. Failure on either side fails the pair.
   Ties do not count as wins. A reused peer has no win count.
 - `series` supplies variant and exact simulator identities, semantic marker
   names (`circle`, `square`, `diamond`, `triangle`, filled `plus`), and light/dark
@@ -189,11 +192,12 @@ collection commands belong in the [maintainer workflow](../CONTRIBUTING.md#refer
 
 Cases execute serially in manifest order. Every case gets a fresh worker
 process using the Python environment recorded for its implementation.
+Release campaigns allow five minutes for setup and ten minutes for each
+subsequent worker request, including each timed repetition.
 `execution.threads` is 1 (default) or 8. Before imports, workers set
 `OMP_NUM_THREADS` and `NUMBA_NUM_THREADS` to that budget; BLAS, NumExpr,
 Accelerate, and XLA remain serial. Clifft, Tsim, xtim and SymFT's legacy counts backend
-support both budgets. Stim supports one core. Unsupported thread budgets are
-recorded before resource allocation.
+support both budgets. Stim supports one core.
 
 Before imports, Linux workers pin one logical CPU per distinct `(socket, core)`
 within the allowed mask, starting at `--cpu`. Setup fails if topology is missing
@@ -275,8 +279,8 @@ release wheel; the recorded extension identifies the SIMD implementation used.
 
 Attempt `Circuit.detector_error_model_text(format="xdem")` and compile an
 `XdemSampler`. Only an export refusal (`XtimDemError`) selects
-`compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`. Include export and
-compilation in setup time. Both routes receive the full public call with a
+`compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)`. Include parsing, the export attempt
+and compilation of the selected sampler in `compile_seconds`. Both routes receive the full public call with a
 fresh seed and the requested thread budget. XDEM returns packed rows with
 `status=False`. Only twirl reports the effective worker count. Set
 `XTIM_MAX_STATE_BYTES` to the worker address-space limit before import.

@@ -247,31 +247,21 @@ def test_sample_interval_must_fit_inside_request_timeout(tmp_path: Path) -> None
         )
 
 
-def test_cli_preserves_expected_symft_unsupported_evidence(tmp_path):
-    from clifft_bench.cli import main
-
+@pytest.mark.parametrize("adapter,threads,reason", [
+    ("symft", 1, "job=records"),
+    ("stim", 8, "threads=8"),
+])
+def test_manifest_rejects_ineligible_execution(tmp_path, adapter, threads, reason):
     path, run, software = _write_fixture_suite(tmp_path)
-    run["cases"] = run["cases"][:1]
-    run["cases"][0]["execution"].update(job="records", batch_size="auto")
-    software["implementations"][0]["adapter"] = "symft"
+    run["cases"][0]["execution"].update(job="records", batch_size="auto", threads=threads)
+    software["implementations"][0]["adapter"] = adapter
     workloads = read_toml(tmp_path / "workloads.toml")
-    workload = workloads["workloads"][0]
-    workload["compatible_adapters"] = ["symft"]
-    artifact = tmp_path / "tiny.stim"
-    artifact.write_text("M !0\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
-    workload["artifact"]["sha256"] = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    workloads["workloads"][0]["compatible_adapters"].append(adapter)
     _write(tmp_path / "workloads.toml", workloads)
     _write(tmp_path / "software.toml", software)
     _write(path, run)
-    output = tmp_path / "result"
-    assert main(["run", str(path), "--python", sys.executable,
-                 "--output-dir", str(output)]) == 0
-    result = json.loads((output / "raw.json").read_text())
-    validate_result(result)
-    case = result["cases"][0]
-    assert case["status"] == "unsupported"
-    assert "job=records" in case["error"]["message"]
-    assert case["setup"] is None and not case["samples"]
+    with pytest.raises(ValueError, match=reason):
+        load_suite(path)
 
 
 def test_tsim_worker_records_full_call_warmup_and_manifest_seed(tmp_path):
@@ -483,44 +473,6 @@ def test_eight_core_worker_records_applied_affinity_and_preimport_caps(tmp_path)
     assert metadata["thread_environment"]["OMP_NUM_THREADS"] == "8"
     assert metadata["thread_environment"]["OPENBLAS_NUM_THREADS"] == "1"
     assert metadata["address_space_limit_bytes"] == 1 << 30
-
-
-@pytest.mark.parametrize("batch_size", [1, "auto"])
-def test_unsupported_threads_survive_export_on_a_restricted_host(tmp_path, batch_size):
-    adapter = "stim"
-    path, run, software = _write_fixture_suite(tmp_path)
-    run["cases"] = run["cases"][:1]
-    run["cases"][0]["execution"].update(
-        threads=8, batch_size=batch_size, job="records")
-    software["implementations"][0]["adapter"] = adapter
-    workloads = read_toml(tmp_path / "workloads.toml")
-    workload = workloads["workloads"][0]
-    workload["compatible_adapters"].append(adapter)
-    artifact = tmp_path / "tiny.stim"
-    artifact.write_text("M 0\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
-    workload["artifact"]["sha256"] = hashlib.sha256(artifact.read_bytes()).hexdigest()
-    workload["expected_metadata"]["num_detectors"] = 1
-    _write(tmp_path / "workloads.toml", workloads)
-    _write(tmp_path / "software.toml", software)
-    _write(path, run)
-    allowed = os.sched_getaffinity(0) if hasattr(os, "sched_getaffinity") else None
-    try:
-        if allowed is not None:
-            os.sched_setaffinity(0, {min(allowed)})
-        result = run_suite(load_suite(path), python_executable=sys.executable,
-                           output_dir=tmp_path / "result")
-    finally:
-        if allowed is not None:
-            os.sched_setaffinity(0, allowed)
-    validate_result(result)
-    case = result["cases"][0]
-    assert case["status"] == "unsupported"
-    assert case["setup"] is None and case["samples"] == []
-    assert "threads=8" in case["error"]["message"]
-    with (tmp_path / "result/cases.csv").open() as stream:
-        row, = csv.DictReader(stream)
-    assert row["status"] == "unsupported"
-    assert row["median_attempted_shots_per_second"] == ""
 
 
 def test_packed_worker_evidence_round_trips_without_counts(tmp_path):
