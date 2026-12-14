@@ -72,8 +72,8 @@ without postselection. The conformance checks count observable-0 ones.
 Tests check probabilities 3/8 for BT and (1 − 1/√2)/2 for Reed-Muller; the BT
 reference is a logical-model prediction, not an independent full-circuit simulation.
 
-Clifft and xtim supply packed samples for all three. Tsim also supplies
-packed samples for measured Reed–Muller.
+Clifft and xtim run all three. Tsim is eligible for BT27 and measured
+Reed–Muller. Its compiler rejects BT81 at 63 active qubits.
 
 The fold-transversal d3/d5 inputs use Wan and Zapirain's
 [frozen native-T models](https://github.com/kh428/exact_ler_for_msc/tree/332bc0481843ebc9718e152e92f5ee10f8f0b148/data/alternatives/inputs)

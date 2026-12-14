@@ -9,8 +9,6 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from clifft_bench.adapters import load_adapter
-from clifft_bench.adapters.base import UnsupportedConfiguration
 from clifft_bench.bootstrap import bootstrap
 from clifft_bench.config import (
     campaign_path,
@@ -139,32 +137,18 @@ def _run(args: argparse.Namespace) -> int:
         require_ec2=args.require_ec2,
     )
     successes = sum(case["status"] == "success" for case in document["cases"])
-    unsupported = sum(case["status"] == "unsupported" for case in document["cases"])
-    expected_unsupported = 0
     for case in document["cases"]:
         if case["status"] == "success":
             continue
         error = case.get("error") or {}
-        outcome = "Failed"
-        if case["status"] == "unsupported":
-            adapter = load_adapter(case["simulator"]["adapter"])
-            execution = case["execution"]
-            try:
-                adapter.validate_execution(execution, case["workload"])
-            except UnsupportedConfiguration:
-                expected = True
-            else:
-                expected = False
-            expected_unsupported += expected
-            outcome = "Unsupported" if expected else "Unexpected unsupported"
         print(
-            f"{outcome} {case['case_id']} during {error.get('phase', 'unknown')}: "
+            f"Failed {case['case_id']} during {error.get('phase', 'unknown')}: "
             f"{error.get('type', 'Error')}: {error.get('message', 'no details')}",
             file=sys.stderr,
         )
-    print(f"Result: {output.resolve()} ({successes}/{len(document['cases'])} successful; "
-          f"{unsupported} unsupported)")
-    return 0 if successes + expected_unsupported == len(document["cases"]) else 1
+    total = len(document["cases"])
+    print(f"Result: {output.resolve()} ({successes}/{total} successful)")
+    return 0 if successes == total else 1
 
 
 def main(argv: Sequence[str] | None = None) -> int:

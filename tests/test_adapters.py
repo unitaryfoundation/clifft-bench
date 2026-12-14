@@ -58,7 +58,6 @@ class _Sampler:
             "num_detectors": 0,
             "max_active_qubits": 1,
         }
-        self.preprocessing_timing = {}
 
 
 def test_fixture_rejects_detector_subsets(tmp_path: Path) -> None:

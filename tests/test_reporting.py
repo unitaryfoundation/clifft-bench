@@ -1149,3 +1149,23 @@ def test_coverage_counts_only_fresh_eligible_pairs(raw_result, peer_result):
         sample["logical_errors"] = sample["accepted_shots"]
     flagged, = throughput_data(build_report(peer_result))["coverage"]
     assert flagged["disagrees"] == 1 and flagged["measured"] == flagged["wins"] == 0
+
+
+@pytest.mark.parametrize("adapter", ["tsim", "xtim"])
+def test_coverage_identifies_derived_counts(peer_result, adapter):
+    peer_result["cases"][-1]["simulator"].update(adapter=adapter, name=adapter)
+    data = throughput_data(build_report(peer_result))
+    row, = data["coverage"]
+    point = next(v for panel in data["panels"] for r in panel["rows"]
+                 for v in r["values"] if v["case_id"] == "peer")
+    assert point["count_method"] == "derived"
+    assert point["count_method"] in row["peer"]
+
+
+@pytest.mark.parametrize("variant", ["current", "peer"])
+def test_coverage_counts_failure_on_either_side_of_pair(peer_result, variant):
+    case = next(c for c in peer_result["cases"] if c["variant_id"] == variant)
+    case.update(status="error", error={"phase": "sampling", "type": "Timeout", "message": "slow"})
+    row, = throughput_data(build_report(peer_result))["coverage"]
+    assert row["failed"] == 1
+    assert row["wins"] == row["measured"] == 0

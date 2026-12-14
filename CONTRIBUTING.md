@@ -315,11 +315,11 @@ environment, bounded preparation, and finalize/commit/push workflow for results.
 
 ## Tsim CPU adapter checks
 
-The maintained Tsim CPU backend uses its locked wheel environment:
+Bootstrap the smoke environments and run only the Tsim CPU cases.
 
 ```bash
-uv run clifft-bench bootstrap tsim-smoke
-uv run clifft-bench run tsim-smoke --min-sample-seconds 0.01 --repetitions 1 \
+uv run clifft-bench bootstrap smoke
+uv run clifft-bench run smoke --case tsim --min-sample-seconds 0.01 --repetitions 1 \
   --output-dir /tmp/tsim-smoke
 uv run clifft-bench validate /tmp/tsim-smoke/raw.json
 ```

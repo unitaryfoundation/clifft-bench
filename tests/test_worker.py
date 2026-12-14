@@ -8,14 +8,12 @@ from clifft_bench import worker
 from clifft_bench.adapters.base import Counts
 
 
-def test_aggregate_sample_sums_adapter_timings_without_retaining_each_call(
-    monkeypatch,
-) -> None:
+def test_aggregate_sample_sums_counts_across_calls(monkeypatch) -> None:
     prepared = SimpleNamespace(runtime_metadata={})
 
     def timed_sample(_prepared, shots: int, seed: int):
         assert shots == 4
-        return Counts(4, 4, 0, seed % 2, {"native_seconds": 0.025}), 0.1
+        return Counts(4, 4, 0, seed % 2), 0.1
 
     monkeypatch.setattr(worker, "timed_sample", timed_sample)
     sample = worker.aggregate_sample(
@@ -28,7 +26,8 @@ def test_aggregate_sample_sums_adapter_timings_without_retaining_each_call(
     )
 
     assert sample["api_calls"] == 3
-    assert sample["adapter_timing_totals"]["native_seconds"] == pytest.approx(0.075)
+    assert sample["attempted_shots"] == sample["accepted_shots"] == 12
+    assert sample["logical_errors"] == 1
 
 
 def test_aggregate_sample_stops_before_reusing_the_next_repetition_seed(monkeypatch) -> None:
