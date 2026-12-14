@@ -77,6 +77,21 @@ def timed_sample(prepared: Any, shots: int, seed: int) -> tuple[Sample, float]:
     return counts, time.perf_counter() - started
 
 
+def channel_ones(sample, metadata: dict) -> dict[str, list[int]]:
+    """Sum each packed bit once outside timing, bounding the unpacked workspace."""
+    import numpy as np
+
+    counts = {}
+    for name, rows in zip(("detectors", "observables"), sample, strict=True):
+        width = metadata[f"num_{name}"]
+        total = np.zeros(width, dtype=np.uint64)
+        for start in range(0, len(rows), 1024):
+            bits = np.unpackbits(rows[start:start + 1024], axis=1, count=width, bitorder="little")
+            total += bits.sum(axis=0)
+        counts[name] = total.tolist()
+    return counts
+
+
 def aggregate_sample(
     prepared: Any,
     *,
@@ -212,6 +227,8 @@ def main() -> int:
                     job=execution["job"],
                     metadata=prepared.runtime_metadata,
                 )
+                if command == "first_call_warmup" and "packed_output" in evidence:
+                    evidence["channel_ones"] = channel_ones(sample, prepared.runtime_metadata)
                 del sample
                 errors = []
                 if command == "correctness":

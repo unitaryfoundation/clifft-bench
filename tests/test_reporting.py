@@ -106,7 +106,7 @@ def test_tool_failures_and_incompatible_absences_remain_visible(raw_result):
     validate_result(raw_result)
     report = build_report(raw_result)
     summary = review_summary(report)
-    assert "candidate: error" in summary and "candidate: unsupported" in summary
+    assert "candidate: failed" in summary and "candidate: out of scope" in summary
     assert all(p["ratio"] is None for p in report["pairs"] if p["comparison_id"] == "peers")
     assert report["rows"]["peer"]["median_attempted_shots_per_second"] == ""
 
@@ -166,11 +166,11 @@ def test_render_all_themes_and_regenerate_stale_csv(raw_result, tmp_path, all_fa
     summary = (tmp_path / "report/review.md").read_text()
     assert ("1.25×" in summary) is not all_failed
     if all_failed:
-        assert "candidate: error" in summary
+        assert "candidate: failed" in summary
     data = json.loads((tmp_path / "report/simulator-throughput.json").read_text())
     value = data["panels"][0]["rows"][0]["values"][0]
     assert (value["median_attempted_shots_per_second"] is None) is all_failed
-    assert value["outcome"] == ("error" if all_failed else "measured")
+    assert value["outcome"] == ("failed" if all_failed else "measured")
 
 
 @pytest.mark.parametrize("workloads", [1, 12])
@@ -479,6 +479,10 @@ def test_peer_reuse_checks_cross_collection_workload_contract(raw_result, peer_r
             )
         elif field == "job":
             case["execution"][field] = "records"
+            case["first_call_warmup"].update(
+                packed_output={"observables": [8, 1], "detectors": [8, 0]},
+                channel_ones={"observables": [0], "detectors": []},
+            )
         else:
             case["execution"][field] *= 2
     with pytest.raises(ValueError, match="incompatible comparison"):
@@ -503,7 +507,7 @@ def test_peer_reuse_retains_failures_and_new_workload_absences(raw_result, peer_
 
     assert report["rows"]["peer"]["median_attempted_shots_per_second"] == ""
     entries = {e["workload_id"]: e for e in report["tools"]}
-    for workload, state in (("new-shared", "not measured"), ("new-clifft-only", "unsupported")):
+    for workload, state in (("new-shared", "not measured"), ("new-clifft-only", "out of scope")):
         entry = entries[workload]
         assert _outcome(entry["cases"]["peer"], entry["cases"]["current"],
                         report["variants"]["peer"]) == state
@@ -699,14 +703,14 @@ def test_throughput_data_preserves_absence_failure_and_partial_run(raw_result, p
     validate_result(peer_result)
     data = throughput_data(build_report(raw_result, peer_document=peer_result))
     rows = {row["workload_id"]: row for panel in data["panels"] for row in panel["rows"]}
-    for identifier, outcome in (("unmeasured", "not measured"), ("unsupported", "unsupported")):
+    for identifier, outcome in (("unmeasured", "not measured"), ("unsupported", "out of scope")):
         value = rows[identifier]["values"][-1]
         assert value["outcome"] == outcome
         assert value["source"] is value["case_id"] is None
         assert value["median_attempted_shots_per_second"] is None
         assert value["mad_attempted_shots_per_second"] is None
     failed = rows[peer_result["cases"][-1]["workload"]["id"]]["values"][-1]
-    assert failed["outcome"] == "error" and failed["source"] == "peers"
+    assert failed["outcome"] == "failed" and failed["source"] == "peers"
     assert failed["error"]["phase"] == "setup"
     assert failed["median_attempted_shots_per_second"] is None
     assert failed["mad_attempted_shots_per_second"] is None
@@ -1109,3 +1113,24 @@ def test_release_figure_pairs_baseline_configs_across_cores_regardless_of_order(
         assert (by_y_1c[ys[1]], by_y_8c[ys[1]]) == (4.0, 6.0)
     finally:
         plt.close(figure)
+
+
+def test_reused_peer_is_checked_against_new_clifft(raw_result, peer_result):
+    for case in raw_result["cases"]:
+        for sample in case["samples"]:
+            sample.update(attempted_shots=10000, accepted_shots=10000,
+                          discarded_shots=0, logical_errors=10000)
+    report = build_report(raw_result, peer_document=peer_result)
+    data = throughput_data(report)
+    value = next(v for p in data["panels"] for r in p["rows"] for v in r["values"]
+                 if v["source"] == "peers")
+    assert value["outcome"] == "disagrees"
+    assert value["median_attempted_shots_per_second"] is None
+    assert "observable" in value["disagreement"]
+    assert report["release"][0]["ratio"] is not None
+
+
+def test_reuse_excludes_previous_release(raw_result, peer_result):
+    peer_result["cases"][1]["simulator"]["version"] = "0.9.0rc1"
+    with pytest.raises(ValueError, match="same Clifft release"):
+        build_report(raw_result, peer_document=peer_result)

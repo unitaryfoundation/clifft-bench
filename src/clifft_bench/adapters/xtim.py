@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import hashlib
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -13,8 +13,6 @@ from clifft_bench.adapters.base import (
     Counts,
     PreparedAdapter,
     Sample,
-    UnsupportedConfiguration,
-    UnsupportedReferenceCircuit,
 )
 from clifft_bench.selection import detector_mask
 
@@ -23,40 +21,6 @@ def _compile(text: str) -> Any:
     import xtim
 
     return xtim.compile_twirl_sampler(text, p_factor=1.0, selfcheck=0)
-
-
-def _reference_metadata(data, workload, mode, mask, observable):
-    import numpy as np
-    import stim
-
-    source = workload["semantics"].get("raw_zero_reference", {}).get(mode)
-    if source and hashlib.sha256(data).hexdigest() != workload["artifact"]["sha256"]:
-        raise ValueError("xtim reference declaration does not match the circuit SHA-256")
-    try:
-        layout = stim.Circuit(data.decode())
-    except ValueError as error:
-        if source == "stim":
-            raise ValueError("Stim could not parse the declared reference circuit") from error
-        if source != "clifft":
-            raise UnsupportedReferenceCircuit(
-                "xtim raw reference parity is unavailable for this circuit: " + str(error)
-            ) from error
-        # xtim counts synthetic ancillas when it expands MPP. CI checks the input
-        # qubit count and raw parities with Clifft for these exact circuit bytes.
-        return {"num_qubits": workload["expected_metadata"]["num_qubits"]}
-
-    det_ref, obs_ref = layout.compile_m2d_converter(skip_reference_sample=True).convert(
-        measurements=layout.reference_sample()[None, :], separate_observables=True
-    )
-    selected_refs = det_ref[0, mask] if mask is not None else det_ref[0]
-    observed_refs = obs_ref[0, observable] if mask is not None else obs_ref[0]
-    if np.any(selected_refs) or np.any(observed_refs):
-        raise UnsupportedConfiguration("xtim requires zero raw reference parity")
-    return {
-        "num_qubits": layout.num_qubits,
-        "raw_reference_detector_ones": int(det_ref.sum()),
-        "raw_reference_observable_ones": int(obs_ref.sum()),
-    }
 
 
 class _PreparedXtim(PreparedAdapter):
@@ -134,8 +98,7 @@ class XtimAdapter(Adapter):
         semantics = workload["semantics"]
         postselect = execution["job"] != "records"
         chunk = None if execution["batch_size"] == "auto" else int(execution["batch_size"])
-        data = artifact_path.read_bytes()
-        text = data.decode()
+        text = artifact_path.read_text()
         circuit = xtim.Circuit(text)
         if circuit.num_expectations:
             raise ValueError("PAULI_EXPECTATION is outside the detector/observable contract")
@@ -148,26 +111,19 @@ class XtimAdapter(Adapter):
             mask = np.zeros(circuit.num_detectors, dtype=bool)
             if selected:
                 mask[:] = selected
-        reference = _reference_metadata(data, workload, execution["job"], mask, observable)
+        # xtim inserts ancillas for MPP. Count input qubits on the layout only.
+        import stim
 
+        layout = stim.Circuit(re.sub(r"(?m)^(T_DAG|T|CCZ)\b", "I", text))
         started = time.perf_counter()
         sampler = _compile(text)
         compile_seconds = time.perf_counter() - started
-        report = sampler.record_report()
-        random_dets = report["nondeterministic_detectors"]
-        random_obs = report["nondeterministic_observables"]
-        random_required_detectors = (
-            any(mask[i] for i in random_dets) if postselect else bool(random_dets)
-        )
-        random_required_observables = observable in random_obs if postselect else bool(random_obs)
-        if random_required_detectors or random_required_observables:
-            raise UnsupportedConfiguration("xtim requires deterministic reference channels")
         metadata = {
             "name": "xtim",
             "version": xtim.__version__,
             "threads": None,
             "precision": "complex-fp64",
-            "reference_convention": "raw-record-parity",
+            "reference_convention": "reference-relative",
             "batch_enabled": None if chunk is None else chunk > 1,
             "effective_batch_size": chunk,
             "batch_parameter": "public-twirl-sampler-chunk-shots",
@@ -179,7 +135,7 @@ class XtimAdapter(Adapter):
             "cache_policy": "worker-local; reused-after-first-call",
             "selfcheck": 0,
             "compile_seconds": compile_seconds,
-            **reference,
+            "num_qubits": layout.num_qubits,
             "native_num_qubits": circuit.num_qubits,
             "num_detectors": circuit.num_detectors,
             "num_observables": circuit.num_observables,

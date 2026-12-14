@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import math
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,10 +7,9 @@ from types import SimpleNamespace
 import pytest
 
 from clifft_bench.adapters import xtim as adapter
-from clifft_bench.adapters.base import Counts, UnsupportedConfiguration
+from clifft_bench.adapters.base import Counts
 from clifft_bench.adapters.clifft import ClifftAdapter
-from clifft_bench.config import load_suite, read_toml
-from clifft_bench.selection import detector_mask
+from clifft_bench.config import load_suite
 
 ROOT = Path(__file__).resolve().parents[1]
 EXECUTION = {"job": "survivor-counts", "batch_size": 32, "options": {}}
@@ -39,12 +37,6 @@ def prepare(tmp_path, text, *, observable=0, chunk=32):
     return prepared
 
 
-@pytest.mark.parametrize("measurement", ["X 0\nM 0", "M !0", "MPP !Z0"])
-def test_nonzero_raw_reference_is_unsupported(tmp_path, measurement):
-    with pytest.raises(UnsupportedConfiguration, match="zero raw reference"):
-        prepare(tmp_path, measurement + "\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
-
-
 @pytest.mark.parametrize("threads", [1, 8])
 def test_subset_counts_and_unselected_packed_reference(tmp_path, threads):
     pytest.importorskip("xtim")
@@ -64,9 +56,6 @@ def test_subset_counts_and_unselected_packed_reference(tmp_path, threads):
     assert p.sample(257, 42) == Counts(257, 257, 0, 257)
     assert 1 <= p.first_call_metadata()["threads"] <= threads
     options["job"] = "records"
-    with pytest.raises(UnsupportedConfiguration, match="zero raw reference"):
-        prepared()
-    artifact.write_text(artifact.read_text().replace("M !0", "M 0"))
     p = prepared()
     dets, obs = p.sample(257, 42)
     assert dets.shape == (257, 1) and dets.dtype == np.uint8 and not np.any(dets)
@@ -164,15 +153,6 @@ def test_noise_counts_and_fresh_per_call_streams(tmp_path):
     assert p.sample(100000, 43) != a
 
 
-@pytest.mark.parametrize("channel", ["DETECTOR rec[-1]", "OBSERVABLE_INCLUDE(0) rec[-1]"])
-def test_refuses_nondeterministic_channels(tmp_path, channel):
-    with pytest.raises((ValueError, RuntimeError), match="deterministic|anti|refused"):
-        prepare(
-            tmp_path, f"H 0\nM 0\n{channel}\nM 1\nOBSERVABLE_INCLUDE(1) rec[-1]\n",
-            observable=1 if channel.startswith("DETECTOR") else 0
-        )
-
-
 def test_refuses_expectation_payload(tmp_path):
     with pytest.raises(ValueError, match="PAULI_EXPECTATION"):
         prepare(tmp_path, "M 0\nOBSERVABLE_INCLUDE(0) rec[-1]\nPAULI_EXPECTATION(0) Z0\n")
@@ -240,90 +220,19 @@ def test_noisy_joint_law_is_preserved_across_chunks(tmp_path, seed):
     assert all(counts == results[0] for counts in results)
 
 
-@pytest.mark.parametrize("workload_id", [
-    "msc-full-d5-cultivation-selected-p1e-3",
-    "fold-transversal-d3-p1e-3", "fold-transversal-d5-p1e-3",
-    "cain-15to1-d5-p1e-3", "cain-15to1-d9-p1e-3",
-])
-def test_extended_circuits_require_verified_raw_reference(workload_id):
-    pytest.importorskip("xtim")
-    workload = next(w for w in read_toml(ROOT / "workloads.toml")["workloads"]
-                    if w["id"] == workload_id)
-    for mode in workload["jobs"]:
-        with pytest.raises(adapter.UnsupportedReferenceCircuit, match="raw reference parity"):
-            adapter.XtimAdapter().prepare(
-                artifact_path=ROOT / workload["artifact"]["path"], workload=workload,
-                execution={"job": mode, "batch_size": "auto"},
-            )
-
-
 QUALIFIED_WORKLOADS = [
     "msc-d3-inject-cultivate-p1e-3", "msc-d5-inject-cultivate-p1e-3",
     "distillation-15to1-rm15-p1e-3", "surface-code-d7-r7-p1e-3",
 ]
-DECLARED = [w for w in read_toml(ROOT / "workloads.toml")["workloads"]
-            if "raw_zero_reference" in w["semantics"]]
-
-
-@pytest.mark.parametrize("workload", DECLARED, ids=lambda w: w["id"])
-def test_declared_endpoint_has_deterministic_zero_raw_reference(workload):
-    xtim = pytest.importorskip("xtim")
-    clifft = pytest.importorskip("clifft")
-    np = pytest.importorskip("numpy")
-    artifact = (ROOT / workload["artifact"]["path"]).read_bytes()
-    assert hashlib.sha256(artifact).hexdigest() == workload["artifact"]["sha256"]
-    text = artifact.decode()
-    ideal = xtim.Circuit(text).without_noise().text
-    program = clifft.compile(ideal, postselection_mask=[], normalize_syndromes=False)
-    assert clifft.parse(text).num_qubits == workload["expected_metadata"]["num_qubits"]
-    raw = clifft.sample(program, 1024, seed=731, threads=1)
-    assert raw.detectors.shape == (1024, workload["expected_metadata"]["num_detectors"])
-    assert raw.observables.shape == (1024, workload["expected_metadata"]["num_observables"])
-    semantics = workload["semantics"]
-    for mode in semantics["raw_zero_reference"]:
-        # Preparing also checks xtim's determinism classification for these channels.
-        adapter.XtimAdapter().prepare(
-            artifact_path=ROOT / workload["artifact"]["path"], workload=workload,
-            execution={**EXECUTION, "job": mode, "batch_size": "auto"},
-        )
-        det, obs = raw.detectors, raw.observables
-        if mode == "survivor-counts":
-            selected = detector_mask(semantics, det.shape[1])
-            det = det[:, np.flatnonzero(selected)]
-            obs = obs[:, semantics["observable_index"]]
-        assert not np.any(det)
-        assert not np.any(obs)
-
-
-def test_extended_reference_requires_matching_bytes_and_endpoint(tmp_path):
-    pytest.importorskip("xtim")
-    text = "T 0\nM 0\nOBSERVABLE_INCLUDE(0) rec[-1]\n"
-    path = tmp_path / "extended.stim"
-    path.write_text(text)
-    workload = {"artifact": {"sha256": hashlib.sha256(path.read_bytes()).hexdigest()},
-                "semantics": {**SEMANTICS, "raw_zero_reference": {"survivor-counts": "clifft"}},
-                "expected_metadata": {"num_qubits": 1}}
-    def run(mode):
-        return adapter.XtimAdapter().prepare(
-            artifact_path=path, workload=workload,
-            execution={**EXECUTION, "job": mode, "batch_size": "auto"},
-        )
-    run("survivor-counts")
-    with pytest.raises(adapter.UnsupportedReferenceCircuit):
-        run("records")
-    workload["semantics"]["raw_zero_reference"]["survivor-counts"] = "stim"
-    with pytest.raises(ValueError, match="Stim could not parse"):
-        run("survivor-counts")
-    path.write_text(text.replace("M 0", "M !0"))
-    with pytest.raises(ValueError, match="SHA-256"):
-        run("survivor-counts")
 
 
 def test_surface_packed_distribution_and_thread_reproducibility():
     pytest.importorskip("xtim")
     np = pytest.importorskip("numpy")
     stim = pytest.importorskip("stim")
-    workload = next(w for w in DECLARED if w["id"] == "surface-code-d7-r7-p1e-3")
+    suite = load_suite(ROOT / "campaigns/release-v1.toml")
+    workload = next(c.workload.definition for c in suite.cases
+                    if c.workload.id == "surface-code-d7-r7-p1e-3")
     path = ROOT / workload["artifact"]["path"]
     circuit = stim.Circuit(path.read_text())
     shots = 65536

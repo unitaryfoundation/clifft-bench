@@ -247,45 +247,30 @@ def test_sample_interval_must_fit_inside_request_timeout(tmp_path: Path) -> None
         )
 
 
-@pytest.mark.parametrize("adapter,circuit_prefix,exit_code,message", [
-    ("symft", "", 0, "job=records"),
-    ("stim", "", 1, "reference-relative output"),
-    ("xtim", "T 0\n", 0, "raw reference parity"),
-])
-def test_cli_preserves_expected_and_unexpected_unsupported_evidence(
-    tmp_path, adapter, circuit_prefix, exit_code, message
-):
+def test_cli_preserves_expected_unsupported_evidence(tmp_path):
     from clifft_bench.cli import main
 
-    if adapter == "xtim":
-        pytest.importorskip("xtim")
     path, run, software = _write_fixture_suite(tmp_path)
     run["cases"] = run["cases"][:1]
     run["cases"][0]["execution"].update(job="records", batch_size="auto")
-    software["implementations"][0]["adapter"] = adapter
-    if adapter == "xtim":
-        implementations = read_toml(repository_root() / "software.toml")["implementations"]
-        pin = next(item for item in implementations if item["adapter"] == adapter)
-        software["implementations"][0].update(
-            {key: pin[key] for key in ("source_url", "commit_sha", "version")}
-        )
+    software["implementations"][0]["adapter"] = "symft"
     workloads = read_toml(tmp_path / "workloads.toml")
     workload = workloads["workloads"][0]
-    workload["compatible_adapters"] = [adapter]
+    workload["compatible_adapters"] = ["symft"]
     artifact = tmp_path / "tiny.stim"
-    artifact.write_text(circuit_prefix + "M !0\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
+    artifact.write_text("M !0\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
     workload["artifact"]["sha256"] = hashlib.sha256(artifact.read_bytes()).hexdigest()
     _write(tmp_path / "workloads.toml", workloads)
     _write(tmp_path / "software.toml", software)
     _write(path, run)
     output = tmp_path / "result"
     assert main(["run", str(path), "--python", sys.executable,
-                 "--output-dir", str(output)]) == exit_code
+                 "--output-dir", str(output)]) == 0
     result = json.loads((output / "raw.json").read_text())
     validate_result(result)
     case = result["cases"][0]
     assert case["status"] == "unsupported"
-    assert message in case["error"]["message"]
+    assert "job=records" in case["error"]["message"]
     assert case["setup"] is None and not case["samples"]
 
 
@@ -556,6 +541,11 @@ def test_packed_worker_evidence_round_trips_without_counts(tmp_path):
             rows = sample["attempted_shots"]
             assert sample["packed_output"] == {"detectors": [rows, 0], "observables": [rows, 1]}
             assert not {"accepted_shots", "discarded_shots", "logical_errors"} & sample.keys()
+    first = persisted["cases"][0]["first_call_warmup"]
+    first["channel_ones"]["observables"][0] = first["attempted_shots"] + 1
+    with pytest.raises(ValueError, match="channel counts"):
+        validate_result(persisted)
+    first["channel_ones"]["observables"][0] = 0
     persisted["cases"][0]["samples"][0]["packed_output"]["observables"][1] = 0
     with pytest.raises(ValueError, match="packed output dimensions"):
         validate_result(persisted)

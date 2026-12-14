@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 from clifft_bench.adapters import load_adapter
 from clifft_bench.adapters.base import JOBS
-from clifft_bench.selection import detector_mask, has_postselection, validate_reference_sources
+from clifft_bench.selection import detector_mask, has_postselection
 
 
 def repository_root() -> Path:
@@ -498,7 +498,7 @@ def validate_workloads(document: dict) -> None:
         sem = w["semantics"]
         _fields(
             sem, "observable_index postselect_all_detectors",
-            "postselection_detector_indices raw_zero_reference"
+            "postselection_detector_indices"
         )
         _number(sem["observable_index"], "observable_index", integer=True, inclusive=True)
         if type(sem["postselect_all_detectors"]) is not bool:
@@ -507,7 +507,6 @@ def validate_workloads(document: dict) -> None:
         _strings(modes, "jobs")
         if set(modes).difference(JOBS) or len(set(modes)) != len(modes):
             raise ValueError("jobs must contain unique sampling jobs")
-        validate_reference_sources(sem, modes)
         if set(modes) - {"records"} and not has_postselection(sem):
             raise ValueError("survivor sampling requires a detector selection")
         _strings(w["compatible_adapters"], "compatible_adapters")

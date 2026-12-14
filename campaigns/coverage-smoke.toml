@@ -349,39 +349,6 @@ batch_size = "auto"
 job = "records"
 
 [[cases]]
-id = "fold-transversal-d3-p1e-3--xtim-current"
-variant_id = "xtim-current"
-workload_id = "fold-transversal-d3-p1e-3"
-implementation_id = "xtim-4.3.0"
-shots_per_call = 8
-
-[cases.execution]
-batch_size = "auto"
-job = "survivor-counts"
-
-[[cases]]
-id = "fold-transversal-d3-p1e-3--xtim-current-survivor-records"
-variant_id = "xtim-current-survivor-records"
-workload_id = "fold-transversal-d3-p1e-3"
-implementation_id = "xtim-4.3.0"
-shots_per_call = 8
-
-[cases.execution]
-batch_size = "auto"
-job = "survivor-records"
-
-[[cases]]
-id = "fold-transversal-d3-p1e-3--xtim-current-records"
-variant_id = "xtim-current-records"
-workload_id = "fold-transversal-d3-p1e-3"
-implementation_id = "xtim-4.3.0"
-shots_per_call = 8
-
-[cases.execution]
-batch_size = "auto"
-job = "records"
-
-[[cases]]
 id = "fold-transversal-d5-p1e-3--xtim-current"
 variant_id = "xtim-current"
 workload_id = "fold-transversal-d5-p1e-3"

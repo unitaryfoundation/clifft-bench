@@ -20,11 +20,7 @@ class UnsupportedConfiguration(ValueError):
     """The adapter has no native implementation of the requested execution."""
 
 
-class UnsupportedReferenceCircuit(UnsupportedConfiguration):
-    """The pinned simulator cannot certify the native reference for this circuit."""
-
-
-UNSUPPORTED_ERROR_TYPES = {UnsupportedConfiguration.__name__, UnsupportedReferenceCircuit.__name__}
+UNSUPPORTED_ERROR_TYPES = {UnsupportedConfiguration.__name__}
 
 
 @dataclass(frozen=True)
