@@ -37,7 +37,8 @@ jobs:
         run: python -m pytest tests/test_reference_convention.py -k clifft
       - run: clifft-bench run --python "$(command -v python)" --case clifft-previous --min-sample-seconds 0.01 --repetitions 1 --memory-limit-gib 12 --output-dir /tmp/previous-smoke
       - run: clifft-bench validate /tmp/previous-smoke/raw.json
-      - run: python -m pip install --require-hashes --only-binary=:all: -r environments/symft-2026.10.8.txt -r environments/xtim-4.3.0.txt
+      - run: >-
+          python -m pip install --require-hashes --only-binary=:all: -r environments/symft-2026.10.8.txt -r environments/xtim-4.3.0.txt
       - run: python -m pip check
       - run: python -m pytest tests/test_reference_convention.py tests/test_symft_adapter.py tests/test_stim_adapter.py tests/test_xtim_adapter.py tests/test_distillation_15to1.py tests/test_code_switching.py
       - run: python -m pytest tests/test_workload_coverage.py -k 'not clifft'
@@ -71,7 +72,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install --require-hashes --only-binary=:all: -r environments/tsim-1.1.0.txt
+      - run: >-
+          python -m pip install --require-hashes --only-binary=:all: -r environments/tsim-1.1.0.txt
       - run: python -m pip install -e '.[test]'
       - run: python -m pip check
       - run: python -m pytest tests/test_tsim_adapter.py tests/test_reference_convention.py tests/test_distillation_15to1.py tests/test_runner.py tests/test_code_switching.py tests/test_workload_coverage.py tests/test_fold_transversal.py tests/test_cain_distillation.py -k 'tsim or hamming'
