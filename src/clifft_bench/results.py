@@ -480,11 +480,10 @@ def disagreement(left: dict, right: dict) -> str | None:
             continue
         # Under equal rates, conditional on the pooled total, the smaller sample
         # draws without replacement. The bound also works with zero events.
-        if n > m:
-            a, n, b, m = b, m, a, n
+        ones, draws = (a, n) if n <= m else (b, m)
         pooled = (a + b) / (n + m)
-        score = sum(x * math.log(x / (n * p))
-                    for x, p in ((a, pooled), (n - a, 1 - pooled)) if x)
+        score = sum(x * math.log(x / (draws * p))
+                    for x, p in ((ones, pooled), (draws - ones, 1 - pooled)) if x)
         if score > threshold:
             return f"{name} ({a}/{n} vs {b}/{m})"
     return None
