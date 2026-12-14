@@ -11,6 +11,8 @@ from clifft_bench.results import (
     _compatible,
     case_rows,
     comparison_pairs,
+    disagreement,
+    event_counts,
     export_csv,
     read_result,
     write_json,
@@ -18,16 +20,22 @@ from clifft_bench.results import (
 
 THROUGHPUT_MODES = (
     (
-        "off",
+        "records",
         "simulator-throughput-packed",
         "CPU simulator throughput — packed samples",
-        "Postselection off · packed detector and observable samples",
+        "Packed detector and observable samples for all shots",
     ),
     (
-        "on",
+        "survivor-records",
+        "simulator-throughput-survivor-records",
+        "CPU simulator throughput — survivor records",
+        "Packed detector and observable samples for accepted shots",
+    ),
+    (
+        "survivor-counts",
         "simulator-throughput-survivors",
         "CPU simulator throughput — survivor counts",
-        "Postselection on · survivor counts",
+        "Accepted shots and selected observable counts",
     ),
 )
 THROUGHPUT_STEMS = tuple(stem for _, stem, _, _ in THROUGHPUT_MODES)
@@ -71,7 +79,7 @@ def _measurement_rows(document: dict) -> dict[str, dict]:
             workload["id"], workload["artifact"]["sha256"],
             json.dumps(workload["semantics"], sort_keys=True),
             json.dumps(execution["options"], sort_keys=True),
-            *(execution[k] for k in ("postselect", "shots_per_call", "batch_size",
+            *(execution[k] for k in ("job", "shots_per_call", "batch_size",
                                      "memory_limit_bytes", "min_sample_seconds",
                                      "request_timeout_seconds", "repetitions")),
         )
@@ -117,6 +125,8 @@ def build_report(document: dict, *, peer_document: dict | None = None) -> dict[s
         group = groups.setdefault(key, {"workload_id": key[1], "variant": key[0], "cases": {}})
         group["cases"][pair["baseline_variant"]] = pair["baseline"]
         group["cases"][pair["candidate_variant"]] = pair["candidate"]
+        if pair["disagreement"]:
+            group.setdefault("disagreements", {})[pair["candidate_variant"]] = pair["disagreement"]
     report = {
         "document": document,
         "sources": {"primary": {"document": document, "cases": document["cases"]}},
@@ -163,6 +173,9 @@ def _add_peer_results(report: dict, peers: dict) -> None:
             & {c["simulator"]["implementation_id"] for c in document["cases"]}):
         raise ValueError("ambiguous peer case, variant, or implementation identity")
     source = build_report(peers)
+    if ({c["simulator"]["version"].split("rc")[0] for c in report["current"]} !=
+            {c["simulator"]["version"].split("rc")[0] for c in source["current"]}):
+        raise ValueError("peer results must be from the same Clifft release")
     current = {(c["variant_id"], c["workload"]["id"]): c for c in report["current"]}
     groups, variants = {}, {}
     for entry in source["tools"]:
@@ -179,7 +192,11 @@ def _add_peer_results(report: dict, peers: dict) -> None:
         for case in entry["cases"].values():
             if case is not None:
                 _compatible(replacement, case)
-        groups[key] = {**entry, "cases": {**entry["cases"], baseline: replacement}}
+        cases = {**entry["cases"], baseline: replacement}
+        groups[key] = {**entry, "cases": cases, "disagreements": {
+            v: reason for v in candidates if cases[v]
+            and (reason := disagreement(replacement, cases[v]))
+        }}
         variants.setdefault(baseline, set()).update(candidates)
     used = {c["case_id"] for e in groups.values() for v, c in e["cases"].items()
             if v != e["variant"] and c is not None}
@@ -200,11 +217,62 @@ def _add_peer_results(report: dict, peers: dict) -> None:
 
 def _outcome(case: dict | None, other: dict | None, simulator: dict | None) -> str:
     if case is not None:
-        return "measured" if case["status"] == "success" else case["status"]
+        return "measured" if case["status"] == "success" else "failed"
     if other is not None and simulator is not None:
         if simulator["adapter"] not in other["workload"]["compatible_adapters"]:
-            return "unsupported"
+            return "out of scope"
     return "not measured"
+
+
+def _point_outcome(entry, variant, report):
+    if variant in entry.get("disagreements", {}):
+        return "disagrees"
+    return _outcome(entry["cases"][variant], _representative(entry),
+                    report["variants"].get(variant))
+
+
+def _count_method(simulator: dict, job: str) -> str | None:
+    if job != "survivor-counts":
+        return None
+    return "derived" if simulator["adapter"] in ("tsim", "xtim") else "native"
+
+
+def _coverage(report: dict) -> list[dict]:
+    """Count each current Clifft workload once per peer, job and core budget."""
+    peers = {s["implementation_id"]: s for s in report["variants"].values()
+             if s["adapter"] != "clifft"}
+    groups = {}
+    rate = "median_attempted_shots_per_second"
+    for entry in report["tools"]:
+        current = entry["cases"][entry["variant"]]
+        if not current or current["simulator"]["adapter"] != "clifft":
+            continue
+        job = current["execution"]["job"]
+        threads = current["execution"]["threads_requested"]
+        variants = {report["variants"][v]["implementation_id"]: v
+                    for v in entry["cases"] if v in report["variants"]}
+        for peer, simulator in peers.items():
+            name = simulator["name"]
+            if _count_method(simulator, job) == "derived":
+                name += " (derived)"
+            row = groups.setdefault((job, threads, peer), {
+                "job": job, "threads": threads, "peer": name,
+                "wins": None if "peers" in report["sources"] else 0,
+                "measured": 0, "out of scope": 0, "failed": 0, "disagrees": 0, "not measured": 0,
+            })
+            variant = variants.get(peer)
+            if variant is None:
+                state = "not measured" if report["document"]["run"]["selection"] else "out of scope"
+            else:
+                state = _point_outcome(entry, variant, report)
+                if state == "measured" and current["status"] != "success":
+                    state = "failed"
+            row[state] += 1
+            if state == "measured" and row["wins"] is not None:
+                case = entry["cases"][variant]
+                row["wins"] += (report["rows"][current["case_id"]][rate]
+                                > report["rows"][case["case_id"]][rate])
+    return list(groups.values())
 
 
 def _release_change_band(document: dict) -> float | None:
@@ -263,11 +331,27 @@ def review_summary(report: dict) -> str:
                or ("Numba JIT" if simulator["adapter"] == "tsim" else "unspecified"))
         lines.append(f"| {identifier} | {simulator['version']} | "
                      f"`{simulator['commit_sha']}` | {cpu} |")
+    coverage = _coverage(report)
+    if coverage:
+        lines += [
+            "", "## Peer coverage", "",
+            "Each row counts pairs. Either simulator can cause a failure.",
+            "Derived counts include reducing the peer’s survivor records inside the timer.",
+            "Wins count higher Clifft medians among measured pairs in the same execution.",
+            "They do not establish statistical significance. Reused peers have no win count.",
+            "",
+            "| Job | Cores | Peer | Wins | Measured | Out of scope | Failed | Disagrees | Absent |",
+            "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+        for row in coverage:
+            lines.append("| " + " | ".join(
+                str(value) if value is not None else "—" for value in row.values()
+            ) + " |")
     lines += ["", "## Outcomes", "", "| Case | Outcome | Detail |", "| --- | --- | --- |"]
     for case in cases:
         error = case["error"]
         detail = (
-            f"{error['phase']}: {error['type']}: {error['message']}"
+            f"{case['status']} during {error['phase']}: {error['type']}: {error['message']}"
             if error
             else (
                 f"{len(case['samples'])} samples; "
@@ -276,9 +360,16 @@ def review_summary(report: dict) -> str:
             )
         )
         detail = detail.replace("|", "\\|").replace("\n", " ")
-        lines.append(f"| {case['case_id']} | {case['status']} | {detail} |")
+        if case["setup"] and case["simulator"]["adapter"] == "xtim":
+            detail += f", {case['setup']['runtime_metadata']['sampling_backend']}"
+        if case["status"] == "success":
+            events = event_counts(case)
+            if "accepted_shots" in events:
+                detail += (f", {events['accepted_shots']}/{events['attempted_shots']} accepted"
+                           f", {events['logical_errors']} observable ones")
+        lines.append(f"| {case['case_id']} | {_outcome(case, None, None)} | {detail} |")
     lines += ["", "## Measurements", "",
-              "| Case | Postselection | Shots per call | Compile (s) | First call (s) | "
+              "| Case | Job | Shots per call | Compile (s) | First call (s) | "
               "Peak active width | Attempted shots/s (median) | Cores | 8-core / 1-core |",
               "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for case in cases:
@@ -289,7 +380,7 @@ def review_summary(report: dict) -> str:
         )]
         ratio = row["eight_core_speedup"]
         speedup = f"{ratio:.4g}×" if ratio is not None else "—"
-        lines.append(f"| {case['case_id']} | {row['postselect']} | "
+        lines.append(f"| {case['case_id']} | {row['job']} | "
                      f"{row['shots_per_call']} | {' | '.join(values)} | "
                      f"{row['threads_requested']} | {speedup} |")
     lines += [
@@ -311,6 +402,8 @@ def review_summary(report: dict) -> str:
                 ("candidate", "baseline", "candidate_variant"),
             )
         ]
+        if pair["disagreement"]:
+            states = [f"disagrees on {pair['disagreement']}"]
         lines.append(
             f"| {pair['comparison_id']} | {pair['workload_id']} | "
             f"{pair['candidate_variant']} | {ratio} | {'; '.join(states)} |"
@@ -318,6 +411,10 @@ def review_summary(report: dict) -> str:
     if not report["pairs"]:
         lines.append("\nNo paired comparisons were selected.")
     if peer_source is not None:
+        for entry in report["tools"]:
+            for variant, reason in entry.get("disagreements", {}).items():
+                lines.append(f"| reused | {entry['workload_id']} | {variant} | — | "
+                             f"disagrees on {reason} |")
         lines += ["", "The paired table uses only the primary execution. Peer cases in the",
                   "outcomes and throughput figures belong to the peer source above.",
                   "Each source raw/CSV retains its own call sizes, selection, and samples."]
@@ -327,6 +424,8 @@ def review_summary(report: dict) -> str:
         "Rates count attempted shots after the first full call; compilation and that call",
         "are reported separately. Later lazy planning remains timed. The main figures",
         "share circuit selection and thematic ordering.",
+        "Survivor counts are native for Clifft and SymFT. For xtim and Tsim the",
+        "timer includes deriving counts from packed survivor rows.",
         "Each case uses a fresh worker. Tsim retains its upstream Numba disk cache.",
         "Peer-comparison throughput figures are split by output mode with 1-core and",
         "8-core budgets side by side; each thematic band has its own logarithmic scale.",
@@ -337,7 +436,7 @@ def review_summary(report: dict) -> str:
         "remain in the detailed results above. Colors and marker shapes identify simulators.",
         "Unsupported pairings have",
         "no marker; unmeasured and failed cases are labeled. Exact identities and outcomes",
-        "are recorded above. Each source cases.csv/raw.json retains call sizes and postselection.",
+        "are recorded above. Each source cases.csv/raw.json retains call sizes and jobs.",
         "",
         "Release changes use a single logarithmic ratio axis when any change exceeds ±50%,",
         "and a linear percentage axis when all changes remain within ±50%, with core",
@@ -520,9 +619,7 @@ def _throughput_panels(entries: list[dict]) -> dict[str, list[dict]]:
             heading = "Quantum Volume"
         elif family in {"prepared-basis-arithmetic", "code-switching"}:
             heading = "Arithmetic & code switching"
-        endpoint = ("Postselection on — survivor counts"
-                    if case["execution"]["postselect"] == "on"
-                    else "Postselection off — packed detector and observable samples")
+        endpoint = case["execution"]["job"].replace("-", " ").capitalize()
         threads = case["execution"]["threads_requested"]
         core_label = "1 core" if threads == 1 else f"{threads} cores"
         panels.setdefault(f"{endpoint} · {core_label} · {heading}", []).append(entry)
@@ -567,11 +664,18 @@ def throughput_data(report: dict) -> dict:
             values = []
             for variant in sorted(entry["cases"], key=variants.index):
                 case = entry["cases"][variant]
-                outcome = _outcome(case, representative, report["variants"].get(variant))
+                outcome = _point_outcome(entry, variant, report)
                 row = report["rows"][case["case_id"]] if case is not None else {}
                 value = {
                     "variant_id": variant,
                     "outcome": outcome,
+                    "disagreement": entry.get("disagreements", {}).get(variant),
+                    "events": (event_counts(case) if case and case["status"] == "success"
+                               else None),
+                    "sampling_backend": (case["setup"]["runtime_metadata"].get("sampling_backend")
+                                         if case and case["setup"] else None),
+                    "count_method": _count_method(case["simulator"], case["execution"]["job"])
+                    if case else None,
                     "case_id": case["case_id"] if case is not None else None,
                     "source": case_sources[case["case_id"]] if case is not None else None,
                     "error": case["error"] if case is not None else None,
@@ -582,6 +686,10 @@ def throughput_data(report: dict) -> dict:
                         "peak_active_width", "compile_seconds", "first_call_warmup_seconds",
                     )},
                 }
+                if outcome == "disagrees":
+                    for field in ("median_attempted_shots_per_second",
+                                  "mad_attempted_shots_per_second", "eight_core_speedup"):
+                        value[field] = None
                 values.append(value)
                 if outcome == "measured":
                     rates.append(value["median_attempted_shots_per_second"])
@@ -590,15 +698,16 @@ def throughput_data(report: dict) -> dict:
                 "label": _workload_label(representative),
                 "artifact_sha256": workload["artifact"]["sha256"],
                 "semantics": workload["semantics"],
-                "postselect": representative["execution"]["postselect"], "values": values,
+                "job": representative["execution"]["job"], "values": values,
             })
         panels.append({"title": title, "x_limits": _throughput_limits(rates), "rows": rows})
     return {
-        "format": "clifft-bench/throughput/v2",
+        "format": "clifft-bench/throughput/v3",
         "sources": sources,
         "themes": {theme: {"background": background, "foreground": foreground, "grid": grid}
                    for theme, (background, foreground, grid, _) in THEMES.items()},
         "series": series,
+        "coverage": _coverage(report),
         "panels": panels,
     }
 
@@ -621,12 +730,11 @@ def _configure_log_x_axis(axis, low: float, high: float, formatter) -> None:
 
 
 def _visible_cases(entry: dict, report: dict, variants: list[str]) -> list[tuple[str, dict | None]]:
-    representative = _representative(entry)
     return sorted(
         (
             (variant, case)
             for variant, case in entry["cases"].items()
-            if _outcome(case, representative, report["variants"].get(variant)) != "unsupported"
+            if _point_outcome(entry, variant, report) != "out of scope"
         ),
         key=lambda item: variants.index(item[0]),
     )
@@ -646,7 +754,7 @@ def _has_peer_comparisons(report: dict, entries: list[dict], variants: list[str]
 def _config_signature(case: dict) -> tuple:
     execution = case["execution"]
     return (
-        execution["postselect"],
+        execution["job"],
         execution["shots_per_call"],
         execution["batch_size"],
         json.dumps(execution["options"], sort_keys=True),
@@ -707,7 +815,7 @@ def _group_rows_by_threads(
 
 
 def _throughput_figure_specs(report: dict) -> list[tuple[str, str, str, str]]:
-    present = {_representative(entry)["execution"]["postselect"]
+    present = {_representative(entry)["execution"]["job"]
                for entry in _throughput_entries(report)}
     specs = [spec for spec in THROUGHPUT_MODES if spec[0] in present]
     return specs or [THROUGHPUT_MODES[0]]
@@ -745,11 +853,11 @@ def _throughput_band_heading(rows: list[dict]) -> str:
 
 
 def _throughput_mode_bands(
-    report: dict, entries: list[dict], variants: list[str], postselect: str,
+    report: dict, entries: list[dict], variants: list[str], job: str,
 ) -> tuple[list[int], list[tuple[str, list[dict]]]]:
     mode_entries = [
         entry for entry in entries
-        if _representative(entry)["execution"]["postselect"] == postselect
+        if _representative(entry)["execution"]["job"] == job
     ]
     has_peers = _has_peer_comparisons(report, entries, variants)
     items = []
@@ -786,7 +894,7 @@ def _throughput_mode_bands(
 
 
 def _render_throughput_mode(
-    report: dict, postselect: str, title: str, subtitle: str, theme: str,
+    report: dict, job: str, title: str, subtitle: str, theme: str,
 ):
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
@@ -800,7 +908,7 @@ def _render_throughput_mode(
     styles = {item["variant_id"]: (item["colors"][theme], markers[item["marker"]])
               for item in series}
 
-    budgets, bands = _throughput_mode_bands(report, entries, variants, postselect)
+    budgets, bands = _throughput_mode_bands(report, entries, variants, job)
     num_cols = len(budgets)
     fig_width = 13.0 if num_cols > 1 else 11.0
     left = 0.235 if num_cols > 1 else 0.285
@@ -841,9 +949,9 @@ def _render_throughput_mode(
         rates = [
             report["rows"][case["case_id"]]["median_attempted_shots_per_second"]
             for row in rows
-            for _, visible in row["by_threads"].values()
-            for _, case in visible
-            if case is not None and case["status"] == "success"
+            for entry, visible in row["by_threads"].values()
+            for variant, case in visible
+            if _point_outcome(entry, variant, report) == "measured"
         ]
         low, high = _throughput_plot_limits(rates, columns=num_cols)
         col_axes = []
@@ -882,11 +990,10 @@ def _render_throughput_mode(
                 cell = row["by_threads"].get(threads)
                 if cell is not None:
                     entry, visible = cell
-                    representative = _representative(entry)
                     for offset, (variant, case) in enumerate(visible):
                         color, marker = styles[variant]
                         py = y + (offset - (len(visible) - 1) / 2) * bar_pitch
-                        state = _outcome(case, representative, report["variants"].get(variant))
+                        state = _point_outcome(entry, variant, report)
                         used.add(variant)
                         if state == "measured":
                             rate = report["rows"][case["case_id"]][
@@ -943,14 +1050,14 @@ def _render_throughput_mode(
     return figure
 
 
-def _render_throughput(report, theme, *, postselect: str | None = None):
+def _render_throughput(report, theme, *, job: str | None = None):
     specs = _throughput_figure_specs(report)
-    if postselect is None:
-        postselect, _, title, subtitle = specs[0]
+    if job is None:
+        job, _, title, subtitle = specs[0]
     else:
-        match = next((s for s in THROUGHPUT_MODES if s[0] == postselect), specs[0])
-        postselect, _, title, subtitle = match
-    return _render_throughput_mode(report, postselect, title, subtitle, theme)
+        match = next((s for s in THROUGHPUT_MODES if s[0] == job), specs[0])
+        job, _, title, subtitle = match
+    return _render_throughput_mode(report, job, title, subtitle, theme)
 
 
 def _render_release(report, colors, foreground, grid, background="#ffffff"):
@@ -959,12 +1066,12 @@ def _render_release(report, colors, foreground, grid, background="#ffffff"):
 
     band_fill = _blend_hex(background, grid, 0.42)
     pairs = _release_pairs(report)
-    modes = {pair["candidate"]["execution"]["postselect"] for pair in pairs}
+    modes = {pair["candidate"]["execution"]["job"] for pair in pairs}
     budgets = sorted({pair["candidate"]["execution"]["threads_requested"] for pair in pairs}) or [1]
     items = []
     for pair in pairs:
         candidate, baseline = pair["candidate"], pair["baseline"]
-        mode = candidate["execution"]["postselect"]
+        mode = candidate["execution"]["job"]
         row_key = (pair["workload_id"], mode) if len(modes) > 1 else pair["workload_id"]
         config_key = (
             _config_signature(candidate),
@@ -982,7 +1089,7 @@ def _render_release(report, colors, foreground, grid, background="#ffffff"):
         candidate = row["case"]
         label = _workload_label(candidate)
         if len(modes) > 1:
-            suffix = "survivors" if candidate["execution"]["postselect"] == "on" else "packed"
+            suffix = candidate["execution"]["job"].replace("-", " ")
             label = f"{label} ({suffix})"
         row["label"] = f"{label} · {row['qualifier']}" if row["qualifier"] else label
 
@@ -1115,11 +1222,7 @@ def _render_release(report, colors, foreground, grid, background="#ffffff"):
     )
     if len(modes) == 1:
         mode = next(iter(modes))
-        subtitle = (
-            "Survivor counts (postselection on) · higher is faster"
-            if mode == "on"
-            else "Packed samples (postselection off) · higher is faster"
-        )
+        subtitle = mode.replace("-", " ").capitalize() + " · higher is faster"
         figure.text(
             0.02, 1 - 0.42 / height, subtitle, ha="left", va="top",
             fontsize=10.5, alpha=0.78,
@@ -1155,8 +1258,8 @@ def render(report: dict, output_dir: Path) -> list[Path]:
             "figure.facecolor": background, "axes.facecolor": background,
             "savefig.facecolor": background,
         }):
-            for postselect, stem, title, subtitle in throughput_specs:
-                figure = _render_throughput_mode(report, postselect, title, subtitle, theme)
+            for job, stem, title, subtitle in throughput_specs:
+                figure = _render_throughput_mode(report, job, title, subtitle, theme)
                 if qualifier:
                     figure.text(0.5, 1.01, qualifier.rstrip(" ·"), ha="center",
                                 transform=figure.transFigure, fontsize=14, color=colors[-1])

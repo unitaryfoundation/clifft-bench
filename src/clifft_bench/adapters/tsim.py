@@ -7,7 +7,7 @@ import time
 from importlib.metadata import version
 from pathlib import Path
 
-from clifft_bench.adapters.base import Adapter, Counts, PreparedAdapter, Sample
+from clifft_bench.adapters.base import JOBS, Adapter, Counts, PreparedAdapter, Sample
 from clifft_bench.selection import detector_mask
 
 MAX_BATCH_SIZE = 65536
@@ -20,7 +20,6 @@ class _PreparedTsim(PreparedAdapter):
         self._sampler = sampler
         self._batch = batch
         self._observable = observable
-        self._postselect = postselect
         self._mask = np.ones(sampler.circuit.num_detectors, dtype=bool) if postselect else None
         if postselect and selection is not None:
             self._mask = np.asarray(selection, dtype=bool)
@@ -43,7 +42,7 @@ class _PreparedTsim(PreparedAdapter):
             use_observable_reference_sample=False,
             postselection_mask=self._mask,
         )
-        if not self._postselect:
+        if self._mask is None or self._observable is None:
             return detectors, observables
         accepted = len(observables)
         if (
@@ -64,7 +63,7 @@ class _PreparedTsim(PreparedAdapter):
 class TsimAdapter(Adapter):
     name = "tsim"
     supported_threads = (1, 8)
-    supported_postselect = ("on", "off")
+    supported_jobs = JOBS
 
     def prepare(
         self, *, artifact_path: Path, workload: dict, execution: dict, seed: int = 0
@@ -95,8 +94,6 @@ class TsimAdapter(Adapter):
         observable = int(semantics["observable_index"])
         if not 0 <= observable < circuit.num_observables:
             raise ValueError("observable index is outside the circuit")
-        parse_seconds = time.perf_counter() - started
-        started = time.perf_counter()
         sampler = circuit.compile_detector_sampler(
             strategy="active_statevector", device="cpu", seed=seed
         )
@@ -111,18 +108,17 @@ class TsimAdapter(Adapter):
             "batch_size_applicable": bool(stats.component_widths),
             "seed_policy": "continuous-stream-seeded-at-prepare",
             "initial_seed": seed,
-            "record_materialization": "bit-packed-detectors-and-observables",
-            "parse_seconds": parse_seconds, "compile_seconds": parse_seconds + compile_seconds,
+            "compile_seconds": compile_seconds,
             "peak_active_width": stats.active_width,
             "statevector_component_widths": stats.component_widths,
             "device": stats.device,
-            "jit_cache_policy": "upstream-numba-disk-cache; no-harness-cache-clearing",
             **{key: getattr(circuit, key) for key in (
                 "num_qubits", "num_measurements", "num_detectors", "num_observables"
             )},
         }
         return _PreparedTsim(
-            sampler, batch=batch, postselect=execution["postselect"] == "on",
+            sampler, batch=batch, postselect=execution["job"] != "records",
             selection=selection if "postselection_detector_indices" in semantics else None,
-            observable=observable, metadata=metadata,
+            observable=observable if execution["job"] == "survivor-counts" else None,
+            metadata=metadata,
         )

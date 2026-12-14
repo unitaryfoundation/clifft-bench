@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from clifft_bench.adapters._shared import verify_source_installation
-from clifft_bench.adapters.base import Adapter, Counts, PreparedAdapter, Sample
+from clifft_bench.adapters.base import JOBS, Adapter, Counts, PreparedAdapter, Sample
 from clifft_bench.selection import detector_mask
 
 
@@ -22,12 +22,14 @@ class _PreparedClifft(PreparedAdapter):
         runtime_metadata: dict[str, Any],
         batch_size: int | str,
         threads: int = 1,
+        *, survivor_records: bool = False,
     ) -> None:
         self._clifft = clifft
         self._program = program
         self._observable_index = observable_index
         self._batch_size = batch_size
         self._threads = threads
+        self._survivor_records = survivor_records
         self.runtime_metadata = runtime_metadata
 
     def _counts(self, result) -> Counts:
@@ -46,7 +48,8 @@ class _PreparedClifft(PreparedAdapter):
             )
             self._execution = result.execution
             return self._counts(result)
-        result = self._clifft.sample(
+        sample = self._clifft.sample_survivors if self._survivor_records else self._clifft.sample
+        result = sample(
             self._program, shots, seed=seed, threads=self._threads, batch_size=self._batch_size,
             keep_records="syndromes", bit_packed=True,
         )
@@ -72,7 +75,7 @@ class _PreparedClifft(PreparedAdapter):
 class ClifftAdapter(Adapter):
     name = "clifft"
     supported_threads = (1, 8)
-    supported_postselect = ("on", "off")
+    supported_jobs = JOBS
 
     def verify_installation(self, *, expected_commit: str, source_url: str) -> dict[str, Any]:
         installed = distribution("clifft")
@@ -91,7 +94,7 @@ class ClifftAdapter(Adapter):
         threads = self.validate_execution(execution, workload)
         import clifft
 
-        postselect = execution["postselect"] == "on"
+        postselect = execution["job"] != "records"
         mask = []
         if postselect:
             mask = detector_mask(
@@ -101,7 +104,8 @@ class ClifftAdapter(Adapter):
         started = time.perf_counter()
         program = clifft.compile(text, postselection_mask=mask)
         compile_seconds = time.perf_counter() - started
-        plan = program.sampling_plan(keep_records=False if postselect else "syndromes")
+        counts = execution["job"] == "survivor-counts"
+        plan = program.sampling_plan(keep_records=False if counts else "syndromes")
         metadata = {
             "name": self.name,
             "version": clifft.version(),
@@ -119,6 +123,7 @@ class ClifftAdapter(Adapter):
             )},
         }
         return _PreparedClifft(
-            clifft, program, workload["semantics"]["observable_index"] if postselect else None,
+            clifft, program, workload["semantics"]["observable_index"] if counts else None,
             metadata, execution["batch_size"], threads,
+            survivor_records=execution["job"] == "survivor-records",
         )

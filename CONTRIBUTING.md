@@ -163,7 +163,7 @@ For a Clifft-only release refresh, use `release-clifft` in the same command:
 ```
 
 This campaign repeats the full run's Clifft cases at both core budgets,
-including packed output on the candidate. It retains the original measurement settings.
+including all three jobs on both releases. It retains the original measurement settings.
 It installs only the two Clifft environments and produces a fresh paired release
 comparison. Keep existing peer measurements tied to their original execution;
 the new execution contains no peer comparison data. Use a new output directory
@@ -211,7 +211,8 @@ review summary without writing files or importing plotting dependencies. Without
 writes `report/review.md`, `report/simulator-throughput.json`, and these light/dark
 PNG pairs:
 
-- `simulator-throughput-packed-{light,dark}.png` and
+- `simulator-throughput-packed-{light,dark}.png`,
+  `simulator-throughput-survivor-records-{light,dark}.png` and
   `simulator-throughput-survivors-{light,dark}.png`: Clifft and peer throughput
   split by output mode, with 1-core and 8-core budgets side by side across
   independent log-scale thematic bands (omitting peerless rows when peer
@@ -233,7 +234,10 @@ For retired formats or adapter options, validate executions with their recorded
 `runner.suite_source.commit`; regenerate reports with the renderer revision
 documented alongside the results.
 
-When a new RC reruns only Clifft, reuse unchanged peer results explicitly:
+Before publishing, invite peer authors to review the adapters, resolve flagged
+comparisons, and review wins alongside coverage by job and core budget.
+When a new RC reruns only Clifft, reuse unchanged peers from the same release
+with this command.
 
 ```bash
 uv run --extra report clifft-bench report /path/to/clifft-rc-execution \
@@ -290,8 +294,8 @@ uv run --extra report python scripts/render_history.py
 
 ## Adding a workload
 
-Declare `postselect_modes = ["on", "off"]` or `["off"]` on the canonical workload;
-set `execution.postselect` on each case/variant. Reuse the circuit across modes.
+Declare the supported `jobs` on the canonical workload and select `execution.job`
+on each variant or case. Reuse the circuit across jobs.
 
 1. Add the immutable circuit under [`workloads/circuits/`](workloads/circuits/)
    with its license.
@@ -311,11 +315,11 @@ environment, bounded preparation, and finalize/commit/push workflow for results.
 
 ## Tsim CPU adapter checks
 
-The maintained Tsim CPU backend uses its locked wheel environment:
+Bootstrap the smoke environments and run only the Tsim CPU cases.
 
 ```bash
-uv run clifft-bench bootstrap tsim-smoke
-uv run clifft-bench run tsim-smoke --min-sample-seconds 0.01 --repetitions 1 \
+uv run clifft-bench bootstrap smoke
+uv run clifft-bench run smoke --case tsim --min-sample-seconds 0.01 --repetitions 1 \
   --output-dir /tmp/tsim-smoke
 uv run clifft-bench validate /tmp/tsim-smoke/raw.json
 ```

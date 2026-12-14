@@ -12,7 +12,8 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from clifft_bench.adapters import load_adapter
-from clifft_bench.selection import detector_mask, has_postselection, validate_reference_sources
+from clifft_bench.adapters.base import JOBS
+from clifft_bench.selection import detector_mask, has_postselection
 
 
 def repository_root() -> Path:
@@ -135,7 +136,7 @@ def _resolve_selections(run: dict, workloads: dict, software: dict) -> None:
                 selections = [
                     {"workload_id": wid} for wid in workloads["groups"][group]
                     if adapter in definitions[wid]["compatible_adapters"]
-                    and execution["postselect"] in definitions[wid]["postselect_modes"]
+                    and execution["job"] in definitions[wid]["jobs"]
                 ]
                 if not selections:
                     raise ValueError(f"{item['id']!r} selects no eligible workloads in {group!r}")
@@ -220,8 +221,8 @@ def load_suite(run_path: Path, *, verify_artifacts: bool = True) -> Suite:
         if workload_id not in workloads:
             raise ValueError(f"case {identifier!r} references unknown workload {workload_id!r}")
         workload = workloads[workload_id]
-        if definition["execution"]["postselect"] not in workload.definition["postselect_modes"]:
-            raise ValueError(f"case {identifier!r}: postselect mode is not declared by workload")
+        if definition["execution"]["job"] not in workload.definition["jobs"]:
+            raise ValueError(f"case {identifier!r}: sampling job is not declared by workload")
         implementation = implementations[implementation_id]
         adapter = str(implementation.definition["adapter"])
         if adapter not in workload.definition["compatible_adapters"]:
@@ -229,9 +230,7 @@ def load_suite(run_path: Path, *, verify_artifacts: bool = True) -> Suite:
                 f"case {identifier!r} forces incomparable adapter {adapter!r} onto "
                 f"workload {workload_id!r}"
             )
-        execution = definition["execution"]
-        configured_adapter = load_adapter(adapter)
-        configured_adapter.validate_options(execution["options"])
+        load_adapter(adapter).validate_execution(definition["execution"], workload.definition)
         cases.append(Case(definition, workload, implementation))
 
     variants = {str(case.definition["variant_id"]) for case in cases}
@@ -263,8 +262,8 @@ def load_suite(run_path: Path, *, verify_artifacts: bool = True) -> Suite:
                 other = baseline[case.workload.id]
                 for field, left, right in (
                     ("shots_per_call", case.definition["shots_per_call"], other["shots_per_call"]),
-                    ("postselect", case.definition["execution"]["postselect"],
-                     other["execution"]["postselect"]),
+                    ("job", case.definition["execution"]["job"],
+                     other["execution"]["job"]),
                     ("threads", case.definition["execution"]["threads"],
                      other["execution"]["threads"]),
                 ):
@@ -382,9 +381,9 @@ def _version(document: dict) -> None:
 
 
 def _validate_execution(execution: dict) -> None:
-    _fields(execution, "batch_size postselect", "options threads")
-    if execution["postselect"] not in ("on", "off"):
-        raise ValueError("postselect must be on or off")
+    _fields(execution, "batch_size job", "options threads")
+    if execution["job"] not in JOBS:
+        raise ValueError("unknown sampling job")
     threads = execution.setdefault("threads", 1)
     if type(threads) is not int or threads not in (1, 8):
         raise ValueError("threads must be 1 or 8")
@@ -476,7 +475,7 @@ def validate_workloads(document: dict) -> None:
         _fields(
             w,
             "id family description artifact parameters semantics "
-            "expected_metadata compatible_adapters provenance postselect_modes",
+            "expected_metadata compatible_adapters provenance jobs",
             "shots_per_call",
         )
         if "shots_per_call" in w:
@@ -497,18 +496,17 @@ def validate_workloads(document: dict) -> None:
         sem = w["semantics"]
         _fields(
             sem, "observable_index postselect_all_detectors",
-            "postselection_detector_indices raw_zero_reference"
+            "postselection_detector_indices"
         )
         _number(sem["observable_index"], "observable_index", integer=True, inclusive=True)
         if type(sem["postselect_all_detectors"]) is not bool:
             raise ValueError("postselect_all_detectors must be boolean")
-        modes = w["postselect_modes"]
-        _strings(modes, "postselect_modes")
-        if set(modes) - {"on", "off"} or len(set(modes)) != len(modes):
-            raise ValueError("postselect_modes must contain unique on/off values")
-        validate_reference_sources(sem, modes)
-        if "on" in modes and not has_postselection(sem):
-            raise ValueError("postselect=on requires a detector selection")
+        modes = w["jobs"]
+        _strings(modes, "jobs")
+        if set(modes).difference(JOBS) or len(set(modes)) != len(modes):
+            raise ValueError("jobs must contain unique sampling jobs")
+        if set(modes) - {"records"} and not has_postselection(sem):
+            raise ValueError("survivor sampling requires a detector selection")
         _strings(w["compatible_adapters"], "compatible_adapters")
         for name in w["compatible_adapters"]:
             load_adapter(name)

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import stim
 
-from clifft_bench.adapters.base import Counts, UnsupportedConfiguration
+from clifft_bench.adapters.base import Counts
 from clifft_bench.adapters.stim import StimAdapter
 from clifft_bench.config import read_toml
 
@@ -24,7 +24,7 @@ def prepare(tmp_path, text, *, observable=0, postselect=False, seed=42):
                 "postselect_all_detectors": postselect,
             }
         },
-        execution={"postselect": "on" if postselect else "off",
+        execution={"job": "survivor-counts" if postselect else "records",
                    "batch_size": "auto", "options": {}},
         seed=seed,
     )
@@ -45,19 +45,13 @@ def test_surface_artifact_matches_paper_generator_and_declared_metadata():
     workloads = read_toml(ROOT / "workloads.toml")["workloads"]
     compatible = [w for w in workloads if "stim" in w["compatible_adapters"]]
     assert compatible
-    assert all("off" in w["postselect_modes"] for w in compatible)
+    assert all("records" in w["jobs"] for w in compatible)
     assert all(getattr(circuit, k) == v for w in compatible
                for k, v in w["expected_metadata"].items())
 
 
-@pytest.mark.parametrize("prefix", ["X 0\nM 0", "M !0"])
-def test_nonzero_raw_reference_is_unsupported(tmp_path, prefix):
-    with pytest.raises(UnsupportedConfiguration, match="raw detector/observable parity"):
-        prepare(tmp_path, prefix + "\nDETECTOR rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
-
-
 def test_postselection_requires_a_native_endpoint(tmp_path):
-    with pytest.raises(UnsupportedConfiguration, match="postselect=on"):
+    with pytest.raises(ValueError, match="job=survivor-counts"):
         prepare(tmp_path, "M 0\nOBSERVABLE_INCLUDE(0) rec[-1]\n", postselect=True)
 
 
@@ -109,7 +103,7 @@ def test_surface_aggregate_distribution_agrees_with_clifft_and_current_symft():
             artifact_path=artifact,
             workload=workload,
             execution={
-                "postselect": "off" if adapter == "stim" else "on",
+                "job": "records" if adapter == "stim" else "survivor-counts",
                 "batch_size": "auto" if adapter == "stim" else 1024,
                 "options": {"sample_chunk_shots": 2048} if adapter == "symft" else {},
             },

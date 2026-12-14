@@ -19,12 +19,12 @@ def _prepare(
     artifact_path.write_text(circuit)
     if adapter_name == "clifft":
         execution = {
-            "postselect": "on", "batch_size": 1,
+            "job": "survivor-counts", "batch_size": 1,
             "options": {},
         }
     else:
         execution = {
-            "postselect": "on", "batch_size": 32,
+            "job": "survivor-counts", "batch_size": 32,
             "options": {"sample_chunk_shots": 32} if adapter_name == "symft" else {},
         }
     prepared = load_adapter(adapter_name).prepare(
@@ -103,7 +103,7 @@ def test_clifft_counts_match_exact_noisy_branch_probabilities(
             "observable_index": 0, "postselect_all_detectors": True,
         }},
         execution={
-            "postselect": "on", "batch_size": batch_size,
+            "job": "survivor-counts", "batch_size": batch_size,
         },
     )
     counts = prepared.sample(32768, 27)
@@ -123,7 +123,7 @@ def test_clifft_default_pipeline_reduces_prepared_adder(batch_size):
         item for item in manifest["workloads"]
         if item["id"] == "draper-adder-m16-basis-all-observables"
     )
-    execution = {"postselect": "off", "batch_size": batch_size}
+    execution = {"job": "records", "batch_size": batch_size}
     prepared = load_adapter("clifft").prepare(
         artifact_path=root / workload["artifact"]["path"],
         workload=workload,
@@ -169,7 +169,7 @@ def test_native_auto_preserves_noisy_counts_across_reused_calls(adapter_name, tm
         artifact_path=path,
         workload={"expected_metadata": {"num_detectors": 1},
                   "semantics": {"observable_index": 0, "postselect_all_detectors": True}},
-        execution={"postselect": "on", "batch_size": "auto", "options": {}}, seed=7,
+        execution={"job": "survivor-counts", "batch_size": "auto", "options": {}}, seed=7,
     )
     assert prepared.runtime_metadata["compile_seconds"] >= 0
     for seed in (7, 8):
@@ -178,7 +178,7 @@ def test_native_auto_preserves_noisy_counts_across_reused_calls(adapter_name, tm
         assert counts.logical_errors / 16384 == pytest.approx(0.25, abs=0.025)
 
 
-@pytest.mark.parametrize("mode", ["on", "off"])
+@pytest.mark.parametrize("mode", ["survivor-counts", "records"])
 def test_clifft_sampling_plan_preserves_raw_packed_parity_and_subset(tmp_path, mode):
     pytest.importorskip("clifft")
     from clifft_bench.adapters.base import Counts
@@ -193,10 +193,10 @@ def test_clifft_sampling_plan_preserves_raw_packed_parity_and_subset(tmp_path, m
     }
     prepared = load_adapter("clifft").prepare(
         artifact_path=path, workload=workload,
-        execution={"postselect": mode, "batch_size": "auto", "threads": 1},
+        execution={"job": mode, "batch_size": "auto", "threads": 1},
     )
     result = prepared.sample(37, 102)
-    if mode == "on":
+    if mode == "survivor-counts":
         assert result == Counts(37, 37, 0, 37)
     else:
         detectors, observables = result
@@ -208,3 +208,30 @@ def test_clifft_sampling_plan_preserves_raw_packed_parity_and_subset(tmp_path, m
     assert execution["effective_batch_size"] >= 1
     assert prepared.runtime_metadata["peak_active_width"] == 0
     assert isinstance(prepared.runtime_metadata["reconstruction_selected"], bool)
+
+
+@pytest.mark.parametrize("name", ["clifft", "tsim", "xtim"])
+def test_survivor_records_and_counts_use_the_same_mask(tmp_path, name):
+    pytest.importorskip(name)
+    from clifft_bench.adapters import load_adapter
+
+    path = tmp_path / "reject.stim"
+    path.write_text("X_ERROR(0.5) 0 1\nM 0 1\nDETECTOR rec[-2]\nOBSERVABLE_INCLUDE(0) rec[-1]\n")
+    workload = {
+        "expected_metadata": {"num_detectors": 1},
+        "semantics": {"postselect_all_detectors": True, "observable_index": 0},
+    }
+
+    def sample(job):
+        return load_adapter(name).prepare(
+            artifact_path=path, workload=workload,
+            execution={"job": job, "batch_size": "auto"}, seed=42,
+        ).sample(1024, 43)
+
+    dets, obs = sample("survivor-records")
+    counts = sample("survivor-counts")
+    assert counts.attempted_shots == 1024
+    assert 0 < counts.accepted_shots < 1024
+    assert dets.shape == obs.shape == (counts.accepted_shots, 1)
+    assert not dets.any()
+    assert (obs[:, 0] & 1).sum() == counts.logical_errors

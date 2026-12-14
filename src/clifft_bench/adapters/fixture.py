@@ -44,7 +44,7 @@ class _PreparedFixture(PreparedAdapter):
 class FixtureAdapter(Adapter):
     name = "fixture"
     supported_threads = (1, 8)
-    supported_postselect = ("on", "off")
+    supported_jobs = ("survivor-counts", "records")
 
     def prepare(
         self,
@@ -71,7 +71,7 @@ class FixtureAdapter(Adapter):
             **workload["expected_metadata"],
         }
         return _PreparedFixture(
-            execution["postselect"] == "on",
+            execution["job"] == "survivor-counts",
             metadata,
             parameters,
         )

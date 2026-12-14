@@ -7,23 +7,13 @@ import time
 from pathlib import Path
 from typing import Any
 
-from clifft_bench.adapters.base import Adapter, PreparedAdapter, Sample, UnsupportedConfiguration
+from clifft_bench.adapters.base import Adapter, PreparedAdapter, Sample
 
 
 class _PreparedStim(PreparedAdapter):
     def __init__(self, circuit: Any, *, seed: int):
-        import numpy as np
         import stim
 
-        # Check raw reference parity before using native reference-relative bits unchanged.
-        reference = circuit.reference_sample()
-        det_ref, obs_ref = circuit.compile_m2d_converter(skip_reference_sample=True).convert(
-            measurements=reference[None, :], separate_observables=True
-        )
-        if np.any(det_ref) or np.any(obs_ref):
-            raise UnsupportedConfiguration(
-                "Stim's reference-relative output differs from raw detector/observable parity"
-            )
         started = time.perf_counter()
         self._sampler = circuit.compile_detector_sampler(seed=seed)
         compile_seconds = time.perf_counter() - started
@@ -32,22 +22,19 @@ class _PreparedStim(PreparedAdapter):
             "version": stim.__version__,
             "threads": 1,
             "precision": "binary-stabilizer",
-            "reference_convention": "raw-record-parity",
+            "reference_convention": "reference-relative",
             "batch_enabled": None,
             "effective_batch_size": None,
             "batch_parameter": "native-detector-sampler",
             "seed_policy": "continuous-stream-seeded-at-prepare",
             "initial_seed": seed,
             "compile_seconds": compile_seconds,
-            "record_materialization": "bit-packed-detectors-and-observables",
             "sampling_backend": "compiled-circuit-detector-sampler",
             "native_extensions": sorted(m for m in sys.modules if m.startswith("stim._stim_")),
             "num_qubits": circuit.num_qubits,
             "num_measurements": circuit.num_measurements,
             "num_detectors": circuit.num_detectors,
             "num_observables": circuit.num_observables,
-            "raw_reference_detector_ones": int(det_ref.sum()),
-            "raw_reference_observable_ones": int(obs_ref.sum()),
         }
 
     def sample(self, shots: int, seed: int) -> Sample:
@@ -57,7 +44,7 @@ class _PreparedStim(PreparedAdapter):
 
 class StimAdapter(Adapter):
     name = "stim"
-    supported_postselect = ("off",)
+    supported_jobs = ("records",)
 
     def validate_execution(self, execution: dict[str, Any], workload: dict[str, Any]) -> int:
         threads = super().validate_execution(execution, workload)

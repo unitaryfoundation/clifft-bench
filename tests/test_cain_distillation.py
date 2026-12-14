@@ -107,7 +107,7 @@ def _sample(adapter, distance, text, shots, tmp_path):
     path.write_text(text)
     prepared = load_adapter(adapter).prepare(
         artifact_path=path, workload=_workload(distance),
-        execution={"postselect": "off", "batch_size": "auto"}, seed=91,
+        execution={"job": "records", "batch_size": "auto"}, seed=91,
     )
     layout = _layout(text)
     for key in _workload(distance)["expected_metadata"]:

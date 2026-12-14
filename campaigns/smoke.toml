@@ -24,7 +24,7 @@ shots_per_call = 10000
 [cases.execution]
 batch_size = "auto"
 options = {  }
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
 id = "distillation-15to1-smoke-symft"
@@ -36,7 +36,7 @@ shots_per_call = 10000
 [cases.execution]
 batch_size = "auto"
 options = { sample_chunk_shots = 0 }
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
 id = "surface-d7-smoke-xtim"
@@ -48,18 +48,18 @@ shots_per_call = 10000
 [cases.execution]
 batch_size = "auto"
 options = {  }
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
 id = "surface-d7-smoke-xtim-off"
-variant_id = "xtim-current-off"
+variant_id = "xtim-current-records"
 workload_id = "surface-code-d7-r7-p1e-3"
 implementation_id = "xtim-4.3.0"
 shots_per_call = 4096
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "records"
 
 [[cases]]
 id = "msc-d3-smoke-xtim"
@@ -71,11 +71,11 @@ shots_per_call = 10000
 [cases.execution]
 batch_size = "auto"
 options = {  }
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
 id = "draper-adder-smoke-clifft"
-variant_id = "clifft-current-off"
+variant_id = "clifft-current-records"
 workload_id = "draper-adder-m16-basis-all-observables"
 implementation_id = "clifft-main"
 shots_per_call = 2
@@ -83,7 +83,7 @@ shots_per_call = 2
 [cases.execution]
 batch_size = "auto"
 options = {  }
-postselect = "off"
+job = "records"
 
 [[cases]]
 id = "msc-d3-smoke-clifft"
@@ -94,7 +94,7 @@ shots_per_call = 2048
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
 id = "msc-d3-smoke-symft"
@@ -106,7 +106,7 @@ shots_per_call = 2048
 [cases.execution]
 batch_size = "auto"
 options = { sample_chunk_shots = 0 }
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
 id = "distillation-85q-smoke-clifft"
@@ -117,7 +117,7 @@ shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
 id = "distillation-85q-smoke-symft"
@@ -129,11 +129,11 @@ shots_per_call = 8
 [cases.execution]
 batch_size = "auto"
 options = { sample_chunk_shots = 0 }
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
 id = "surface-d7-smoke-stim"
-variant_id = "stim-current-off"
+variant_id = "stim-current-records"
 workload_id = "surface-code-d7-r7-p1e-3"
 implementation_id = "stim-1.16.0"
 shots_per_call = 4096
@@ -141,52 +141,40 @@ shots_per_call = 4096
 [cases.execution]
 batch_size = "auto"
 options = {  }
-postselect = "off"
+job = "records"
 
 [[cases]]
 id = "bt27-direct-x-smoke-clifft"
-variant_id = "clifft-current-off"
+variant_id = "clifft-current-records"
 workload_id = "bt27-direct-x"
 implementation_id = "clifft-main"
 shots_per_call = 2048
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "records"
 
 [[cases]]
 id = "bt81-direct-x-smoke-clifft"
-variant_id = "clifft-current-off"
+variant_id = "clifft-current-records"
 workload_id = "bt81-direct-x"
 implementation_id = "clifft-main"
 shots_per_call = 2048
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "records"
 
 [[cases]]
 id = "reed-muller-measured-smoke-clifft"
-variant_id = "clifft-current-off"
+variant_id = "clifft-current-records"
 workload_id = "reed-muller-measured"
 implementation_id = "clifft-main"
 shots_per_call = 2048
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
-
-[[cases]]
-id = "reed-muller-measured-smoke-symft"
-variant_id = "symft-current-off"
-workload_id = "reed-muller-measured"
-implementation_id = "symft-2026.10.8"
-shots_per_call = 2048
-
-[cases.execution]
-batch_size = "auto"
-options = { sample_chunk_shots = 0 }
-postselect = "off"
+job = "records"
 
 [[cases]]
 id = "msc-d3-inject-cultivate-p1e-3--clifft-previous"
@@ -197,7 +185,7 @@ shots_per_call = 128
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
 id = "distillation-15to1-rm15-p1e-3--clifft-previous"
@@ -208,4 +196,81 @@ shots_per_call = 128
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
+
+[[cases]]
+id = "cultivation-smoke-tsim"
+variant_id = "tsim-current"
+workload_id = "msc-d3-inject-cultivate-p1e-3"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 1024
+
+[cases.execution]
+batch_size = "auto"
+job = "survivor-counts"
+
+[[cases]]
+id = "cultivation-smoke-tsim-off"
+variant_id = "tsim-current-records"
+workload_id = "msc-d3-inject-cultivate-p1e-3"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 1024
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
+
+[[cases]]
+id = "distillation-smoke-tsim"
+variant_id = "tsim-current"
+workload_id = "distillation-15to1-rm15-p1e-3"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 1025
+
+[cases.execution]
+batch_size = "auto"
+job = "survivor-counts"
+
+[[cases]]
+id = "distillation-smoke-tsim-off"
+variant_id = "tsim-current-records"
+workload_id = "distillation-15to1-rm15-p1e-3"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 1025
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
+
+[[cases]]
+id = "coherent-smoke-tsim"
+variant_id = "tsim-current"
+workload_id = "coherent-surface-d5-r5-p1e-3-rz2e-2"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 257
+
+[cases.execution]
+batch_size = "auto"
+job = "survivor-counts"
+
+[[cases]]
+id = "coherent-smoke-tsim-off"
+variant_id = "tsim-current-records"
+workload_id = "coherent-surface-d5-r5-p1e-3-rz2e-2"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 257
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
+
+[[cases]]
+id = "reed-muller-measured-smoke-tsim"
+variant_id = "tsim-current-records"
+workload_id = "reed-muller-measured"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 2048
+
+[cases.execution]
+batch_size = "auto"
+job = "records"

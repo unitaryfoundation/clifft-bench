@@ -23,69 +23,55 @@ shots_per_call = 128
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 threads = 1
 
 [[cases]]
-id = "quantum-volume-q10-seed42-all-observables--clifft-current-off"
-variant_id = "clifft-current-off"
-workload_id = "quantum-volume-q10-seed42-all-observables"
-implementation_id = "clifft-main"
-shots_per_call = 128
-
-[cases.execution]
-batch_size = "auto"
-postselect = "off"
-threads = 1
-
-[[cases]]
-id = "quantum-volume-q20-seed42-all-observables--clifft-current-off"
-variant_id = "clifft-current-off"
-workload_id = "quantum-volume-q20-seed42-all-observables"
-implementation_id = "clifft-main"
-shots_per_call = 32
-
-[cases.execution]
-batch_size = "auto"
-postselect = "off"
-threads = 1
-
-[[cases]]
-id = "msc-full-d5-cultivation-selected-p1e-3--clifft-current-off"
-variant_id = "clifft-current-off"
+id = "msc-full-d5-cultivation-selected-p1e-3--clifft-current-survivor-records"
+variant_id = "clifft-current-survivor-records"
 workload_id = "msc-full-d5-cultivation-selected-p1e-3"
 implementation_id = "clifft-main"
 shots_per_call = 128
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "survivor-records"
 threads = 1
 
 [[cases]]
-id = "quantum-volume-q10-seed42-all-observables--symft-current-off"
-variant_id = "symft-current-off"
+id = "quantum-volume-q10-seed42-all-observables--clifft-current-records"
+variant_id = "clifft-current-records"
 workload_id = "quantum-volume-q10-seed42-all-observables"
-implementation_id = "symft-2026.10.8"
+implementation_id = "clifft-main"
 shots_per_call = 128
 
 [cases.execution]
 batch_size = "auto"
-options = { sample_chunk_shots = 0 }
-postselect = "off"
+job = "records"
 threads = 1
 
 [[cases]]
-id = "quantum-volume-q20-seed42-all-observables--symft-current-off"
-variant_id = "symft-current-off"
+id = "quantum-volume-q20-seed42-all-observables--clifft-current-records"
+variant_id = "clifft-current-records"
 workload_id = "quantum-volume-q20-seed42-all-observables"
-implementation_id = "symft-2026.10.8"
+implementation_id = "clifft-main"
 shots_per_call = 32
 
 [cases.execution]
 batch_size = "auto"
-options = { sample_chunk_shots = 0 }
-postselect = "off"
+job = "records"
+threads = 1
+
+[[cases]]
+id = "msc-full-d5-cultivation-selected-p1e-3--clifft-current-records"
+variant_id = "clifft-current-records"
+workload_id = "msc-full-d5-cultivation-selected-p1e-3"
+implementation_id = "clifft-main"
+shots_per_call = 128
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
 threads = 1
 
 [[cases]]
@@ -97,46 +83,59 @@ shots_per_call = 128
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 threads = 1
 options = {  }
 
 [[cases]]
-id = "quantum-volume-q10-seed42-all-observables--tsim-current-off"
-variant_id = "tsim-current-off"
-workload_id = "quantum-volume-q10-seed42-all-observables"
-implementation_id = "tsim-1.1.0"
-shots_per_call = 128
-
-[cases.execution]
-batch_size = "auto"
-postselect = "off"
-threads = 1
-options = {  }
-
-[[cases]]
-id = "quantum-volume-q20-seed42-all-observables--tsim-current-off"
-variant_id = "tsim-current-off"
-workload_id = "quantum-volume-q20-seed42-all-observables"
-implementation_id = "tsim-1.1.0"
-shots_per_call = 32
-
-[cases.execution]
-batch_size = "auto"
-postselect = "off"
-threads = 1
-options = {  }
-
-[[cases]]
-id = "msc-full-d5-cultivation-selected-p1e-3--tsim-current-off"
-variant_id = "tsim-current-off"
+id = "msc-full-d5-cultivation-selected-p1e-3--tsim-current-survivor-records"
+variant_id = "tsim-current-survivor-records"
 workload_id = "msc-full-d5-cultivation-selected-p1e-3"
 implementation_id = "tsim-1.1.0"
 shots_per_call = 128
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "survivor-records"
+threads = 1
+options = {  }
+
+[[cases]]
+id = "quantum-volume-q10-seed42-all-observables--tsim-current-records"
+variant_id = "tsim-current-records"
+workload_id = "quantum-volume-q10-seed42-all-observables"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 128
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
+threads = 1
+options = {  }
+
+[[cases]]
+id = "quantum-volume-q20-seed42-all-observables--tsim-current-records"
+variant_id = "tsim-current-records"
+workload_id = "quantum-volume-q20-seed42-all-observables"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 32
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
+threads = 1
+options = {  }
+
+[[cases]]
+id = "msc-full-d5-cultivation-selected-p1e-3--tsim-current-records"
+variant_id = "tsim-current-records"
+workload_id = "msc-full-d5-cultivation-selected-p1e-3"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 128
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
 threads = 1
 options = {  }
 
@@ -149,18 +148,29 @@ shots_per_call = 128
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
-id = "msc-full-d5-cultivation-selected-p1e-3--xtim-current-off"
-variant_id = "xtim-current-off"
+id = "msc-full-d5-cultivation-selected-p1e-3--xtim-current-survivor-records"
+variant_id = "xtim-current-survivor-records"
 workload_id = "msc-full-d5-cultivation-selected-p1e-3"
 implementation_id = "xtim-4.3.0"
 shots_per_call = 128
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "survivor-records"
+
+[[cases]]
+id = "msc-full-d5-cultivation-selected-p1e-3--xtim-current-records"
+variant_id = "xtim-current-records"
+workload_id = "msc-full-d5-cultivation-selected-p1e-3"
+implementation_id = "xtim-4.3.0"
+shots_per_call = 128
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
 
 [[cases]]
 id = "fold-transversal-d3-p1e-3--clifft-current"
@@ -171,18 +181,29 @@ shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
-id = "fold-transversal-d3-p1e-3--clifft-current-off"
-variant_id = "clifft-current-off"
+id = "fold-transversal-d3-p1e-3--clifft-current-survivor-records"
+variant_id = "clifft-current-survivor-records"
 workload_id = "fold-transversal-d3-p1e-3"
 implementation_id = "clifft-main"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "survivor-records"
+
+[[cases]]
+id = "fold-transversal-d3-p1e-3--clifft-current-records"
+variant_id = "clifft-current-records"
+workload_id = "fold-transversal-d3-p1e-3"
+implementation_id = "clifft-main"
+shots_per_call = 8
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
 
 [[cases]]
 id = "fold-transversal-d5-p1e-3--clifft-current"
@@ -193,40 +214,51 @@ shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
-id = "fold-transversal-d5-p1e-3--clifft-current-off"
-variant_id = "clifft-current-off"
+id = "fold-transversal-d5-p1e-3--clifft-current-survivor-records"
+variant_id = "clifft-current-survivor-records"
 workload_id = "fold-transversal-d5-p1e-3"
 implementation_id = "clifft-main"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "survivor-records"
 
 [[cases]]
-id = "cain-15to1-d5-p1e-3--clifft-current-off"
-variant_id = "clifft-current-off"
+id = "fold-transversal-d5-p1e-3--clifft-current-records"
+variant_id = "clifft-current-records"
+workload_id = "fold-transversal-d5-p1e-3"
+implementation_id = "clifft-main"
+shots_per_call = 8
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
+
+[[cases]]
+id = "cain-15to1-d5-p1e-3--clifft-current-records"
+variant_id = "clifft-current-records"
 workload_id = "cain-15to1-d5-p1e-3"
 implementation_id = "clifft-main"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "records"
 
 [[cases]]
-id = "cain-15to1-d9-p1e-3--clifft-current-off"
-variant_id = "clifft-current-off"
+id = "cain-15to1-d9-p1e-3--clifft-current-records"
+variant_id = "clifft-current-records"
 workload_id = "cain-15to1-d9-p1e-3"
 implementation_id = "clifft-main"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "records"
 
 [[cases]]
 id = "fold-transversal-d3-p1e-3--tsim-current"
@@ -237,18 +269,29 @@ shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
-id = "fold-transversal-d3-p1e-3--tsim-current-off"
-variant_id = "tsim-current-off"
+id = "fold-transversal-d3-p1e-3--tsim-current-survivor-records"
+variant_id = "tsim-current-survivor-records"
 workload_id = "fold-transversal-d3-p1e-3"
 implementation_id = "tsim-1.1.0"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "survivor-records"
+
+[[cases]]
+id = "fold-transversal-d3-p1e-3--tsim-current-records"
+variant_id = "tsim-current-records"
+workload_id = "fold-transversal-d3-p1e-3"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 8
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
 
 [[cases]]
 id = "fold-transversal-d5-p1e-3--tsim-current"
@@ -259,62 +302,51 @@ shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
-id = "fold-transversal-d5-p1e-3--tsim-current-off"
-variant_id = "tsim-current-off"
+id = "fold-transversal-d5-p1e-3--tsim-current-survivor-records"
+variant_id = "tsim-current-survivor-records"
 workload_id = "fold-transversal-d5-p1e-3"
 implementation_id = "tsim-1.1.0"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "survivor-records"
 
 [[cases]]
-id = "cain-15to1-d5-p1e-3--tsim-current-off"
-variant_id = "tsim-current-off"
+id = "fold-transversal-d5-p1e-3--tsim-current-records"
+variant_id = "tsim-current-records"
+workload_id = "fold-transversal-d5-p1e-3"
+implementation_id = "tsim-1.1.0"
+shots_per_call = 8
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
+
+[[cases]]
+id = "cain-15to1-d5-p1e-3--tsim-current-records"
+variant_id = "tsim-current-records"
 workload_id = "cain-15to1-d5-p1e-3"
 implementation_id = "tsim-1.1.0"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "records"
 
 [[cases]]
-id = "cain-15to1-d9-p1e-3--tsim-current-off"
-variant_id = "tsim-current-off"
+id = "cain-15to1-d9-p1e-3--tsim-current-records"
+variant_id = "tsim-current-records"
 workload_id = "cain-15to1-d9-p1e-3"
 implementation_id = "tsim-1.1.0"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
-
-[[cases]]
-id = "fold-transversal-d3-p1e-3--xtim-current"
-variant_id = "xtim-current"
-workload_id = "fold-transversal-d3-p1e-3"
-implementation_id = "xtim-4.3.0"
-shots_per_call = 8
-
-[cases.execution]
-batch_size = "auto"
-postselect = "on"
-
-[[cases]]
-id = "fold-transversal-d3-p1e-3--xtim-current-off"
-variant_id = "xtim-current-off"
-workload_id = "fold-transversal-d3-p1e-3"
-implementation_id = "xtim-4.3.0"
-shots_per_call = 8
-
-[cases.execution]
-batch_size = "auto"
-postselect = "off"
+job = "records"
 
 [[cases]]
 id = "fold-transversal-d5-p1e-3--xtim-current"
@@ -325,61 +357,48 @@ shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "on"
+job = "survivor-counts"
 
 [[cases]]
-id = "fold-transversal-d5-p1e-3--xtim-current-off"
-variant_id = "xtim-current-off"
+id = "fold-transversal-d5-p1e-3--xtim-current-survivor-records"
+variant_id = "xtim-current-survivor-records"
 workload_id = "fold-transversal-d5-p1e-3"
 implementation_id = "xtim-4.3.0"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "survivor-records"
 
 [[cases]]
-id = "cain-15to1-d5-p1e-3--xtim-current-off"
-variant_id = "xtim-current-off"
+id = "fold-transversal-d5-p1e-3--xtim-current-records"
+variant_id = "xtim-current-records"
+workload_id = "fold-transversal-d5-p1e-3"
+implementation_id = "xtim-4.3.0"
+shots_per_call = 8
+
+[cases.execution]
+batch_size = "auto"
+job = "records"
+
+[[cases]]
+id = "cain-15to1-d5-p1e-3--xtim-current-records"
+variant_id = "xtim-current-records"
 workload_id = "cain-15to1-d5-p1e-3"
 implementation_id = "xtim-4.3.0"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
+job = "records"
 
 [[cases]]
-id = "cain-15to1-d9-p1e-3--xtim-current-off"
-variant_id = "xtim-current-off"
+id = "cain-15to1-d9-p1e-3--xtim-current-records"
+variant_id = "xtim-current-records"
 workload_id = "cain-15to1-d9-p1e-3"
 implementation_id = "xtim-4.3.0"
 shots_per_call = 8
 
 [cases.execution]
 batch_size = "auto"
-postselect = "off"
-
-[[cases]]
-id = "msc-full-d5-cultivation-selected-p1e-3--symft-current"
-variant_id = "symft-current"
-workload_id = "msc-full-d5-cultivation-selected-p1e-3"
-implementation_id = "symft-2026.10.8"
-shots_per_call = 128
-
-[cases.execution]
-batch_size = "auto"
-options = { sample_chunk_shots = 0 }
-postselect = "on"
-
-[[cases]]
-id = "msc-full-d5-cultivation-selected-p1e-3--symft-current-off"
-variant_id = "symft-current-off"
-workload_id = "msc-full-d5-cultivation-selected-p1e-3"
-implementation_id = "symft-2026.10.8"
-shots_per_call = 128
-
-[cases.execution]
-batch_size = "auto"
-options = { sample_chunk_shots = 0 }
-postselect = "off"
+job = "records"
