@@ -87,8 +87,7 @@ def test_new_circuits_are_part_of_the_release_campaign():
         assert not case.workload.definition["semantics"]["postselect_all_detectors"]
         assert case.definition["shots_per_call"] == case.workload.definition["shots_per_call"]
         assert case.definition["execution"]["batch_size"] == "auto"
-    smoke_cases = [case for path in ("smoke.toml", "tsim-smoke.toml")
-                   for case in load_suite(ROOT / "campaigns" / path).cases]
+    smoke_cases = load_suite(ROOT / "campaigns/smoke.toml").cases
     assert NEW_WORKLOADS <= {case.workload.id for case in smoke_cases}
 
 

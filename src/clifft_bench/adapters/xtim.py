@@ -78,7 +78,9 @@ class XtimAdapter(Adapter):
         semantics = workload["semantics"]
         postselect = execution["job"] != "records"
         text = artifact_path.read_text()
+        started = time.perf_counter()
         circuit = xtim.Circuit(text)
+        parse_seconds = time.perf_counter() - started
         if circuit.num_expectations:
             raise ValueError("PAULI_EXPECTATION is outside the detector/observable contract")
         observable = int(semantics["observable_index"])
@@ -101,7 +103,7 @@ class XtimAdapter(Adapter):
         else:
             backend = "xdem"
             sampler = xtim.XdemSampler(model)
-        compile_seconds = time.perf_counter() - started
+        compile_seconds = parse_seconds + time.perf_counter() - started
         metadata = {
             "name": "xtim",
             "version": xtim.__version__,

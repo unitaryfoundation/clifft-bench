@@ -63,7 +63,5 @@ def test_survivor_counts_match_exact_noisy_law(
 
 
 def test_packed_output_is_unsupported_before_import():
-    from clifft_bench.adapters.base import UnsupportedConfiguration
-
-    with pytest.raises(UnsupportedConfiguration, match="job=records"):
+    with pytest.raises(ValueError, match="job=records"):
         SymftAdapter().validate_execution({"job": "records", "batch_size": "auto"}, {})

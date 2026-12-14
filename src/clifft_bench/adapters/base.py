@@ -16,31 +16,20 @@ ADAPTER_API_VERSION = "3"
 JOBS = ("records", "survivor-records", "survivor-counts")
 
 
-class UnsupportedConfiguration(ValueError):
-    """The adapter has no native implementation of the requested execution."""
-
-
-UNSUPPORTED_ERROR_TYPES = {UnsupportedConfiguration.__name__}
-
-
 @dataclass(frozen=True)
 class Counts:
     attempted_shots: int
     accepted_shots: int
     discarded_shots: int
     logical_errors: int
-    adapter_timing: dict[str, float] | None = None
 
-    def as_dict(self) -> dict[str, Any]:
-        value: dict[str, Any] = {
+    def as_dict(self) -> dict[str, int]:
+        return {
             "attempted_shots": self.attempted_shots,
             "accepted_shots": self.accepted_shots,
             "discarded_shots": self.discarded_shots,
             "logical_errors": self.logical_errors,
         }
-        if self.adapter_timing is not None:
-            value["adapter_timing"] = self.adapter_timing
-        return value
 
 
 class PreparedAdapter(ABC):
@@ -67,7 +56,7 @@ class Adapter(ABC):
         if mode not in JOBS:
             raise ValueError("unknown sampling job")
         if mode not in self.supported_jobs:
-            raise UnsupportedConfiguration(f"{self.name} does not support job={mode}")
+            raise ValueError(f"{self.name} does not support job={mode}")
         batch_size = execution["batch_size"]
         if batch_size != "auto" and (type(batch_size) is not int or batch_size < 1):
             raise ValueError('batch_size must be "auto" or a positive integer')
@@ -75,7 +64,7 @@ class Adapter(ABC):
         if type(threads) is not int or threads not in (1, 8):
             raise ValueError("threads must be 1 or 8")
         if threads not in self.supported_threads:
-            raise UnsupportedConfiguration(f"{self.name} does not support threads={threads}")
+            raise ValueError(f"{self.name} does not support threads={threads}")
         return threads
 
     def validate_options(self, options: dict[str, Any]) -> None:

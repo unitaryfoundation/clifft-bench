@@ -42,7 +42,6 @@ jobs:
       - run: python -m pip check
       - run: python -m pytest tests/test_reference_convention.py tests/test_results.py tests/test_symft_adapter.py tests/test_stim_adapter.py tests/test_xtim_adapter.py tests/test_distillation_15to1.py tests/test_code_switching.py
       - run: python -m pytest tests/test_workload_coverage.py -k 'not clifft'
-      - run: python -m pytest tests/test_runner.py -k symft
       - run: clifft-bench run --python "$(command -v python)" --case 'symft|xtim|stim' --min-sample-seconds 0.01 --repetitions 1 --output-dir /tmp/adapter-smoke
       - run: clifft-bench validate /tmp/adapter-smoke/raw.json
       # Cain's xtim preparation exceeds smoke deadlines. Run it in the bounded host pilot.
@@ -78,7 +77,7 @@ jobs:
       - run: python -m pip install -e '.[test]'
       - run: python -m pip check
       - run: python -m pytest tests/test_tsim_adapter.py tests/test_reference_convention.py tests/test_distillation_15to1.py tests/test_runner.py tests/test_code_switching.py tests/test_workload_coverage.py tests/test_fold_transversal.py tests/test_cain_distillation.py -k 'tsim or hamming'
-      - run: clifft-bench run --python "$(command -v python)" campaigns/tsim-smoke.toml --min-sample-seconds 0.01 --repetitions 1 --memory-limit-gib 12 --output-dir /tmp/tsim-smoke
+      - run: clifft-bench run --python "$(command -v python)" --case tsim --min-sample-seconds 0.01 --repetitions 1 --memory-limit-gib 12 --output-dir /tmp/tsim-smoke
       - run: clifft-bench validate /tmp/tsim-smoke/raw.json
       - run: clifft-bench run --python "$(command -v python)" campaigns/coverage-smoke.toml --case 'tsim' --memory-limit-gib 12 --output-dir /tmp/coverage-tsim
       - run: clifft-bench validate /tmp/coverage-tsim/raw.json

@@ -9,7 +9,6 @@ import signal
 import sys
 import time
 import traceback
-from collections import defaultdict
 from contextlib import contextmanager, redirect_stdout
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -107,7 +106,6 @@ def aggregate_sample(
     packed_output = None
     calls = 0
     elapsed = 0.0
-    adapter_timing_totals: dict[str, float] = defaultdict(float)
     started_at = utc_now()
     while calls == 0 or elapsed < min_seconds:
         if calls >= max_api_calls:
@@ -126,8 +124,6 @@ def aggregate_sample(
             else:
                 for key, shape in packed_output.items():
                     shape[0] += evidence["packed_output"][key][0]
-        for key, value in evidence.get("adapter_timing", {}).items():
-            adapter_timing_totals[key] += float(value)
         elapsed += duration
         calls += 1
     return {
@@ -139,7 +135,6 @@ def aggregate_sample(
         "throughput_attempted_shots_per_second": total["attempted_shots"] / elapsed,
         "seed_first": seed,
         "seed_last": seed + calls - 1,
-        "adapter_timing_totals": dict(sorted(adapter_timing_totals.items())),
         "peak_rss_bytes": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
         * (1 if sys.platform == "darwin" else 1024),
     }
