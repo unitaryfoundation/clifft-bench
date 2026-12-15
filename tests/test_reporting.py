@@ -723,6 +723,8 @@ def test_throughput_data_preserves_statistics_identities_and_sources(raw_result,
         abs(rate - statistics.median(rates)) for rate in rates
     )
     assert peer["sample_count"] == len(rates)
+    assert peer["high_variability"] and peer["sample_rates"] == rates
+    assert not current["high_variability"] and "sample_rates" not in current
     assert peer["shots_per_call"] == peer_result["cases"][-1]["execution"]["shots_per_call"]
     for role, source in (("primary", raw_result), ("peers", peer_result)):
         assert data["sources"][role]["run"]["id"] == source["run"]["id"]
@@ -904,6 +906,53 @@ def _add_eight_core_cases(*sources):
             }
             for comp in list(source["campaign"]["comparisons"])
         )
+
+
+@pytest.mark.parametrize("cores", [1, 8])
+@pytest.mark.parametrize("fastest, flagged", [(105, False), (105.001, True)])
+def test_variability_preserves_measurements_and_gates_scaling(peer_result, cores, fastest, flagged):
+    _add_eight_core_cases(peer_result)
+    case = next(c for c in peer_result["cases"] if c["case_id"].startswith("peer")
+                and c["execution"]["threads_requested"] == cores)
+    rates = [100] * len(case["samples"])
+    rates[0 if cores == 8 else -1] = fastest
+    for sample, rate in zip(case["samples"], rates, strict=True):
+        sample.update(throughput_attempted_shots_per_second=rate,
+                      duration_seconds=sample["attempted_shots"] / rate)
+    report = build_report(peer_result)
+    points = {v["threads_requested"]: v for panel in throughput_data(report)["panels"]
+              for row in panel["rows"] for v in row["values"] if v["case_id"].startswith("peer")}
+    assert points[cores]["outcome"] == "measured"
+    assert points[cores]["high_variability"] is flagged
+    assert points[cores].get("sample_rates") == (rates if flagged else None)
+    assert points[cores]["median_attempted_shots_per_second"] == statistics.median(rates)
+    assert (points[8]["eight_core_speedup"] is None) is flagged
+    assert report["rows"]["current-8c"]["eight_core_speedup"] == 10
+    assert ("†" in review_summary(report)) is flagged
+
+
+@pytest.mark.parametrize("variable", [False, True])
+def test_throughput_marks_only_variable_rates_and_explains_visible_marks(peer_result, variable):
+    pytest.importorskip("matplotlib")
+    import matplotlib.pyplot as plt
+
+    from clifft_bench.report import _render_throughput
+
+    peer = peer_result["cases"][-1]
+    if variable:
+        sample = peer["samples"][0]
+        sample["throughput_attempted_shots_per_second"] *= 2
+        sample["duration_seconds"] /= 2
+    report = build_report(peer_result)
+    figure = _render_throughput(report, "light")
+    try:
+        marked = [t for axis in figure.axes for t in axis.texts if "†" in t.get_text()]
+        notes = [t for t in figure.texts if "†" in t.get_text()]
+        assert len(marked) == len(notes) == int(variable)
+        if variable:
+            assert marked[0].xy[0] == report["rows"]["peer"]["median_attempted_shots_per_second"]
+    finally:
+        plt.close(figure)
 
 
 @pytest.mark.parametrize("cores,other", [(1, 8), (8, 1)])

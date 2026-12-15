@@ -41,6 +41,10 @@ THROUGHPUT_MODES = (
 THROUGHPUT_JOBS = tuple(job for job, _, _, _ in THROUGHPUT_MODES)
 THROUGHPUT_STEMS = tuple(stem for _, stem, _, _ in THROUGHPUT_MODES)
 FIGURES = (*THROUGHPUT_STEMS, "release-change")
+VARIABILITY_PERCENT = 5
+VARIABILITY_NOTE = (
+    f"† The fastest timed repetition exceeded the slowest by more than {VARIABILITY_PERCENT}%."
+)
 WORKLOAD_GROUPS = (
     ("Magic-state preparation", (
         "magic-state-cultivation", "magic-state-cultivation-full",
@@ -69,10 +73,19 @@ THEMES = {
 }
 
 
-def _add_speedups(cases: list[dict], rows: dict[str, dict], flagged: set[str]) -> None:
-    """Match core counts within one execution, using the full measurement inputs."""
+def _add_throughput_metrics(
+    cases: list[dict], rows: dict[str, dict], disagreements: set[str],
+) -> None:
+    """Flag variable rates and match core counts within one execution."""
     groups = {}
     for case in cases:
+        row = rows[case["case_id"]]
+        row["eight_core_speedup"] = None
+        rates = [s["throughput_attempted_shots_per_second"] for s in case["samples"]]
+        variable = (
+            case["status"] == "success" and max(rates) / min(rates) > 1 + VARIABILITY_PERCENT / 100
+        )
+        row["variable_rates"] = rates if variable else None
         execution, workload = case["execution"], case["workload"]
         key = (
             case["simulator"]["implementation_id"], case["simulator"]["commit_sha"],
@@ -83,14 +96,12 @@ def _add_speedups(cases: list[dict], rows: dict[str, dict], flagged: set[str]) -
                                      "memory_limit_bytes", "min_sample_seconds",
                                      "request_timeout_seconds", "repetitions")),
         )
-        row = rows[case["case_id"]]
-        row["eight_core_speedup"] = None
         groups.setdefault(key, {}).setdefault(execution["threads_requested"], []).append(row)
     for budgets in groups.values():
         single, multi = budgets.get(1, []), budgets.get(8, [])
         if (len(single) == len(multi) == 1
-                and single[0]["status"] == multi[0]["status"] == "success"
-                and single[0]["case_id"] not in flagged and multi[0]["case_id"] not in flagged):
+                and all(r["status"] == "success" and not r["variable_rates"]
+                        and r["case_id"] not in disagreements for r in (single[0], multi[0]))):
             rate = "median_attempted_shots_per_second"
             multi[0]["eight_core_speedup"] = multi[0][rate] / single[0][rate]
 
@@ -140,10 +151,10 @@ def build_report(document: dict, *, peer_document: dict | None = None) -> dict[s
     if peer_document is not None:
         _add_peer_results(report, peer_document)
     # Reused peers are screened against this execution's Clifft samples.
-    flagged = {entry["cases"][variant]["case_id"] for entry in report["tools"]
-               for variant in entry.get("disagreements", {})}
+    disagreements = {entry["cases"][variant]["case_id"] for entry in report["tools"]
+                     for variant in entry.get("disagreements", {})}
     for source in report["sources"].values():
-        _add_speedups(source["cases"], report["rows"], flagged)
+        _add_throughput_metrics(source["cases"], report["rows"], disagreements)
     return report
 
 
@@ -385,11 +396,15 @@ def review_summary(report: dict) -> str:
             "compile_seconds", "first_call_warmup_seconds", "peak_active_width",
             "median_attempted_shots_per_second",
         )]
+        if row["variable_rates"]:
+            values[-1] += "†"
         ratio = row["eight_core_speedup"]
         speedup = f"{ratio:.4g}×" if ratio is not None else "—"
         lines.append(f"| {case['case_id']} | {row['job']} | "
                      f"{row['shots_per_call']} | {' | '.join(values)} | "
                      f"{row['threads_requested']} | {speedup} |")
+    if any(row["variable_rates"] for row in report["rows"].values()):
+        lines += ["", VARIABILITY_NOTE, "Scaling is withheld if either core budget is marked."]
     lines += [
         "",
         "## Paired comparisons",
@@ -697,9 +712,12 @@ def throughput_data(report: dict) -> dict:
                 if outcome == "disagrees":
                     value["median_attempted_shots_per_second"] = None
                     value["mad_attempted_shots_per_second"] = None
-                values.append(value)
                 if outcome == "measured":
+                    value["high_variability"] = bool(row["variable_rates"])
+                    if row["variable_rates"]:
+                        value["sample_rates"] = row["variable_rates"]
                     rates.append(value["median_attempted_shots_per_second"])
+                values.append(value)
             rows.append({
                 "workload_id": workload["id"], "baseline_variant": entry["variant"],
                 "label": _workload_label(representative),
@@ -949,6 +967,7 @@ def _render_throughput_mode(
     )
     figure = plt.figure(figsize=(fig_width, height))
     has_rows = any(rows for _, rows in bands)
+    show_variability_note = False
     used, consumed = set(), top
 
     for band_index, (heading, rows, names, heights, positions, extent) in enumerate(layouts):
@@ -1003,13 +1022,16 @@ def _render_throughput_mode(
                         state = _point_outcome(entry, variant, report)
                         used.add(variant)
                         if state == "measured":
-                            rate = report["rows"][case["case_id"]][
-                                "median_attempted_shots_per_second"
-                            ]
+                            measurement = report["rows"][case["case_id"]]
+                            rate = measurement["median_attempted_shots_per_second"]
+                            label = f"{_number_label(rate)}/s"
+                            if measurement["variable_rates"]:
+                                label += " †"
+                                show_variability_note = True
                             axis.hlines(py, low, rate, color=color, linewidth=2.2, zorder=3)
                             axis.plot(rate, py, marker, color=color, markersize=6.5, zorder=4)
                             axis.annotate(
-                                f"{_number_label(rate)}/s", (rate, py), xytext=(6, 0),
+                                label, (rate, py), xytext=(6, 0),
                                 textcoords="offset points", va="center", color=color,
                                 fontsize=10.5, fontweight="bold", zorder=4,
                             )
@@ -1054,6 +1076,8 @@ def _render_throughput_mode(
         0.02, 1 - 0.40 / height, subtitle, ha="left", va="top",
         fontsize=10.5, alpha=0.78,
     )
+    if show_variability_note:
+        figure.text(0.02, 0, VARIABILITY_NOTE, va="top", fontsize=10.5)
     return figure
 
 

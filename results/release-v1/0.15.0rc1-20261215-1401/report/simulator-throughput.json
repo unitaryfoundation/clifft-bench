@@ -291,6 +291,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.02122546299960959,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1886.9868281614035,
               "median_attempted_shots_per_second": 14660003.354591306,
               "outcome": "measured",
@@ -359,6 +360,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.2577355029998216,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 12380.26402804628,
               "median_attempted_shots_per_second": 7490430.763149885,
               "outcome": "measured",
@@ -396,6 +398,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.015148115000556572,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1265.4074590317905,
               "median_attempted_shots_per_second": 20300430.912556026,
               "outcome": "measured",
@@ -420,6 +423,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.007788818999870273,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2004.545280188322,
               "median_attempted_shots_per_second": 37347741.246599264,
               "outcome": "measured",
@@ -466,6 +470,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.24451406600019254,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3303.61751732789,
               "median_attempted_shots_per_second": 12772780.933593633,
               "outcome": "measured",
@@ -503,6 +508,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 2.325730883999313,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1.705762692654389,
               "median_attempted_shots_per_second": 113138.34701665543,
               "outcome": "measured",
@@ -527,6 +533,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.051443220998407924,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1245.635987318121,
               "median_attempted_shots_per_second": 5176906.058946464,
               "outcome": "measured",
@@ -573,6 +580,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 6.035864423000021,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 34.61602199447225,
               "median_attempted_shots_per_second": 44877.30338982478,
               "outcome": "measured",
@@ -610,6 +618,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.2929196309996769,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 61.265850797179155,
               "median_attempted_shots_per_second": 920700.1779134332,
               "outcome": "measured",
@@ -634,6 +643,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.047707769999760785,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1283.1779081309214,
               "median_attempted_shots_per_second": 5777303.671996618,
               "outcome": "measured",
@@ -680,6 +690,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.6820381629995609,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 974.0317924774718,
               "median_attempted_shots_per_second": 603009.1643555415,
               "outcome": "measured",
@@ -826,6 +837,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.08321799999976065,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 12.7577898237505,
               "median_attempted_shots_per_second": 342181.7554237154,
               "outcome": "measured",
@@ -850,6 +862,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.03869673599911039,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 7360.848422812996,
               "median_attempted_shots_per_second": 617366.8277891434,
               "outcome": "measured",
@@ -896,6 +909,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.22570151099989744,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 349.6159883373184,
               "median_attempted_shots_per_second": 273241.7382003423,
               "outcome": "measured",
@@ -933,6 +947,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.07238231099927361,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 53.07990917854477,
               "median_attempted_shots_per_second": 932244.3293332319,
               "outcome": "measured",
@@ -957,11 +972,17 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 26.843521695000163,
+              "high_variability": true,
               "mad_attempted_shots_per_second": 60140.39563194353,
               "median_attempted_shots_per_second": 61814.75131987155,
               "outcome": "measured",
               "peak_active_width": null,
               "sample_count": 3,
+              "sample_rates": [
+                1674.3556879280206,
+                61814.75131987155,
+                150623.2553514155
+              ],
               "sampling_backend": "twirl",
               "shots_per_call": 16384,
               "source": "primary",
@@ -1003,6 +1024,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.2295648599993001,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 49.593342622509226,
               "median_attempted_shots_per_second": 921381.5018334171,
               "outcome": "measured",
@@ -1040,6 +1062,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.26598243599983107,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 12.888111711945385,
               "median_attempted_shots_per_second": 270199.48762175464,
               "outcome": "measured",
@@ -1112,6 +1135,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.2158139780003694,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1075.167273086321,
               "median_attempted_shots_per_second": 343941.9681976147,
               "outcome": "measured",
@@ -1149,6 +1173,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.0025631130001784186,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 43544.3320992887,
               "median_attempted_shots_per_second": 180223306.3026707,
               "outcome": "measured",
@@ -1173,6 +1198,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.0013688569997611921,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 72851.41146850586,
               "median_attempted_shots_per_second": 227211704.2725979,
               "outcome": "measured",
@@ -1219,6 +1245,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.23679514000014024,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1617.4539244659245,
               "median_attempted_shots_per_second": 18895209.327734448,
               "outcome": "measured",
@@ -1256,6 +1283,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.03992106799978501,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 123.05618092790246,
               "median_attempted_shots_per_second": 6955989.469529971,
               "outcome": "measured",
@@ -1324,6 +1352,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.26999429300030897,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 187.4302173834294,
               "median_attempted_shots_per_second": 5869294.605480915,
               "outcome": "measured",
@@ -1361,6 +1390,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.0038550389999727486,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 18117.087096363306,
               "median_attempted_shots_per_second": 92114867.98074514,
               "outcome": "measured",
@@ -1385,6 +1415,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.00976707999870996,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 749.0743814222515,
               "median_attempted_shots_per_second": 27594619.84338498,
               "outcome": "measured",
@@ -1431,6 +1462,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.2318237900008171,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 784.5514601245522,
               "median_attempted_shots_per_second": 22875285.247399885,
               "outcome": "measured",
@@ -1477,6 +1509,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.006691003000014462,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 41260.30655846,
               "median_attempted_shots_per_second": 105685638.54838538,
               "outcome": "measured",
@@ -1523,6 +1556,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.2481485829994199,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 100840.91717266291,
               "median_attempted_shots_per_second": 15455096.774984641,
               "outcome": "measured",
@@ -1560,6 +1594,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.004513113000939484,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 99241.09727913141,
               "median_attempted_shots_per_second": 142592378.1356413,
               "outcome": "measured",
@@ -1584,6 +1619,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.0015563980014121626,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 134.42550027370453,
               "median_attempted_shots_per_second": 284866515.0833382,
               "outcome": "measured",
@@ -1608,6 +1644,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.23422122199917794,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 8750.180969398469,
               "median_attempted_shots_per_second": 19520176.186374184,
               "outcome": "measured",
@@ -1645,6 +1682,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.33979792699938116,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 119.86617850908078,
               "median_attempted_shots_per_second": 795299.1184509505,
               "outcome": "measured",
@@ -1669,6 +1707,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.007221285999548854,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3156.80500882864,
               "median_attempted_shots_per_second": 41217078.51296736,
               "outcome": "measured",
@@ -1693,6 +1732,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 2.121265072000824,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 310.48576301394496,
               "median_attempted_shots_per_second": 135259.32763717376,
               "outcome": "measured",
@@ -1730,6 +1770,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.04600441500042507,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 960.1215844778344,
               "median_attempted_shots_per_second": 6718271.027700016,
               "outcome": "measured",
@@ -1754,6 +1795,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.006726284002070315,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 5123.684216812253,
               "median_attempted_shots_per_second": 45332875.902246304,
               "outcome": "measured",
@@ -1778,6 +1820,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.38709461399957945,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 9903.608438953292,
               "median_attempted_shots_per_second": 1673897.5067117591,
               "outcome": "measured",
@@ -1924,6 +1967,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.04306765399996948,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 33.04921188764274,
               "median_attempted_shots_per_second": 2486375.2623305283,
               "outcome": "measured",
@@ -1942,17 +1986,23 @@
               "compile_seconds": 1.766032045998145,
               "count_method": null,
               "disagreement": null,
-              "eight_core_speedup": 3.025519163557694,
+              "eight_core_speedup": null,
               "error": null,
               "events": {
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.022370230002707103,
+              "high_variability": true,
               "mad_attempted_shots_per_second": 90532.35998949385,
               "median_attempted_shots_per_second": 1867855.1684208761,
               "outcome": "measured",
               "peak_active_width": null,
               "sample_count": 3,
+              "sample_rates": [
+                1958387.52841037,
+                1867855.1684208761,
+                1623158.642196555
+              ],
               "sampling_backend": "twirl",
               "shots_per_call": 16384,
               "source": "primary",
@@ -1972,6 +2022,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.19014178299767082,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1772.026726009557,
               "median_attempted_shots_per_second": 749776.6064753153,
               "outcome": "measured",
@@ -2009,6 +2060,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.05797675600115326,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1324.7049784073606,
               "median_attempted_shots_per_second": 4695104.703102152,
               "outcome": "measured",
@@ -2027,17 +2079,23 @@
               "compile_seconds": 269.84037384800104,
               "count_method": null,
               "disagreement": null,
-              "eight_core_speedup": 28.31234372388488,
+              "eight_core_speedup": null,
               "error": null,
               "events": {
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 3.951897729002667,
+              "high_variability": true,
               "mad_attempted_shots_per_second": 1934.094984856667,
               "median_attempted_shots_per_second": 1750120.4865746698,
               "outcome": "measured",
               "peak_active_width": null,
               "sample_count": 3,
+              "sample_rates": [
+                1160868.813083138,
+                1752054.5815595265,
+                1750120.4865746698
+              ],
               "sampling_backend": "twirl",
               "shots_per_call": 16384,
               "source": "primary",
@@ -2057,6 +2115,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.2284671659981541,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 4051.2748326996807,
               "median_attempted_shots_per_second": 1487373.0798106156,
               "outcome": "measured",
@@ -2094,6 +2153,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.21928869400107942,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 165.61622085049748,
               "median_attempted_shots_per_second": 1265383.2702412864,
               "outcome": "measured",
@@ -2144,6 +2204,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.1942653039986908,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 47.652767074410804,
               "median_attempted_shots_per_second": 760259.5451944362,
               "outcome": "measured",
@@ -2181,6 +2242,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.0022861409997858573,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 418693.5494719744,
               "median_attempted_shots_per_second": 672129256.3289567,
               "outcome": "measured",
@@ -2205,6 +2267,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.000754704000428319,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 792492.1088846922,
               "median_attempted_shots_per_second": 1019976496.0661463,
               "outcome": "measured",
@@ -2229,6 +2292,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.23952525299864647,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 40026.726475432515,
               "median_attempted_shots_per_second": 26376643.973947324,
               "outcome": "measured",
@@ -2266,6 +2330,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.0072590469990245765,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 10065.237589418888,
               "median_attempted_shots_per_second": 56578874.7377996,
               "outcome": "measured",
@@ -2312,6 +2377,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.23830343400004494,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 19200.645535608754,
               "median_attempted_shots_per_second": 15579463.260702798,
               "outcome": "measured",
@@ -2349,6 +2415,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.0023027509996609297,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 231298.99047923088,
               "median_attempted_shots_per_second": 478536143.70638895,
               "outcome": "measured",
@@ -2373,6 +2440,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.009938710001733853,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 6232.617595538497,
               "median_attempted_shots_per_second": 53740866.84828057,
               "outcome": "measured",
@@ -2397,6 +2465,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.22903125200173235,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 66365.38407921791,
               "median_attempted_shots_per_second": 150354961.68487474,
               "outcome": "measured",
@@ -2445,6 +2514,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.017937381000137975,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 25.938217371702194,
               "median_attempted_shots_per_second": 18684559.59919266,
               "outcome": "measured",
@@ -2493,6 +2563,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.24567639300039446,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2637.8213403802365,
               "median_attempted_shots_per_second": 13907964.917323723,
               "outcome": "measured",
@@ -2532,6 +2603,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.014261623000038526,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1784.1370399519801,
               "median_attempted_shots_per_second": 22359042.49225195,
               "outcome": "measured",
@@ -2558,6 +2630,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.004892975000075239,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2761.7297767698765,
               "median_attempted_shots_per_second": 56772897.89893704,
               "outcome": "measured",
@@ -2584,6 +2657,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.2557053780001297,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 835.0987883601338,
               "median_attempted_shots_per_second": 16153871.461444763,
               "outcome": "measured",
@@ -2623,6 +2697,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.04582510199998069,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 118.83694723062217,
               "median_attempted_shots_per_second": 8350663.9086823175,
               "outcome": "measured",
@@ -2649,6 +2724,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.015085425000506802,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3557.352025296539,
               "median_attempted_shots_per_second": 17663541.988086883,
               "outcome": "measured",
@@ -2675,6 +2751,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.27701207300015085,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1430.4202335067093,
               "median_attempted_shots_per_second": 2436324.6896888744,
               "outcome": "measured",
@@ -2714,6 +2791,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.037532403000113845,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 131.98875089548528,
               "median_attempted_shots_per_second": 10259476.63712106,
               "outcome": "measured",
@@ -2740,6 +2818,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.014685023999845725,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 795.4530525803566,
               "median_attempted_shots_per_second": 18059806.50510429,
               "outcome": "measured",
@@ -2766,6 +2845,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.24111152900059096,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1057.6554355248809,
               "median_attempted_shots_per_second": 9323604.611687347,
               "outcome": "measured",
@@ -2914,6 +2994,7 @@
                 "logical_errors": 962
               },
               "first_call_warmup_seconds": 0.07903301999976975,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 159.01985421730205,
               "median_attempted_shots_per_second": 752481.0424119368,
               "outcome": "measured",
@@ -2940,6 +3021,7 @@
                 "logical_errors": 956
               },
               "first_call_warmup_seconds": 0.024221392000072228,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 832.6676753127249,
               "median_attempted_shots_per_second": 791905.9037177616,
               "outcome": "measured",
@@ -2966,6 +3048,7 @@
                 "logical_errors": 984
               },
               "first_call_warmup_seconds": 0.19686440099940228,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 44.95711035921704,
               "median_attempted_shots_per_second": 565655.0031317823,
               "outcome": "measured",
@@ -3005,6 +3088,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.0042678919999161735,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2378.222990974784,
               "median_attempted_shots_per_second": 94938292.94519804,
               "outcome": "measured",
@@ -3031,6 +3115,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.0016275389998554601,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2788.615565061569,
               "median_attempted_shots_per_second": 180801153.49706423,
               "outcome": "measured",
@@ -3057,6 +3142,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.24182158500025253,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 915.2318586744368,
               "median_attempted_shots_per_second": 14580506.42451128,
               "outcome": "measured",
@@ -3096,6 +3182,7 @@
                 "logical_errors": 8859
               },
               "first_call_warmup_seconds": 0.022045133000119677,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 42.86509210988879,
               "median_attempted_shots_per_second": 12979563.185695168,
               "outcome": "measured",
@@ -3144,6 +3231,7 @@
                 "logical_errors": 8915
               },
               "first_call_warmup_seconds": 0.25521067599947855,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 487.96708573773503,
               "median_attempted_shots_per_second": 8456617.42341137,
               "outcome": "measured",
@@ -3192,6 +3280,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.007295295999938389,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3966.457219913602,
               "median_attempted_shots_per_second": 131909823.1795828,
               "outcome": "measured",
@@ -3240,6 +3329,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.23696156500045618,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 11094.468584001064,
               "median_attempted_shots_per_second": 20380477.28019672,
               "outcome": "measured",
@@ -3279,6 +3369,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.00461977299892169,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 33537.3081548512,
               "median_attempted_shots_per_second": 155581835.2772196,
               "outcome": "measured",
@@ -3305,6 +3396,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.001294854999287054,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 22966.931607961655,
               "median_attempted_shots_per_second": 357144190.2146374,
               "outcome": "measured",
@@ -3331,6 +3423,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.23756929000046512,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 63711.423070859164,
               "median_attempted_shots_per_second": 22694784.207848836,
               "outcome": "measured",
@@ -3370,6 +3463,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.019494575000862824,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 20587.38377444446,
               "median_attempted_shots_per_second": 63151283.735263504,
               "outcome": "measured",
@@ -3396,6 +3490,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.002724623000176507,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 16279.190858989954,
               "median_attempted_shots_per_second": 135049912.8687353,
               "outcome": "measured",
@@ -3422,6 +3517,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.19612872899961076,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 32176.3468035385,
               "median_attempted_shots_per_second": 10273321.44110373,
               "outcome": "measured",
@@ -3461,6 +3557,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.01602557000114757,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 5194.191053509712,
               "median_attempted_shots_per_second": 76763022.85069375,
               "outcome": "measured",
@@ -3487,6 +3584,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.002788793999570771,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 47123.35608449578,
               "median_attempted_shots_per_second": 119652142.59981447,
               "outcome": "measured",
@@ -3513,6 +3611,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.22271187899968936,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 144549.13531696796,
               "median_attempted_shots_per_second": 27717117.65408106,
               "outcome": "measured",
@@ -3661,6 +3760,7 @@
                 "logical_errors": 959
               },
               "first_call_warmup_seconds": 0.0637935649992869,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 43.07370270136744,
               "median_attempted_shots_per_second": 4600860.055463828,
               "outcome": "measured",
@@ -3687,6 +3787,7 @@
                 "logical_errors": 956
               },
               "first_call_warmup_seconds": 0.020575999000357115,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 911.2756769242696,
               "median_attempted_shots_per_second": 2631616.539509711,
               "outcome": "measured",
@@ -3713,6 +3814,7 @@
                 "logical_errors": 984
               },
               "first_call_warmup_seconds": 0.1854649659999268,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 5831.6164407259785,
               "median_attempted_shots_per_second": 1822479.925327743,
               "outcome": "measured",
@@ -3752,6 +3854,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.0024565139992773766,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 209932.40555596352,
               "median_attempted_shots_per_second": 474050480.2851606,
               "outcome": "measured",
@@ -3778,6 +3881,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.0008733039994694991,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 144008.3824738264,
               "median_attempted_shots_per_second": 705852202.4244536,
               "outcome": "measured",
@@ -3804,6 +3908,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.24506322600063868,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 126913.50347326323,
               "median_attempted_shots_per_second": 21087850.216158662,
               "outcome": "measured",
@@ -3843,6 +3948,7 @@
                 "logical_errors": 8859
               },
               "first_call_warmup_seconds": 0.0051679850002983585,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 80260.12653112411,
               "median_attempted_shots_per_second": 94873120.83875614,
               "outcome": "measured",
@@ -3891,6 +3997,7 @@
                 "logical_errors": 8915
               },
               "first_call_warmup_seconds": 0.23895906600046146,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 15289.774496540427,
               "median_attempted_shots_per_second": 40205899.115684494,
               "outcome": "measured",
@@ -3939,6 +4046,7 @@
                 "logical_errors": 110
               },
               "first_call_warmup_seconds": 0.010393614999998135,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 927.2477572336793,
               "median_attempted_shots_per_second": 33079820.92940272,
               "outcome": "measured",
@@ -4009,6 +4117,7 @@
                 "logical_errors": 55
               },
               "first_call_warmup_seconds": 0.24372824600004606,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 11256.988933572546,
               "median_attempted_shots_per_second": 13901575.460547527,
               "outcome": "measured",
@@ -4048,6 +4157,7 @@
                 "logical_errors": 1043
               },
               "first_call_warmup_seconds": 0.008669526000062433,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2728.731943823397,
               "median_attempted_shots_per_second": 38109091.85201398,
               "outcome": "measured",
@@ -4074,6 +4184,7 @@
                 "logical_errors": 39
               },
               "first_call_warmup_seconds": 0.16805081500001506,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 50.073997762054205,
               "median_attempted_shots_per_second": 1560549.2827012516,
               "outcome": "measured",
@@ -4100,6 +4211,7 @@
                 "logical_errors": 1516
               },
               "first_call_warmup_seconds": 0.004990885000097478,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 4991.707964643836,
               "median_attempted_shots_per_second": 56099207.20820815,
               "outcome": "measured",
@@ -4126,6 +4238,7 @@
                 "logical_errors": 429
               },
               "first_call_warmup_seconds": 13.47422746999996,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 786.1179306078702,
               "median_attempted_shots_per_second": 16096526.03121403,
               "outcome": "measured",
@@ -4165,6 +4278,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.03536701500001982,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 704.1238077450544,
               "median_attempted_shots_per_second": 10239078.562104734,
               "outcome": "measured",
@@ -4213,6 +4327,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.015309329000047,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 673.0586153306067,
               "median_attempted_shots_per_second": 17481879.73673177,
               "outcome": "measured",
@@ -4239,6 +4354,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.27723711199996615,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 533.414175673388,
               "median_attempted_shots_per_second": 2445157.731214721,
               "outcome": "measured",
@@ -4278,6 +4394,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.030058267000072192,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 167.15430690720677,
               "median_attempted_shots_per_second": 12618953.615677137,
               "outcome": "measured",
@@ -4304,6 +4421,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 5.884134641000173,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 13.537869648906053,
               "median_attempted_shots_per_second": 44804.65670716518,
               "outcome": "measured",
@@ -4330,6 +4448,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.015691271999912715,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1136.8472168520093,
               "median_attempted_shots_per_second": 16904598.594830018,
               "outcome": "measured",
@@ -4356,6 +4475,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.23948665100010658,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 68.75816908106208,
               "median_attempted_shots_per_second": 9330508.603569422,
               "outcome": "measured",
@@ -4504,6 +4624,7 @@
                 "logical_errors": 3221183
               },
               "first_call_warmup_seconds": 0.03799245700008669,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 15.438857280416414,
               "median_attempted_shots_per_second": 1220607.2041455086,
               "outcome": "measured",
@@ -4552,6 +4673,7 @@
                 "logical_errors": 2074794
               },
               "first_call_warmup_seconds": 0.02371135399994273,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 20.746829693438485,
               "median_attempted_shots_per_second": 785714.3935301118,
               "outcome": "measured",
@@ -4578,6 +4700,7 @@
                 "logical_errors": 1494884
               },
               "first_call_warmup_seconds": 0.19699973399997361,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 99.64537915098481,
               "median_attempted_shots_per_second": 566290.8753022366,
               "outcome": "measured",
@@ -4617,6 +4740,7 @@
                 "logical_errors": 1182
               },
               "first_call_warmup_seconds": 0.0012515869999560891,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 6902.724735856056,
               "median_attempted_shots_per_second": 737645387.2735647,
               "outcome": "measured",
@@ -4643,6 +4767,7 @@
                 "logical_errors": 1
               },
               "first_call_warmup_seconds": 0.27442125200013834,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 4.280200068838894,
               "median_attempted_shots_per_second": 955449.5379575145,
               "outcome": "measured",
@@ -4669,6 +4794,7 @@
                 "logical_errors": 247
               },
               "first_call_warmup_seconds": 0.0018531190000885545,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 561.4511885643005,
               "median_attempted_shots_per_second": 169730741.79238456,
               "outcome": "measured",
@@ -4695,6 +4821,7 @@
                 "logical_errors": 32
               },
               "first_call_warmup_seconds": 0.24186865599995144,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3135.527736114338,
               "median_attempted_shots_per_second": 15238678.280548336,
               "outcome": "measured",
@@ -4734,6 +4861,7 @@
                 "logical_errors": 21375333
               },
               "first_call_warmup_seconds": 0.02013383399992108,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 513.682655243203,
               "median_attempted_shots_per_second": 14112626.398826953,
               "outcome": "measured",
@@ -4760,6 +4888,7 @@
                 "logical_errors": 2356363
               },
               "first_call_warmup_seconds": 0.16957671299996946,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 12.663432841887698,
               "median_attempted_shots_per_second": 1548058.4270767164,
               "outcome": "measured",
@@ -4808,6 +4937,7 @@
                 "logical_errors": 12798088
               },
               "first_call_warmup_seconds": 0.2525348589999794,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 458.96952864155173,
               "median_attempted_shots_per_second": 8454546.212748382,
               "outcome": "measured",
@@ -4856,6 +4986,7 @@
                 "logical_errors": 720
               },
               "first_call_warmup_seconds": 0.004255470999851241,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 26727.789433151484,
               "median_attempted_shots_per_second": 222447979.58321646,
               "outcome": "measured",
@@ -4926,6 +5057,7 @@
                 "logical_errors": 74
               },
               "first_call_warmup_seconds": 0.24546795100104646,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 62596.68128335476,
               "median_attempted_shots_per_second": 20871065.507072583,
               "outcome": "measured",
@@ -4965,6 +5097,7 @@
                 "logical_errors": 7106
               },
               "first_call_warmup_seconds": 0.0032954669986793306,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 29157.193408310413,
               "median_attempted_shots_per_second": 252529832.04700264,
               "outcome": "measured",
@@ -4991,6 +5124,7 @@
                 "logical_errors": 327
               },
               "first_call_warmup_seconds": 0.022399438999855192,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2832.9374860860407,
               "median_attempted_shots_per_second": 12245545.04493825,
               "outcome": "measured",
@@ -5017,6 +5151,7 @@
                 "logical_errors": 9237
               },
               "first_call_warmup_seconds": 0.0014550279993272852,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 585627.8433829546,
               "median_attempted_shots_per_second": 330694601.42514944,
               "outcome": "measured",
@@ -5043,6 +5178,7 @@
                 "logical_errors": 618
               },
               "first_call_warmup_seconds": 1.3553802160004125,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 55153.54595098272,
               "median_attempted_shots_per_second": 22883090.618500013,
               "outcome": "measured",
@@ -5082,6 +5218,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.013806819000819814,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1079.5110978931189,
               "median_attempted_shots_per_second": 76715278.50274743,
               "outcome": "measured",
@@ -5130,6 +5267,7 @@
                 "logical_errors": 1
               },
               "first_call_warmup_seconds": 0.003205635000995244,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 8983.07462349534,
               "median_attempted_shots_per_second": 134691767.0069073,
               "outcome": "measured",
@@ -5156,6 +5294,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.19847011599995312,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 21292.318063175306,
               "median_attempted_shots_per_second": 10344230.038436677,
               "outcome": "measured",
@@ -5195,6 +5334,7 @@
                 "logical_errors": 4
               },
               "first_call_warmup_seconds": 0.012541022999357665,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 22392.605483025312,
               "median_attempted_shots_per_second": 94758165.38529895,
               "outcome": "measured",
@@ -5221,6 +5361,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.7727406119993248,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 535.8320739592891,
               "median_attempted_shots_per_second": 343575.3946746512,
               "outcome": "measured",
@@ -5247,6 +5388,7 @@
                 "logical_errors": 1
               },
               "first_call_warmup_seconds": 0.0030001939994690474,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 78080.01609322429,
               "median_attempted_shots_per_second": 115713892.13698605,
               "outcome": "measured",
@@ -5273,6 +5415,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.22570750699924247,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 143739.77534155175,
               "median_attempted_shots_per_second": 27884386.954829223,
               "outcome": "measured",
@@ -5421,6 +5564,7 @@
                 "logical_errors": 17733870
               },
               "first_call_warmup_seconds": 0.0269084940009634,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 347.1899164794013,
               "median_attempted_shots_per_second": 6719818.827484304,
               "outcome": "measured",
@@ -5469,6 +5613,7 @@
                 "logical_errors": 6924286
               },
               "first_call_warmup_seconds": 0.021795226000904222,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 501.4488896904513,
               "median_attempted_shots_per_second": 2624928.552236974,
               "outcome": "measured",
@@ -5495,6 +5640,7 @@
                 "logical_errors": 4788111
               },
               "first_call_warmup_seconds": 0.19322346599983575,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 780.0874566705897,
               "median_attempted_shots_per_second": 1816540.6229545672,
               "outcome": "measured",
@@ -5534,6 +5680,7 @@
                 "logical_errors": 1914
               },
               "first_call_warmup_seconds": 0.0018403899994154926,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 823072.4850440025,
               "median_attempted_shots_per_second": 1205447127.4280407,
               "outcome": "measured",
@@ -5560,6 +5707,7 @@
                 "logical_errors": 9
               },
               "first_call_warmup_seconds": 0.03443906599932234,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 4427.849636325613,
               "median_attempted_shots_per_second": 7663647.530620193,
               "outcome": "measured",
@@ -5586,6 +5734,7 @@
                 "logical_errors": 860
               },
               "first_call_warmup_seconds": 0.0010872059992834693,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 73462.83081907034,
               "median_attempted_shots_per_second": 535008567.2363251,
               "outcome": "measured",
@@ -5612,6 +5761,7 @@
                 "logical_errors": 40
               },
               "first_call_warmup_seconds": 0.23702876899915282,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 178063.79780512303,
               "median_attempted_shots_per_second": 21589910.399052475,
               "outcome": "measured",
@@ -5651,6 +5801,7 @@
                 "logical_errors": 155851640
               },
               "first_call_warmup_seconds": 0.0046405929988395656,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 15687.16030883789,
               "median_attempted_shots_per_second": 102941529.13502,
               "outcome": "measured",
@@ -5677,6 +5828,7 @@
                 "logical_errors": 18263269
               },
               "first_call_warmup_seconds": 0.02231370800109289,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1240.1161001324654,
               "median_attempted_shots_per_second": 12051258.90765291,
               "outcome": "measured",
@@ -5725,6 +5877,7 @@
                 "logical_errors": 60819713
               },
               "first_call_warmup_seconds": 0.23550133999924583,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 95254.65935534239,
               "median_attempted_shots_per_second": 40166856.80087133,
               "outcome": "measured",
@@ -5771,6 +5924,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.047454946000470954,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 626.5518769435585,
               "median_attempted_shots_per_second": 7669306.162916022,
               "outcome": "measured",
@@ -5795,6 +5949,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.01312417600001936,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 804.8944031521678,
               "median_attempted_shots_per_second": 21233484.81771084,
               "outcome": "measured",
@@ -5819,6 +5974,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.387216797000292,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2103.9189327324275,
               "median_attempted_shots_per_second": 859075.0854951589,
               "outcome": "measured",
@@ -5843,6 +5999,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.21988709299967013,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 442.6630443902686,
               "median_attempted_shots_per_second": 8087980.755185543,
               "outcome": "measured",
@@ -5880,6 +6037,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.028435750000426196,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 427.6389771979302,
               "median_attempted_shots_per_second": 10067456.893198231,
               "outcome": "measured",
@@ -5948,6 +6106,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.2540806209999573,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 12352.664255458862,
               "median_attempted_shots_per_second": 9375597.325914577,
               "outcome": "measured",
@@ -5985,6 +6144,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.9639054189992748,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3.511550241131772,
               "median_attempted_shots_per_second": 17037.284765435106,
               "outcome": "measured",
@@ -6053,6 +6213,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 16.888934200999756,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3.4016510721199893,
               "median_attempted_shots_per_second": 983.9184958992339,
               "outcome": "measured",
@@ -6099,6 +6260,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.01797899000121106,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 5742.759181432426,
               "median_attempted_shots_per_second": 56055899.64219583,
               "outcome": "measured",
@@ -6123,6 +6285,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.0031850159975874703,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 24262.56643950939,
               "median_attempted_shots_per_second": 163319479.05612716,
               "outcome": "measured",
@@ -6147,6 +6310,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.1949434160014789,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1062.6831613779068,
               "median_attempted_shots_per_second": 42303529.60052367,
               "outcome": "measured",
@@ -6184,6 +6348,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.006522752999444492,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 20955.535704419017,
               "median_attempted_shots_per_second": 74963961.33907387,
               "outcome": "measured",
@@ -6230,6 +6395,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.23629310700016504,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 51526.278341095895,
               "median_attempted_shots_per_second": 16778129.899031445,
               "outcome": "measured",
@@ -6267,6 +6433,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.12638221999986854,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 20.402385652065277,
               "median_attempted_shots_per_second": 131150.67661880847,
               "outcome": "measured",
@@ -6313,6 +6480,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 5.015641719000996,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 16.35706576736493,
               "median_attempted_shots_per_second": 3421.36324524988,
               "outcome": "measured",
@@ -6361,6 +6529,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.046347057999810204,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 160.81990344729275,
               "median_attempted_shots_per_second": 6824187.234696499,
               "outcome": "measured",
@@ -6387,6 +6556,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.013206486999479239,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 636.2608913443983,
               "median_attempted_shots_per_second": 20142527.897041317,
               "outcome": "measured",
@@ -6413,6 +6583,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.21884336800030724,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 82.11495012976229,
               "median_attempted_shots_per_second": 8386681.7575556785,
               "outcome": "measured",
@@ -6452,6 +6623,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.01806307300012122,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2768.2109932117164,
               "median_attempted_shots_per_second": 15763037.786850752,
               "outcome": "measured",
@@ -6500,6 +6672,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.2524740999997448,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 10478.882168188691,
               "median_attempted_shots_per_second": 11980146.549054047,
               "outcome": "measured",
@@ -6539,6 +6712,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.024037823000071512,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 230.87448976375163,
               "median_attempted_shots_per_second": 692183.5504796954,
               "outcome": "measured",
@@ -6587,6 +6761,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 1.4005135729994436,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 18.902573135417697,
               "median_attempted_shots_per_second": 14131.383893709435,
               "outcome": "measured",
@@ -6635,6 +6810,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.013366675999350264,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2510.234023965895,
               "median_attempted_shots_per_second": 50940081.48336721,
               "outcome": "measured",
@@ -6661,6 +6837,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.0037831480003660545,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2975.9759682565928,
               "median_attempted_shots_per_second": 117270961.17641464,
               "outcome": "measured",
@@ -6687,6 +6864,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.1953227310004877,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 13.679221883416176,
               "median_attempted_shots_per_second": 60549837.48753854,
               "outcome": "measured",
@@ -6726,6 +6904,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.004138780001085252,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 11021.982950255275,
               "median_attempted_shots_per_second": 114391859.20991357,
               "outcome": "measured",
@@ -6774,6 +6953,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.23409966399958648,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 16042.3516937159,
               "median_attempted_shots_per_second": 19341198.474247105,
               "outcome": "measured",
@@ -6813,6 +6993,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.005246475000603823,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1107.840667708777,
               "median_attempted_shots_per_second": 4929193.018911058,
               "outcome": "measured",
@@ -6861,6 +7042,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.48709063499882177,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 367.1243627941294,
               "median_attempted_shots_per_second": 75107.20241571778,
               "outcome": "measured",
@@ -6909,6 +7091,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.03481027400005132,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 15.742111518979073,
               "median_attempted_shots_per_second": 9070711.815870289,
               "outcome": "measured",
@@ -6935,6 +7118,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.07508977900010905,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 19.342800091952085,
               "median_attempted_shots_per_second": 3534889.635451526,
               "outcome": "measured",
@@ -6961,6 +7145,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.01317204900010438,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1186.707727137953,
               "median_attempted_shots_per_second": 20298941.450689044,
               "outcome": "measured",
@@ -6987,6 +7172,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.8692894199998591,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 90.09559208992869,
               "median_attempted_shots_per_second": 8388066.513401286,
               "outcome": "measured",
@@ -7026,6 +7212,7 @@
                 "logical_errors": 4
               },
               "first_call_warmup_seconds": 0.014248416999976143,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1309.3165188990533,
               "median_attempted_shots_per_second": 19911368.90400403,
               "outcome": "measured",
@@ -7052,6 +7239,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 1.1197935949999192,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 37.694238933356246,
               "median_attempted_shots_per_second": 234209.2748060317,
               "outcome": "measured",
@@ -7100,6 +7288,7 @@
                 "logical_errors": 1
               },
               "first_call_warmup_seconds": 0.25005640399990625,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3669.925629630685,
               "median_attempted_shots_per_second": 11902619.21770928,
               "outcome": "measured",
@@ -7139,6 +7328,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.0238371839999445,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 209.68479455215856,
               "median_attempted_shots_per_second": 697689.6500863143,
               "outcome": "measured",
@@ -7165,6 +7355,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 259.65624938999963,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 0.03576868772778141,
               "median_attempted_shots_per_second": 63.047242579596734,
               "outcome": "measured",
@@ -7213,6 +7404,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 1.3731484879999698,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 0.5833496437517169,
               "median_attempted_shots_per_second": 14244.985386485538,
               "outcome": "measured",
@@ -7261,6 +7453,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.009785128000658005,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2015.6248864084482,
               "median_attempted_shots_per_second": 67363936.61426969,
               "outcome": "measured",
@@ -7287,6 +7480,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.011790078000558424,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3868.643318325281,
               "median_attempted_shots_per_second": 26979533.078786008,
               "outcome": "measured",
@@ -7313,6 +7507,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.0038340190003509633,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 26861.78011843562,
               "median_attempted_shots_per_second": 107384505.21954317,
               "outcome": "measured",
@@ -7339,6 +7534,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 1.744090612999571,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 11.560621827840805,
               "median_attempted_shots_per_second": 60638543.37023532,
               "outcome": "measured",
@@ -7378,6 +7574,7 @@
                 "logical_errors": 44
               },
               "first_call_warmup_seconds": 0.0033186069995281287,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 36529.01784187555,
               "median_attempted_shots_per_second": 142168642.55274108,
               "outcome": "measured",
@@ -7404,6 +7601,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.1411161389987683,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 67.64502415060997,
               "median_attempted_shots_per_second": 1862185.97689763,
               "outcome": "measured",
@@ -7452,6 +7650,7 @@
                 "logical_errors": 2
               },
               "first_call_warmup_seconds": 0.24884703400130093,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 112764.92241266742,
               "median_attempted_shots_per_second": 19394402.51434545,
               "outcome": "measured",
@@ -7491,6 +7690,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.005201375999604352,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 3283.877743552439,
               "median_attempted_shots_per_second": 4967582.22822646,
               "outcome": "measured",
@@ -7517,6 +7717,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 237.656687065999,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 0.0513636961925954,
               "median_attempted_shots_per_second": 68.75194329661001,
               "outcome": "measured",
@@ -7565,6 +7766,7 @@
                 "logical_errors": 0
               },
               "first_call_warmup_seconds": 0.4808195229998091,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 738.1424427595921,
               "median_attempted_shots_per_second": 74210.87513742175,
               "outcome": "measured",
@@ -7611,6 +7813,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.002810804000546341,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 43075.88582918048,
               "median_attempted_shots_per_second": 191015278.24411565,
               "outcome": "measured",
@@ -7679,6 +7882,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.19398537100005342,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 91201.1939612627,
               "median_attempted_shots_per_second": 404113169.05027586,
               "outcome": "measured",
@@ -7716,6 +7920,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.0063960620000216295,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 21.32712985947728,
               "median_attempted_shots_per_second": 7165003.611516492,
               "outcome": "measured",
@@ -7740,6 +7945,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.009822619000260602,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2198.7366099413484,
               "median_attempted_shots_per_second": 8118814.21897011,
               "outcome": "measured",
@@ -7825,6 +8031,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.0036642389995904523,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 226.5351735567674,
               "median_attempted_shots_per_second": 6466405.453362794,
               "outcome": "measured",
@@ -7849,6 +8056,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.010178542000176094,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 4416.461010372266,
               "median_attempted_shots_per_second": 8011049.064615867,
               "outcome": "measured",
@@ -7939,6 +8147,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.0025830299982771976,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 778533.4051109552,
               "median_attempted_shots_per_second": 717920038.85157,
               "outcome": "measured",
@@ -7985,6 +8194,7 @@
                 "attempted_shots": 262144
               },
               "first_call_warmup_seconds": 0.19655954200061387,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 383583.53113651276,
               "median_attempted_shots_per_second": 594975272.1570327,
               "outcome": "measured",
@@ -8022,6 +8232,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.006063431001166464,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 9647.11830182746,
               "median_attempted_shots_per_second": 32817215.85135973,
               "outcome": "measured",
@@ -8046,6 +8257,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.008261081999080488,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 30952.82384056598,
               "median_attempted_shots_per_second": 33801224.5647582,
               "outcome": "measured",
@@ -8109,6 +8321,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.0025980230002460303,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 9065.595755193383,
               "median_attempted_shots_per_second": 31566342.23140987,
               "outcome": "measured",
@@ -8133,6 +8346,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.0071596560010220855,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 1493.6383813135326,
               "median_attempted_shots_per_second": 28639403.317638524,
               "outcome": "measured",
@@ -8201,6 +8415,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.013042025000686408,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 29.726394173223525,
               "median_attempted_shots_per_second": 2631225.751603566,
               "outcome": "measured",
@@ -8269,6 +8484,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.2365137960005086,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 16603.649397971574,
               "median_attempted_shots_per_second": 2218146.2237590672,
               "outcome": "measured",
@@ -8306,6 +8522,7 @@
                 "attempted_shots": 32
               },
               "first_call_warmup_seconds": 2.7188663950000773,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 0.008739405241399822,
               "median_attempted_shots_per_second": 11.668400471659005,
               "outcome": "measured",
@@ -8374,6 +8591,7 @@
                 "attempted_shots": 32
               },
               "first_call_warmup_seconds": 7.271200903000135,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 0.005535228921259794,
               "median_attempted_shots_per_second": 4.63467855828762,
               "outcome": "measured",
@@ -8420,6 +8638,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.007748319001620985,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 2333.2847588341683,
               "median_attempted_shots_per_second": 15663796.956833215,
               "outcome": "measured",
@@ -8466,6 +8685,7 @@
                 "attempted_shots": 16384
               },
               "first_call_warmup_seconds": 0.26096885900005873,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 188.38697082886938,
               "median_attempted_shots_per_second": 831947.6492534301,
               "outcome": "measured",
@@ -8503,6 +8723,7 @@
                 "attempted_shots": 32
               },
               "first_call_warmup_seconds": 1.282693979999749,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 0.08398091416690434,
               "median_attempted_shots_per_second": 24.510457504048393,
               "outcome": "measured",
@@ -8549,6 +8770,7 @@
                 "attempted_shots": 32
               },
               "first_call_warmup_seconds": 20.566434386000765,
+              "high_variability": false,
               "mad_attempted_shots_per_second": 0.0025776143920375194,
               "median_attempted_shots_per_second": 1.4946253495921915,
               "outcome": "measured",
