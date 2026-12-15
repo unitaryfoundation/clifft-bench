@@ -96,6 +96,13 @@ unmeasured cases are labeled. Every selected case and declared comparison remain
 the review tables. Call sizes and jobs are in `cases.csv`; exact
 masks remain in `raw.json`.
 
+The throughput figures and review measurements mark a median with † when the
+fastest timed repetition exceeds 1.05 times the slowest, using unrounded
+attempted shots/s. This flags variation in either direction, regardless of
+cause. All repetitions count toward the median and MAD. The flag leaves
+paired comparisons and wins unchanged. The report withholds the 8-core / 1-core
+speedup if either rate is marked.
+
 Release figures lay out 1-core and 8-core budgets side by side sharing one y-axis of
 circuit names. Within each circuit, list all-shot records, survivor records and
 survivor counts in that order. Use a single logarithmic ratio axis (`Current / previous`) when
@@ -134,8 +141,12 @@ themselves. This is the data interface for the
   uniquely match in implementation, circuit, output, call size, batching,
   simulator options, memory limit, and measurement settings. The field is
   `null` for one-core points, when these conditions fail, or when a peer
-  disagrees with the current Clifft run at either core budget.
+  disagrees with the current Clifft run at either core budget. The variability
+  rule above also sets this field to `null` when either rate is marked.
   MAD describes sample dispersion. It does not estimate a confidence interval.
+- Each measured value includes a Boolean `high_variability` for the † marker.
+  Only marked values include `sample_rates`, the unrounded attempted shots/s
+  in repetition order, for display in the widget.
 - `outcome` is `measured`, `out of scope`, `failed`, `disagrees`, or
   `not measured` for an absent measurement. Only measured points show rates.
   Errors and disagreements have details. Each point includes event totals

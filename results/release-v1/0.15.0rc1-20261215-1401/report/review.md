@@ -486,7 +486,7 @@ They do not establish statistical significance. Reused peers have no win count.
 | reed-muller-measured--xtim-current-records | records | 262144 | 0.00345454 | 0.00976708 | — | 2.75946e+07 | 1 | — |
 | msc-full-d5-cultivation-selected-p1e-3--xtim-current-records | records | 16384 | 1.74074 | 0.0386967 | — | 617367 | 1 | — |
 | fold-transversal-d5-p1e-3--xtim-current-records | records | 262144 | 0.29797 | 0.0514432 | — | 5.17691e+06 | 1 | — |
-| cain-15to1-d5-p1e-3--xtim-current-records | records | 16384 | 269.677 | 26.8435 | — | 61814.8 | 1 | — |
+| cain-15to1-d5-p1e-3--xtim-current-records | records | 16384 | 269.677 | 26.8435 | — | 61814.8† | 1 | — |
 | cain-15to1-d9-p1e-3--xtim-current-records | records | 16384 | — | — | — | — | 1 | — |
 | surface-code-d7-r7-p1e-3--stim-current-records | records | 262144 | 0.000130271 | 0.387217 | — | 859075 | 1 | — |
 | msc-d3-inject-cultivate-p1e-3--clifft-previous-8c | survivor-counts | 262144 | 0.00573349 | 0.00336761 | 4 | 2.12648e+08 | 8 | 6.866× |
@@ -628,10 +628,13 @@ They do not establish statistical significance. Reused peers have no win count.
 | bt27-direct-x--xtim-current-records-8c | records | 16384 | 0.0594164 | 0.00826108 | — | 3.38012e+07 | 8 | 4.163× |
 | bt81-direct-x--xtim-current-records-8c | records | 16384 | 0.531749 | 0.00715966 | — | 2.86394e+07 | 8 | 3.575× |
 | reed-muller-measured--xtim-current-records-8c | records | 262144 | 0.00345607 | 0.00993871 | — | 5.37409e+07 | 8 | 1.948× |
-| msc-full-d5-cultivation-selected-p1e-3--xtim-current-records-8c | records | 16384 | 1.76603 | 0.0223702 | — | 1.86786e+06 | 8 | 3.026× |
+| msc-full-d5-cultivation-selected-p1e-3--xtim-current-records-8c | records | 16384 | 1.76603 | 0.0223702 | — | 1.86786e+06† | 8 | — |
 | fold-transversal-d5-p1e-3--xtim-current-records-8c | records | 262144 | 0.29913 | 0.00722129 | — | 4.12171e+07 | 8 | 7.962× |
-| cain-15to1-d5-p1e-3--xtim-current-records-8c | records | 16384 | 269.84 | 3.9519 | — | 1.75012e+06 | 8 | 28.31× |
+| cain-15to1-d5-p1e-3--xtim-current-records-8c | records | 16384 | 269.84 | 3.9519 | — | 1.75012e+06† | 8 | — |
 | cain-15to1-d9-p1e-3--xtim-current-records-8c | records | 16384 | — | — | — | — | 8 | — |
+
+† The fastest timed repetition exceeded the slowest by more than 5%.
+Scaling is withheld if either core budget is marked.
 
 ## Paired comparisons
 
