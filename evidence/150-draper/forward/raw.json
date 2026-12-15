@@ -1,0 +1,1447 @@
+{
+  "campaign": {
+    "cases": [
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 1
+        },
+        "id": "draper-adder-m16-basis-all-observables--clifft-previous-records",
+        "implementation_id": "clifft-0.14.0",
+        "shots_per_call": 262144,
+        "variant_id": "clifft-previous-records",
+        "workload_id": "draper-adder-m16-basis-all-observables"
+      },
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 1
+        },
+        "id": "draper-adder-m16-basis-all-observables--clifft-current-records",
+        "implementation_id": "clifft-0.15.0rc1",
+        "shots_per_call": 262144,
+        "variant_id": "clifft-current-records",
+        "workload_id": "draper-adder-m16-basis-all-observables"
+      },
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 8
+        },
+        "id": "draper-adder-m16-basis-all-observables--clifft-previous-records-8c",
+        "implementation_id": "clifft-0.14.0",
+        "shots_per_call": 262144,
+        "variant_id": "clifft-previous-records-8c",
+        "workload_id": "draper-adder-m16-basis-all-observables"
+      },
+      {
+        "execution": {
+          "batch_size": "auto",
+          "job": "records",
+          "options": {},
+          "threads": 8
+        },
+        "id": "draper-adder-m16-basis-all-observables--clifft-current-records-8c",
+        "implementation_id": "clifft-0.15.0rc1",
+        "shots_per_call": 262144,
+        "variant_id": "clifft-current-records-8c",
+        "workload_id": "draper-adder-m16-basis-all-observables"
+      }
+    ],
+    "classification": "smoke",
+    "collection": {
+      "memory_limit_gib": 32,
+      "run_timeout_minutes": 420
+    },
+    "comparisons": [
+      {
+        "baseline_variant": "clifft-previous",
+        "candidate_variants": [
+          "clifft-current"
+        ],
+        "id": "current-vs-previous"
+      },
+      {
+        "baseline_variant": "clifft-previous-survivor-records",
+        "candidate_variants": [
+          "clifft-current-survivor-records"
+        ],
+        "id": "current-vs-previous-survivor-records"
+      },
+      {
+        "baseline_variant": "clifft-previous-records",
+        "candidate_variants": [
+          "clifft-current-records"
+        ],
+        "id": "current-vs-previous-records"
+      },
+      {
+        "baseline_variant": "clifft-previous-8c",
+        "candidate_variants": [
+          "clifft-current-8c"
+        ],
+        "id": "current-vs-previous-8c"
+      },
+      {
+        "baseline_variant": "clifft-previous-survivor-records-8c",
+        "candidate_variants": [
+          "clifft-current-survivor-records-8c"
+        ],
+        "id": "current-vs-previous-survivor-records-8c"
+      },
+      {
+        "baseline_variant": "clifft-previous-records-8c",
+        "candidate_variants": [
+          "clifft-current-records-8c"
+        ],
+        "id": "current-vs-previous-records-8c"
+      }
+    ],
+    "hardware_epoch": "aws-m7a-4xlarge-ubuntu2404-v1",
+    "measurement": {
+      "correctness_shots": 8,
+      "min_sample_seconds": 2.0,
+      "repetitions": 3,
+      "request_timeout_seconds": 600,
+      "setup_timeout_seconds": 300
+    },
+    "profile_id": "draper-forward",
+    "reference_host": {
+      "architecture": "x86_64",
+      "instance_type": "m7a.4xlarge",
+      "os_id": "ubuntu",
+      "os_version": "24.04",
+      "provider": "aws"
+    },
+    "resources": {
+      "logical_cpu": 0,
+      "memory_limit_bytes": 34359738368
+    },
+    "seed": 20260819,
+    "suite_version": "0.3.0",
+    "title": "Clifft-only CPU release matrix"
+  },
+  "cases": [
+    {
+      "case_id": "draper-adder-m16-basis-all-observables--clifft-previous-records",
+      "correctness": {
+        "check_id": "endpoint-and-circuit-metadata-v1",
+        "details": {
+          "attempted_shots": 8,
+          "duration_seconds": 0.0001223810249939561,
+          "packed_output": {
+            "detectors": [
+              8,
+              0
+            ],
+            "observables": [
+              8,
+              5
+            ]
+          }
+        },
+        "errors": [],
+        "status": "passed",
+        "timed_region": false
+      },
+      "error": null,
+      "execution": {
+        "batch_enabled": true,
+        "batch_size": "auto",
+        "batch_size_effective": 2048,
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 2.0,
+        "options": {},
+        "repetitions": 3,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 262144,
+        "threads": 1,
+        "threads_effective": 1,
+        "threads_requested": 1
+      },
+      "first_call_warmup": {
+        "attempted_shots": 262144,
+        "channel_ones": {
+          "detectors": [],
+          "observables": [
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144
+          ]
+        },
+        "duration_seconds": 0.0030931929359212518,
+        "packed_output": {
+          "detectors": [
+            262144,
+            0
+          ],
+          "observables": [
+            262144,
+            5
+          ]
+        }
+      },
+      "samples": [
+        {
+          "api_calls": 1406,
+          "attempted_shots": 368574464,
+          "duration_seconds": 2.0003224486717954,
+          "packed_output": {
+            "detectors": [
+              368574464,
+              0
+            ],
+            "observables": [
+              368574464,
+              5
+            ]
+          },
+          "peak_rss_bytes": 50659328,
+          "repetition": 0,
+          "seed_first": 20270819,
+          "seed_last": 20272224,
+          "sequence_index": 0,
+          "started_at": "2026-12-15T19:05:09.570026Z",
+          "throughput_attempted_shots_per_second": 184257525.202865
+        },
+        {
+          "api_calls": 1270,
+          "attempted_shots": 332922880,
+          "duration_seconds": 2.0009240582585335,
+          "packed_output": {
+            "detectors": [
+              332922880,
+              0
+            ],
+            "observables": [
+              332922880,
+              5
+            ]
+          },
+          "peak_rss_bytes": 50659328,
+          "repetition": 1,
+          "seed_first": 120270819,
+          "seed_last": 120272088,
+          "sequence_index": 1,
+          "started_at": "2026-12-15T19:05:11.591372Z",
+          "throughput_attempted_shots_per_second": 166384565.48408598
+        },
+        {
+          "api_calls": 979,
+          "attempted_shots": 256638976,
+          "duration_seconds": 2.003211870789528,
+          "packed_output": {
+            "detectors": [
+              256638976,
+              0
+            ],
+            "observables": [
+              256638976,
+              5
+            ]
+          },
+          "peak_rss_bytes": 50659328,
+          "repetition": 2,
+          "seed_first": 220270819,
+          "seed_last": 220271797,
+          "sequence_index": 2,
+          "started_at": "2026-12-15T19:05:13.617681Z",
+          "throughput_attempted_shots_per_second": 128113745.60138296
+        }
+      ],
+      "setup": {
+        "adapter_version": "3",
+        "affinity": {
+          "applied": true,
+          "available_after": [
+            0
+          ],
+          "available_before": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "logical_cpus": [
+            0
+          ],
+          "physical_cores": [
+            {
+              "core": 0,
+              "logical_cpu": 0,
+              "socket": 0
+            }
+          ],
+          "reason": null,
+          "requested": true
+        },
+        "duration_seconds": 0.050869125057943165,
+        "runtime_metadata": {
+          "address_space_limit_bytes": 34359738368,
+          "batch_enabled": true,
+          "compile_seconds": 0.002992674009874463,
+          "cpu_baseline": "x86-64-v2",
+          "effective_batch_size": 2048,
+          "intra_shot_workers": 1,
+          "name": "clifft",
+          "num_detectors": 0,
+          "num_measurements": 32,
+          "num_observables": 33,
+          "num_qubits": 32,
+          "peak_active_width": 0,
+          "precision": "complex-fp64",
+          "reconstruction_selected": false,
+          "reference_convention": "raw-record-parity",
+          "sampling_backend": "packed",
+          "shot_workers": 1,
+          "thread_environment": {
+            "BLIS_NUM_THREADS": "1",
+            "JAX_DEFAULT_MATMUL_PRECISION": "highest",
+            "JAX_ENABLE_X64": "true",
+            "JAX_PLATFORMS": "cpu",
+            "MKL_NUM_THREADS": "1",
+            "NUMBA_NUM_THREADS": "1",
+            "NUMEXPR_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "VECLIB_MAXIMUM_THREADS": "1",
+            "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "threads": 1,
+          "trajectory_sharing": false,
+          "version": "0.14.0"
+        }
+      },
+      "simulator": {
+        "adapter": "clifft",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "4d72003d6351cbf4f5ce3562b62ad82a3496592b",
+        "dependencies": {
+          "numpy": "2.5.4"
+        },
+        "display_version": "0.14.0",
+        "implementation_id": "clifft-0.14.0",
+        "name": "Clifft",
+        "python_executable": "/home/exedev/clifft-bench/.campaign-envs/clifft-0.14.0/bin/python",
+        "source_tag": "v0.14.0",
+        "source_url": "https://github.com/unitaryfoundation/clifft",
+        "version": "0.14.0"
+      },
+      "status": "success",
+      "variant_id": "clifft-previous-records",
+      "workload": {
+        "artifact": {
+          "path": "/home/exedev/clifft-bench/workloads/circuits/draper_adder_16_basis.stim",
+          "sha256": "25cf840f9339b4ccf61b3501978cf3217066b1823d210e3a3164b6845b248800"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 0,
+          "num_measurements": 32,
+          "num_observables": 33,
+          "num_qubits": 32
+        },
+        "family": "prepared-basis-arithmetic",
+        "id": "draper-adder-m16-basis-all-observables",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "bits_per_operand": 16,
+          "input_a": 37449,
+          "input_b": 18724,
+          "mqt_bench_version": "2.3.0",
+          "optimization_level": 0,
+          "output_a": 37449,
+          "output_b": 56173,
+          "qiskit_version": "2.5.2"
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "notes": "Generated with MQT Bench 2.3.0 and Qiskit 2.5.2 at optimization level 0. The Apache-2.0 exported fixture was copied from tools/bench/fixtures/draper_adder_16_basis.stim in Clifft commit 037551a9b38258fe4f8465bcb4670e7f3e888d99; one observable per measurement was appended after observable 0 to expose the complete terminal readout as declared observables.",
+          "source_commit": "2cd3f3b08d5d8866595948fbce955e701e86a5df",
+          "source_path": "src/mqt/bench/benchmarks/draper_qft_adder.py",
+          "source_url": "https://github.com/munich-quantum-toolkit/bench"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    },
+    {
+      "case_id": "draper-adder-m16-basis-all-observables--clifft-current-records",
+      "correctness": {
+        "check_id": "endpoint-and-circuit-metadata-v1",
+        "details": {
+          "attempted_shots": 8,
+          "duration_seconds": 8.244207128882408e-05,
+          "packed_output": {
+            "detectors": [
+              8,
+              0
+            ],
+            "observables": [
+              8,
+              5
+            ]
+          }
+        },
+        "errors": [],
+        "status": "passed",
+        "timed_region": false
+      },
+      "error": null,
+      "execution": {
+        "batch_enabled": true,
+        "batch_size": "auto",
+        "batch_size_effective": 2048,
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 2.0,
+        "options": {},
+        "repetitions": 3,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 262144,
+        "threads": 1,
+        "threads_effective": 1,
+        "threads_requested": 1
+      },
+      "first_call_warmup": {
+        "attempted_shots": 262144,
+        "channel_ones": {
+          "detectors": [],
+          "observables": [
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144
+          ]
+        },
+        "duration_seconds": 0.0030502500012516975,
+        "packed_output": {
+          "detectors": [
+            262144,
+            0
+          ],
+          "observables": [
+            262144,
+            5
+          ]
+        }
+      },
+      "samples": [
+        {
+          "api_calls": 1061,
+          "attempted_shots": 278134784,
+          "duration_seconds": 2.0000442815944552,
+          "packed_output": {
+            "detectors": [
+              278134784,
+              0
+            ],
+            "observables": [
+              278134784,
+              5
+            ]
+          },
+          "peak_rss_bytes": 51191808,
+          "repetition": 0,
+          "seed_first": 20270819,
+          "seed_last": 20271879,
+          "sequence_index": 3,
+          "started_at": "2026-12-15T19:05:16.097575Z",
+          "throughput_attempted_shots_per_second": 139064313.00524417
+        },
+        {
+          "api_calls": 1100,
+          "attempted_shots": 288358400,
+          "duration_seconds": 2.0004990636371076,
+          "packed_output": {
+            "detectors": [
+              288358400,
+              0
+            ],
+            "observables": [
+              288358400,
+              5
+            ]
+          },
+          "peak_rss_bytes": 51191808,
+          "repetition": 1,
+          "seed_first": 120270819,
+          "seed_last": 120271918,
+          "sequence_index": 4,
+          "started_at": "2026-12-15T19:05:18.119227Z",
+          "throughput_attempted_shots_per_second": 144143231.67726734
+        },
+        {
+          "api_calls": 1074,
+          "attempted_shots": 281542656,
+          "duration_seconds": 2.0005183328175917,
+          "packed_output": {
+            "detectors": [
+              281542656,
+              0
+            ],
+            "observables": [
+              281542656,
+              5
+            ]
+          },
+          "peak_rss_bytes": 51191808,
+          "repetition": 2,
+          "seed_first": 220270819,
+          "seed_last": 220271892,
+          "sequence_index": 5,
+          "started_at": "2026-12-15T19:05:20.136356Z",
+          "throughput_attempted_shots_per_second": 140734854.25323078
+        }
+      ],
+      "setup": {
+        "adapter_version": "3",
+        "affinity": {
+          "applied": true,
+          "available_after": [
+            0
+          ],
+          "available_before": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "logical_cpus": [
+            0
+          ],
+          "physical_cores": [
+            {
+              "core": 0,
+              "logical_cpu": 0,
+              "socket": 0
+            }
+          ],
+          "reason": null,
+          "requested": true
+        },
+        "duration_seconds": 0.08532422001007944,
+        "runtime_metadata": {
+          "address_space_limit_bytes": 34359738368,
+          "batch_enabled": true,
+          "compile_seconds": 0.003371626022271812,
+          "cpu_baseline": "x86-64-v2",
+          "effective_batch_size": 2048,
+          "intra_shot_workers": 1,
+          "name": "clifft",
+          "num_detectors": 0,
+          "num_measurements": 32,
+          "num_observables": 33,
+          "num_qubits": 32,
+          "peak_active_width": 0,
+          "precision": "complex-fp64",
+          "reconstruction_selected": false,
+          "reference_convention": "raw-record-parity",
+          "sampling_backend": "packed",
+          "shot_workers": 1,
+          "thread_environment": {
+            "BLIS_NUM_THREADS": "1",
+            "JAX_DEFAULT_MATMUL_PRECISION": "highest",
+            "JAX_ENABLE_X64": "true",
+            "JAX_PLATFORMS": "cpu",
+            "MKL_NUM_THREADS": "1",
+            "NUMBA_NUM_THREADS": "1",
+            "NUMEXPR_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "VECLIB_MAXIMUM_THREADS": "1",
+            "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "threads": 1,
+          "trajectory_sharing": false,
+          "version": "0.15.0rc1"
+        }
+      },
+      "simulator": {
+        "adapter": "clifft",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "13d0c24bd47895fc6e397f051d7f1c05b34170b2",
+        "dependencies": {
+          "numpy": "2.5.4"
+        },
+        "display_version": "0.15.0",
+        "implementation_id": "clifft-0.15.0rc1",
+        "name": "Clifft",
+        "python_executable": "/home/exedev/clifft-bench/.campaign-envs/clifft-0.15.0rc1/bin/python",
+        "source_tag": "v0.15.0rc1",
+        "source_url": "https://github.com/unitaryfoundation/clifft",
+        "version": "0.15.0rc1"
+      },
+      "status": "success",
+      "variant_id": "clifft-current-records",
+      "workload": {
+        "artifact": {
+          "path": "/home/exedev/clifft-bench/workloads/circuits/draper_adder_16_basis.stim",
+          "sha256": "25cf840f9339b4ccf61b3501978cf3217066b1823d210e3a3164b6845b248800"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 0,
+          "num_measurements": 32,
+          "num_observables": 33,
+          "num_qubits": 32
+        },
+        "family": "prepared-basis-arithmetic",
+        "id": "draper-adder-m16-basis-all-observables",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "bits_per_operand": 16,
+          "input_a": 37449,
+          "input_b": 18724,
+          "mqt_bench_version": "2.3.0",
+          "optimization_level": 0,
+          "output_a": 37449,
+          "output_b": 56173,
+          "qiskit_version": "2.5.2"
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "notes": "Generated with MQT Bench 2.3.0 and Qiskit 2.5.2 at optimization level 0. The Apache-2.0 exported fixture was copied from tools/bench/fixtures/draper_adder_16_basis.stim in Clifft commit 037551a9b38258fe4f8465bcb4670e7f3e888d99; one observable per measurement was appended after observable 0 to expose the complete terminal readout as declared observables.",
+          "source_commit": "2cd3f3b08d5d8866595948fbce955e701e86a5df",
+          "source_path": "src/mqt/bench/benchmarks/draper_qft_adder.py",
+          "source_url": "https://github.com/munich-quantum-toolkit/bench"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    },
+    {
+      "case_id": "draper-adder-m16-basis-all-observables--clifft-previous-records-8c",
+      "correctness": {
+        "check_id": "endpoint-and-circuit-metadata-v1",
+        "details": {
+          "attempted_shots": 8,
+          "duration_seconds": 0.0049508759984746575,
+          "packed_output": {
+            "detectors": [
+              8,
+              0
+            ],
+            "observables": [
+              8,
+              5
+            ]
+          }
+        },
+        "errors": [],
+        "status": "passed",
+        "timed_region": false
+      },
+      "error": null,
+      "execution": {
+        "batch_enabled": true,
+        "batch_size": "auto",
+        "batch_size_effective": 2048,
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 2.0,
+        "options": {},
+        "repetitions": 3,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 262144,
+        "threads": 8,
+        "threads_effective": 8,
+        "threads_requested": 8
+      },
+      "first_call_warmup": {
+        "attempted_shots": 262144,
+        "channel_ones": {
+          "detectors": [],
+          "observables": [
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144
+          ]
+        },
+        "duration_seconds": 0.0036566280759871006,
+        "packed_output": {
+          "detectors": [
+            262144,
+            0
+          ],
+          "observables": [
+            262144,
+            5
+          ]
+        }
+      },
+      "samples": [
+        {
+          "api_calls": 793,
+          "attempted_shots": 207880192,
+          "duration_seconds": 2.003053260734305,
+          "packed_output": {
+            "detectors": [
+              207880192,
+              0
+            ],
+            "observables": [
+              207880192,
+              5
+            ]
+          },
+          "peak_rss_bytes": 51683328,
+          "repetition": 0,
+          "seed_first": 20270819,
+          "seed_last": 20271611,
+          "sequence_index": 6,
+          "started_at": "2026-12-15T19:05:22.381761Z",
+          "throughput_attempted_shots_per_second": 103781659.76664676
+        },
+        {
+          "api_calls": 904,
+          "attempted_shots": 236978176,
+          "duration_seconds": 2.0006787590682507,
+          "packed_output": {
+            "detectors": [
+              236978176,
+              0
+            ],
+            "observables": [
+              236978176,
+              5
+            ]
+          },
+          "peak_rss_bytes": 51683328,
+          "repetition": 1,
+          "seed_first": 120270819,
+          "seed_last": 120271722,
+          "sequence_index": 7,
+          "started_at": "2026-12-15T19:05:24.528780Z",
+          "throughput_attempted_shots_per_second": 118448888.8712772
+        },
+        {
+          "api_calls": 1497,
+          "attempted_shots": 392429568,
+          "duration_seconds": 2.0001213228097185,
+          "packed_output": {
+            "detectors": [
+              392429568,
+              0
+            ],
+            "observables": [
+              392429568,
+              5
+            ]
+          },
+          "peak_rss_bytes": 51699712,
+          "repetition": 2,
+          "seed_first": 220270819,
+          "seed_last": 220272315,
+          "sequence_index": 8,
+          "started_at": "2026-12-15T19:05:26.669097Z",
+          "throughput_attempted_shots_per_second": 196202882.05753696
+        }
+      ],
+      "setup": {
+        "adapter_version": "3",
+        "affinity": {
+          "applied": true,
+          "available_after": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "available_before": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "logical_cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "physical_cores": [
+            {
+              "core": 0,
+              "logical_cpu": 0,
+              "socket": 0
+            },
+            {
+              "core": 1,
+              "logical_cpu": 1,
+              "socket": 0
+            },
+            {
+              "core": 2,
+              "logical_cpu": 2,
+              "socket": 0
+            },
+            {
+              "core": 3,
+              "logical_cpu": 3,
+              "socket": 0
+            },
+            {
+              "core": 4,
+              "logical_cpu": 4,
+              "socket": 0
+            },
+            {
+              "core": 5,
+              "logical_cpu": 5,
+              "socket": 0
+            },
+            {
+              "core": 6,
+              "logical_cpu": 6,
+              "socket": 0
+            },
+            {
+              "core": 7,
+              "logical_cpu": 7,
+              "socket": 0
+            }
+          ],
+          "reason": null,
+          "requested": true
+        },
+        "duration_seconds": 0.05062097799964249,
+        "runtime_metadata": {
+          "address_space_limit_bytes": 34359738368,
+          "batch_enabled": true,
+          "compile_seconds": 0.002800418995320797,
+          "cpu_baseline": "x86-64-v2",
+          "effective_batch_size": 2048,
+          "intra_shot_workers": 1,
+          "name": "clifft",
+          "num_detectors": 0,
+          "num_measurements": 32,
+          "num_observables": 33,
+          "num_qubits": 32,
+          "peak_active_width": 0,
+          "precision": "complex-fp64",
+          "reconstruction_selected": false,
+          "reference_convention": "raw-record-parity",
+          "sampling_backend": "packed",
+          "shot_workers": 8,
+          "thread_environment": {
+            "BLIS_NUM_THREADS": "1",
+            "JAX_DEFAULT_MATMUL_PRECISION": "highest",
+            "JAX_ENABLE_X64": "true",
+            "JAX_PLATFORMS": "cpu",
+            "MKL_NUM_THREADS": "1",
+            "NUMBA_NUM_THREADS": "8",
+            "NUMEXPR_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "8",
+            "OPENBLAS_NUM_THREADS": "1",
+            "VECLIB_MAXIMUM_THREADS": "1",
+            "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "threads": 8,
+          "trajectory_sharing": false,
+          "version": "0.14.0"
+        }
+      },
+      "simulator": {
+        "adapter": "clifft",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "4d72003d6351cbf4f5ce3562b62ad82a3496592b",
+        "dependencies": {
+          "numpy": "2.5.4"
+        },
+        "display_version": "0.14.0",
+        "implementation_id": "clifft-0.14.0",
+        "name": "Clifft",
+        "python_executable": "/home/exedev/clifft-bench/.campaign-envs/clifft-0.14.0/bin/python",
+        "source_tag": "v0.14.0",
+        "source_url": "https://github.com/unitaryfoundation/clifft",
+        "version": "0.14.0"
+      },
+      "status": "success",
+      "variant_id": "clifft-previous-records-8c",
+      "workload": {
+        "artifact": {
+          "path": "/home/exedev/clifft-bench/workloads/circuits/draper_adder_16_basis.stim",
+          "sha256": "25cf840f9339b4ccf61b3501978cf3217066b1823d210e3a3164b6845b248800"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 0,
+          "num_measurements": 32,
+          "num_observables": 33,
+          "num_qubits": 32
+        },
+        "family": "prepared-basis-arithmetic",
+        "id": "draper-adder-m16-basis-all-observables",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "bits_per_operand": 16,
+          "input_a": 37449,
+          "input_b": 18724,
+          "mqt_bench_version": "2.3.0",
+          "optimization_level": 0,
+          "output_a": 37449,
+          "output_b": 56173,
+          "qiskit_version": "2.5.2"
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "notes": "Generated with MQT Bench 2.3.0 and Qiskit 2.5.2 at optimization level 0. The Apache-2.0 exported fixture was copied from tools/bench/fixtures/draper_adder_16_basis.stim in Clifft commit 037551a9b38258fe4f8465bcb4670e7f3e888d99; one observable per measurement was appended after observable 0 to expose the complete terminal readout as declared observables.",
+          "source_commit": "2cd3f3b08d5d8866595948fbce955e701e86a5df",
+          "source_path": "src/mqt/bench/benchmarks/draper_qft_adder.py",
+          "source_url": "https://github.com/munich-quantum-toolkit/bench"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    },
+    {
+      "case_id": "draper-adder-m16-basis-all-observables--clifft-current-records-8c",
+      "correctness": {
+        "check_id": "endpoint-and-circuit-metadata-v1",
+        "details": {
+          "attempted_shots": 8,
+          "duration_seconds": 0.0003358779940754175,
+          "packed_output": {
+            "detectors": [
+              8,
+              0
+            ],
+            "observables": [
+              8,
+              5
+            ]
+          }
+        },
+        "errors": [],
+        "status": "passed",
+        "timed_region": false
+      },
+      "error": null,
+      "execution": {
+        "batch_enabled": true,
+        "batch_size": "auto",
+        "batch_size_effective": 2048,
+        "job": "records",
+        "memory_limit_bytes": 34359738368,
+        "min_sample_seconds": 2.0,
+        "options": {},
+        "repetitions": 3,
+        "request_timeout_seconds": 600,
+        "shots_per_call": 262144,
+        "threads": 8,
+        "threads_effective": 8,
+        "threads_requested": 8
+      },
+      "first_call_warmup": {
+        "attempted_shots": 262144,
+        "channel_ones": {
+          "detectors": [],
+          "observables": [
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            0,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144,
+            0,
+            262144,
+            262144
+          ]
+        },
+        "duration_seconds": 0.003249705070629716,
+        "packed_output": {
+          "detectors": [
+            262144,
+            0
+          ],
+          "observables": [
+            262144,
+            5
+          ]
+        }
+      },
+      "samples": [
+        {
+          "api_calls": 907,
+          "attempted_shots": 237764608,
+          "duration_seconds": 2.0010557250352576,
+          "packed_output": {
+            "detectors": [
+              237764608,
+              0
+            ],
+            "observables": [
+              237764608,
+              5
+            ]
+          },
+          "peak_rss_bytes": 52252672,
+          "repetition": 0,
+          "seed_first": 20270819,
+          "seed_last": 20271725,
+          "sequence_index": 9,
+          "started_at": "2026-12-15T19:05:28.965664Z",
+          "throughput_attempted_shots_per_second": 118819583.5954597
+        },
+        {
+          "api_calls": 566,
+          "attempted_shots": 148373504,
+          "duration_seconds": 2.0005800874205306,
+          "packed_output": {
+            "detectors": [
+              148373504,
+              0
+            ],
+            "observables": [
+              148373504,
+              5
+            ]
+          },
+          "peak_rss_bytes": 52252672,
+          "repetition": 1,
+          "seed_first": 120270819,
+          "seed_last": 120271384,
+          "sequence_index": 10,
+          "started_at": "2026-12-15T19:05:31.137898Z",
+          "throughput_attempted_shots_per_second": 74165240.83837451
+        },
+        {
+          "api_calls": 428,
+          "attempted_shots": 112197632,
+          "duration_seconds": 2.000229367054999,
+          "packed_output": {
+            "detectors": [
+              112197632,
+              0
+            ],
+            "observables": [
+              112197632,
+              5
+            ]
+          },
+          "peak_rss_bytes": 52252672,
+          "repetition": 2,
+          "seed_first": 220270819,
+          "seed_last": 220271246,
+          "sequence_index": 11,
+          "started_at": "2026-12-15T19:05:33.333715Z",
+          "throughput_attempted_shots_per_second": 56092383.12763707
+        }
+      ],
+      "setup": {
+        "adapter_version": "3",
+        "affinity": {
+          "applied": true,
+          "available_after": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "available_before": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "logical_cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "physical_cores": [
+            {
+              "core": 0,
+              "logical_cpu": 0,
+              "socket": 0
+            },
+            {
+              "core": 1,
+              "logical_cpu": 1,
+              "socket": 0
+            },
+            {
+              "core": 2,
+              "logical_cpu": 2,
+              "socket": 0
+            },
+            {
+              "core": 3,
+              "logical_cpu": 3,
+              "socket": 0
+            },
+            {
+              "core": 4,
+              "logical_cpu": 4,
+              "socket": 0
+            },
+            {
+              "core": 5,
+              "logical_cpu": 5,
+              "socket": 0
+            },
+            {
+              "core": 6,
+              "logical_cpu": 6,
+              "socket": 0
+            },
+            {
+              "core": 7,
+              "logical_cpu": 7,
+              "socket": 0
+            }
+          ],
+          "reason": null,
+          "requested": true
+        },
+        "duration_seconds": 0.04577209195122123,
+        "runtime_metadata": {
+          "address_space_limit_bytes": 34359738368,
+          "batch_enabled": true,
+          "compile_seconds": 0.0030448519391939044,
+          "cpu_baseline": "x86-64-v2",
+          "effective_batch_size": 2048,
+          "intra_shot_workers": 1,
+          "name": "clifft",
+          "num_detectors": 0,
+          "num_measurements": 32,
+          "num_observables": 33,
+          "num_qubits": 32,
+          "peak_active_width": 0,
+          "precision": "complex-fp64",
+          "reconstruction_selected": false,
+          "reference_convention": "raw-record-parity",
+          "sampling_backend": "packed",
+          "shot_workers": 8,
+          "thread_environment": {
+            "BLIS_NUM_THREADS": "1",
+            "JAX_DEFAULT_MATMUL_PRECISION": "highest",
+            "JAX_ENABLE_X64": "true",
+            "JAX_PLATFORMS": "cpu",
+            "MKL_NUM_THREADS": "1",
+            "NUMBA_NUM_THREADS": "8",
+            "NUMEXPR_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "8",
+            "OPENBLAS_NUM_THREADS": "1",
+            "VECLIB_MAXIMUM_THREADS": "1",
+            "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "threads": 8,
+          "trajectory_sharing": false,
+          "version": "0.15.0rc1"
+        }
+      },
+      "simulator": {
+        "adapter": "clifft",
+        "build": {
+          "compiler_flags": [],
+          "precision": "complex-fp64"
+        },
+        "commit_sha": "13d0c24bd47895fc6e397f051d7f1c05b34170b2",
+        "dependencies": {
+          "numpy": "2.5.4"
+        },
+        "display_version": "0.15.0",
+        "implementation_id": "clifft-0.15.0rc1",
+        "name": "Clifft",
+        "python_executable": "/home/exedev/clifft-bench/.campaign-envs/clifft-0.15.0rc1/bin/python",
+        "source_tag": "v0.15.0rc1",
+        "source_url": "https://github.com/unitaryfoundation/clifft",
+        "version": "0.15.0rc1"
+      },
+      "status": "success",
+      "variant_id": "clifft-current-records-8c",
+      "workload": {
+        "artifact": {
+          "path": "/home/exedev/clifft-bench/workloads/circuits/draper_adder_16_basis.stim",
+          "sha256": "25cf840f9339b4ccf61b3501978cf3217066b1823d210e3a3164b6845b248800"
+        },
+        "compatible_adapters": [
+          "clifft",
+          "tsim"
+        ],
+        "expected_metadata": {
+          "num_detectors": 0,
+          "num_measurements": 32,
+          "num_observables": 33,
+          "num_qubits": 32
+        },
+        "family": "prepared-basis-arithmetic",
+        "id": "draper-adder-m16-basis-all-observables",
+        "jobs": [
+          "records"
+        ],
+        "parameters": {
+          "bits_per_operand": 16,
+          "input_a": 37449,
+          "input_b": 18724,
+          "mqt_bench_version": "2.3.0",
+          "optimization_level": 0,
+          "output_a": 37449,
+          "output_b": 56173,
+          "qiskit_version": "2.5.2"
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "notes": "Generated with MQT Bench 2.3.0 and Qiskit 2.5.2 at optimization level 0. The Apache-2.0 exported fixture was copied from tools/bench/fixtures/draper_adder_16_basis.stim in Clifft commit 037551a9b38258fe4f8465bcb4670e7f3e888d99; one observable per measurement was appended after observable 0 to expose the complete terminal readout as declared observables.",
+          "source_commit": "2cd3f3b08d5d8866595948fbce955e701e86a5df",
+          "source_path": "src/mqt/bench/benchmarks/draper_qft_adder.py",
+          "source_url": "https://github.com/munich-quantum-toolkit/bench"
+        },
+        "semantics": {
+          "observable_index": 0,
+          "postselect_all_detectors": false
+        }
+      }
+    }
+  ],
+  "format": "clifft-bench/raw/v3",
+  "run": {
+    "classification": "smoke",
+    "finished_at": "2026-12-15T19:05:35.595785Z",
+    "id": "c0b57b03-0785-4624-a4b1-55cc400cf919",
+    "overrides": {
+      "min_sample_seconds": 2.0,
+      "repetitions": 3
+    },
+    "profile_id": "draper-forward",
+    "schedule_policy": "serial-campaign-order",
+    "selection": "^draper-",
+    "started_at": "2026-12-15T19:05:09.434415Z",
+    "workflow": {
+      "image_os": null,
+      "image_version": null,
+      "provider": null,
+      "ref": null,
+      "repository": null,
+      "run_attempt": null,
+      "run_id": null,
+      "runner_name": null,
+      "runner_os": null,
+      "sha": null,
+      "workflow": null
+    }
+  },
+  "runner": {
+    "accelerator": null,
+    "allowed_logical_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cloud": null,
+    "cpu_model": "AMD EPYC 9554P 64-Core Processor",
+    "hostname": "redacted",
+    "kernel_version": "#1 SMP PREEMPT Fri Dec  4 19:26:46 UTC 2026",
+    "load_average_at_start": [
+      0.0537109375,
+      0.064453125,
+      0.07861328125
+    ],
+    "logical_cpus": 8,
+    "machine": "x86_64",
+    "memory_bytes": 33659101184,
+    "os": "Linux",
+    "os_release": "7.0.0-1018-exe",
+    "physical_cores": 8,
+    "python": "3.12.14",
+    "python_compiler": "Clang 22.1.3 ",
+    "suite_source": {
+      "commit": "c5f7d1cba6fb6f389a0dc4df207aa3b411aa741e",
+      "dirty": false
+    }
+  }
+}
