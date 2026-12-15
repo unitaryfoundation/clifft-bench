@@ -100,11 +100,16 @@ Release figures lay out 1-core and 8-core budgets side by side sharing one y-axi
 circuit names. Within each circuit, list all-shot records, survivor records and
 survivor counts in that order. Use a single logarithmic ratio axis (`Current / previous`) when
 any measured change exceeds ±50%, and a linear percentage axis (`0% = unchanged`)
-when all measured changes stay within ±50%. Both figures use the same circuit
-selection and ordering; the release figure includes only measured pairs. New pairs
-automatically appear in their circuit's thematic position when the recorded campaign
-includes compatible measurements. Exact identities and unpaired outcomes remain in
-the review tables and `cases.csv`.
+when all measured changes stay within ±50%. On either scale, markers use the
+unrounded measurements. Changes under 2% in either direction appear as unlabeled
+gray dots to reduce clutter. This display threshold has no statistical meaning.
+Other labels show signed whole percentages, except that speedups of 2× or more
+use multiples rounded to one decimal place.
+
+Both figures use the same circuit selection and ordering. The release figure
+includes only measured pairs. New pairs automatically appear in their circuit's
+thematic position when the recorded campaign includes compatible measurements.
+Exact identities and unpaired outcomes remain in the review tables and `cases.csv`.
 
 ### Throughput widget data
 

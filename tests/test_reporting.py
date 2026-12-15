@@ -60,7 +60,43 @@ def test_release_plot_uses_only_its_host_calibration(raw_result, epoch, classifi
         bands = [patch for patch in axis.patches if patch.get_height() == 1]
         assert [(p.get_x(), p.get_width()) for p in bands] == ([(-1.1, 2.2)] if calibrated else [])
         marker, = (line for line in axis.lines if line.get_marker() == "o")
-        assert marker.get_color() == (foreground if calibrated else colors[0])
+        assert marker.get_color() not in colors
+    finally:
+        plt.close(figure)
+
+
+@pytest.mark.parametrize("ratios,labels,scale", [
+    ((0.981, 1.019), (None, None), "linear"),
+    ((0.98, 1.02), ("−2%", "+2%"), "linear"),
+    ((0.814, 1.999), ("−19%", "+100%"), "log"),
+    ((0.995, 2.0), (None, "2.0×"), "log"),
+    ((1.015, 31.32), (None, "31.3×"), "log"),
+])
+def test_release_labels_preserve_measured_positions(raw_result, ratios, labels, scale):
+    plt = pytest.importorskip("matplotlib.pyplot")
+    from matplotlib.text import Annotation
+
+    from clifft_bench.report import THEMES, _render_release
+
+    _add_eight_core_cases(raw_result)
+    report = build_report(raw_result)
+    for pair in report["release"]:
+        threads = pair["candidate"]["execution"]["threads_requested"]
+        pair["ratio"] = ratios[0 if threads == 1 else 1]
+    _, foreground, grid, colors = THEMES["light"]
+    figure = _render_release(report, colors, foreground, grid)
+    try:
+        for axis, ratio, label in zip(figure.axes, ratios, labels, strict=True):
+            assert axis.get_xscale() == scale
+            marker, = (line for line in axis.lines if line.get_marker() == "o")
+            value = ratio if scale == "log" else (ratio - 1) * 100
+            assert marker.get_xdata()[0] == pytest.approx(value)
+            annotations = [t.get_text() for t in axis.texts if isinstance(t, Annotation)]
+            assert annotations == ([] if label is None else [label])
+            if label is None:
+                assert marker.get_color() not in colors
+            else:
+                assert marker.get_color() == (colors[0] if ratio > 1 else colors[-1])
     finally:
         plt.close(figure)
 
