@@ -1196,18 +1196,18 @@ def _render_release(report, colors, foreground, grid, background="#ffffff"):
                 ratio = pair["ratio"]
                 pct = (ratio - 1) * 100
                 value, baseline = (ratio, 1.0) if use_log else (pct, 0.0)
-                color = colors[0] if ratio >= 1 else colors[-1]
-                if band is not None and abs(pct) <= band:
-                    color = foreground
+                small = abs(pct) < 2
+                color = "#8793a2" if small else (colors[0] if ratio >= 1 else colors[-1])
                 axis.hlines(ry, baseline, value, color=color, linewidth=2.6, zorder=3)
                 axis.plot(value, ry, "o", color=color, markersize=7.5, zorder=4)
-                label_text = f"{ratio:.3g}×" if use_log else f"{pct:+.2f}%"
-                axis.annotate(
-                    label_text, (value, ry),
-                    xytext=(7 if ratio >= 1 else -7, 0), textcoords="offset points",
-                    ha="left" if ratio >= 1 else "right", va="center",
-                    fontsize=11, fontweight="bold", color=color, zorder=4,
-                )
+                if not small:
+                    label = f"{ratio:.1f}×" if ratio >= 2 else f"{pct:+.0f}%".replace("-", "−")
+                    axis.annotate(
+                        label, (value, ry),
+                        xytext=(7 if ratio >= 1 else -7, 0), textcoords="offset points",
+                        ha="left" if ratio >= 1 else "right", va="center",
+                        fontsize=11, fontweight="bold", color=color, zorder=4,
+                    )
             if row_index < len(rows) - 1:
                 axis.axhline(ry + row_height / 2, color=grid, linewidth=0.5, alpha=0.45)
 
@@ -1227,12 +1227,16 @@ def _render_release(report, colors, foreground, grid, background="#ffffff"):
         "Clifft release changes" + versions, x=0.02, ha="left",
         fontsize=16.5, fontweight="bold", y=1 - 0.08 / height,
     )
-    if len(modes) == 1:
-        mode = next(iter(modes))
-        subtitle = mode.replace("-", " ").capitalize() + " · higher is faster"
+    if pairs:
+        subtitle = "Gray dots mark changes under 2% in either direction."
+        if len(modes) == 1:
+            mode = next(iter(modes)).replace("-", " ").capitalize()
+            subtitle = f"{mode} · higher is faster · {subtitle}"
+        else:
+            subtitle += " Labels show whole percentages or multiples for gains of 2× or more."
         figure.text(
             0.02, 1 - 0.42 / height, subtitle, ha="left", va="top",
-            fontsize=10.5, alpha=0.78,
+            fontsize=10.5, alpha=0.86,
         )
     return figure
 
