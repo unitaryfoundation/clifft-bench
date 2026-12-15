@@ -8,74 +8,90 @@ This repository tracks Clifft's performance across releases and compares it
 with other simulators on the same workloads. It contains the benchmarks,
 reviewed results, and scripts that generate the figures below.
 
-The workloads include a Draper adder generated with
-[MQT Bench](https://github.com/munich-quantum-toolkit/bench).
-
 Looking to use Clifft? Start with the
 [Clifft documentation](https://unitaryfoundation.github.io/clifft/stable/).
 
-## Regular release questions
+## Clifft 0.15.0 benchmarks
 
-See the [Performance guide](https://unitaryfoundation.github.io/clifft/stable/guide/performance/)
-for interpretation, methodology, and longer-term performance history.
+We measured **Clifft 0.15.0rc1**, **0.14.0** and four peer simulators in
+[one campaign](https://github.com/unitaryfoundation/clifft-bench/tree/6b491942bedf3e0ca9e507a09ed982bc48f396e7/results/release-v1/0.15.0rc1-20261215-1401)
+on an AWS `m7a.4xlarge` with one or eight pinned physical cores.
+The figures label RC1 as 0.15.0. Rates are median attempted shots per second
+across three timed repetitions after compilation and one full warm-up call.
 
-The release figure compares **Clifft 0.14.0rc3** with **0.13.0**. The peer
-figure combines these new Clifft measurements with the peer results from the
-RC1 campaign. Both runs used the same AWS `m7a.4xlarge` and one or eight pinned
-physical cores. The 0.14.0 label refers to RC3. Throughput is the median
-attempted shots per second over three repetitions after compilation and the
-first full sampling call. [Campaign report](results/release-clifft/0.14.0rc3-20261124-0148/report/review.md) ·
-[Clifft case table](results/release-clifft/0.14.0rc3-20261124-0148/cases.csv) ·
-[Clifft raw measurements](results/release-clifft/0.14.0rc3-20261124-0148/raw.json) ·
-[Peer raw measurements](results/release-v1/0.14.0rc1-20261120-2134/raw.json)
+[Campaign report](results/release-v1/0.15.0rc1-20261215-1401/report/review.md) ·
+[Case table](results/release-v1/0.15.0rc1-20261215-1401/cases.csv) ·
+[Raw measurements](results/release-v1/0.15.0rc1-20261215-1401/raw.json) ·
+[Benchmark contract](docs/benchmark-contract.md)
 
 ### Did Clifft get faster in the latest release?
 
+The largest gains came on **BT27**. Packed sample throughput reached **31.3×**
+the 0.14.0 rate on one core and **19.5×** on eight. On **BT81**, throughput
+reached **3.1×** and **2.6×**, respectively. The Draper adder saw the
+[largest slowdown](https://github.com/unitaryfoundation/clifft/issues/850) in this run.
+
+Across 76 comparisons, 41 changed by less than 2% in either direction.
+The figure shows these as gray dots. Of the remaining comparisons, 30 were
+faster and five were slower.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="reporting/figures/web/release-change-dark.png">
-  <img src="reporting/figures/web/release-change-light.png" alt="Clifft 0.14.0rc3 versus 0.13.0 survivor-count throughput ratios on one and eight cores side by side. RC3 led in all 18 measured pairs, from 1.08× to 65.0×.">
+  <img src="reporting/figures/web/release-change-light.png" alt="Clifft 0.15.0 versus 0.14.0 throughput changes for packed samples, survivor records and survivor counts on one and eight cores. BT27 shows the largest gains.">
 </picture>
-
-Clifft 0.14.0rc3 had higher survivor-count throughput than 0.13.0 on all nine
-circuits at both core counts. Fold d3 reached 65.0× the previous release’s
-throughput on one core and 54.9× on eight. Fold d5 appears in the peer figures
-below. The campaign omitted its two 0.13.0 survivor-count baselines because of
-their runtime.
 
 ### How does Clifft compare with other simulators?
 
-For interactive simulator filtering, full per-workload metrics, and Clifft-only
-circuits (`BT27`, `BT81`), use the
-[interactive throughput chart in the Clifft Performance guide](https://unitaryfoundation.github.io/clifft/stable/guide/performance/#cpu-simulator-throughput).
+On eight cores, Clifft delivered higher packed sample throughput than Tsim
+on all 16 circuits both completed. Against xtim, Clifft led on four of ten.
+Each fraction shows how often Clifft had higher median throughput among
+circuits both tools measured. A dash means there was no paired measurement.
 
-Each entry counts workloads where Clifft had higher median throughput out of
-those measured by both tools. A dash means there was no paired measurement.
-
-| Peer | Survivor counts, 1 core | Survivor counts, 8 cores | Packed samples, 1 core | Packed samples, 8 cores |
+| Peer | Cores | Packed samples | Survivor records | Survivor counts |
 | --- | ---: | ---: | ---: | ---: |
-| Tsim 1.0.0 | 10/10 | 10/10 | 12/16 | 16/16 |
-| xtim 4.1.2 | 1/4 | 4/4 | 1/4 | 1/4 |
-| SymFT 2026.10.8 | 7/7 | 7/7 | — | — |
-| Stim 1.16.0 | — | — | 1/1 | — |
+| Tsim 1.1.0 | 1 | 13/16 | 9/10 | 10/10 |
+| Tsim 1.1.0 | 8 | 16/16 | 9/10 | 10/10 |
+| xtim 4.4.0 | 1 | 2/10 | 0/6 | 2/6 |
+| xtim 4.4.0 | 8 | 4/10 | 1/6 | 2/6 |
+| SymFT 2026.10.8 | 1 | — | — | 7/7 |
+| SymFT 2026.10.8 | 8 | — | — | 7/7 |
+| Stim 1.16.0 | 1 | 1/1 | — | — |
 
-On packed fold d3, Clifft delivered 1.63× Tsim’s throughput on one core
-and 5.73× on eight. Stim’s single measured comparison is
-one-core surface-code d7/r7, where both tools return packed detector and
-observable samples. The peer charts below omit `BT27` and `BT81`, which have no
-peer measurements; their rates remain in the interactive chart, campaign report,
-and raw data. [Benchmark contract](docs/benchmark-contract.md)
+**Packed samples** include detector and observable records for every shot.
+**Survivor records** include only shots that pass postselection.
+**Survivor counts** summarize attempts, accepted shots, discards and logical
+errors. Tsim and xtim derive counts from survivor records within the timed call.
+
+Tsim timed out on BT27 and xtim timed out on Cain d9 at both core counts.
+These four cases appear as failures in the figures and are excluded from the
+fractions above. A **†** marks a rate where the fastest repetition exceeded
+the slowest by more than 5%. The report withholds the eight-core speedup
+when either rate is marked.
+
+Download the [throughput data for this campaign](results/release-v1/0.15.0rc1-20261215-1401/report/simulator-throughput.json)
+or explore the [interactive chart for the latest stable release](https://unitaryfoundation.github.io/clifft/stable/guide/performance/#cpu-simulator-throughput).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="reporting/figures/web/simulator-throughput-packed-dark.png">
-  <img src="reporting/figures/web/simulator-throughput-packed-light.png" alt="Packed detector and observable sample throughput in attempted shots per second for Clifft 0.14.0rc3, xtim, Stim, and Tsim on one and eight cores side by side.">
+  <img src="reporting/figures/web/simulator-throughput-packed-light.png" alt="Packed samples in attempted shots per second on one and eight cores for Clifft, xtim, Stim and Tsim. The dagger marks both xtim Cain d5 rates and its eight-core end-to-end cultivation d5 rate.">
 </picture>
 
 <details>
-<summary>Survivor counts (postselection on) — 1 core and 8 cores</summary>
+<summary>Survivor records — 1 core and 8 cores</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reporting/figures/web/simulator-throughput-survivor-records-dark.png">
+  <img src="reporting/figures/web/simulator-throughput-survivor-records-light.png" alt="Survivor record throughput in attempted shots per second on one and eight cores for Clifft, xtim and Tsim.">
+</picture>
+
+</details>
+
+<details>
+<summary>Survivor counts — 1 core and 8 cores</summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="reporting/figures/web/simulator-throughput-survivors-dark.png">
-  <img src="reporting/figures/web/simulator-throughput-survivors-light.png" alt="Survivor-count throughput in attempted shots per second for Clifft 0.14.0rc3, SymFT, xtim, and Tsim on one and eight cores side by side.">
+  <img src="reporting/figures/web/simulator-throughput-survivors-light.png" alt="Survivor count throughput in attempted shots per second on one and eight cores for Clifft, SymFT, xtim and Tsim.">
 </picture>
 
 </details>
