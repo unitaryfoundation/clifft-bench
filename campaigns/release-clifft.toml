@@ -65,7 +65,7 @@ execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 workloads = "cpu-release"
 execution = { job = "survivor-counts", threads = 1, batch_size = "auto" }
 
@@ -77,7 +77,7 @@ execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current-survivor-records"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 workloads = "cpu-release"
 execution = { job = "survivor-records", threads = 1, batch_size = "auto" }
 
@@ -89,7 +89,7 @@ execution = { job = "records", threads = 1, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current-records"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 workloads = "cpu-release"
 execution = { job = "records", threads = 1, batch_size = "auto" }
 
@@ -101,7 +101,7 @@ execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current-8c"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 workloads = "cpu-release"
 execution = { job = "survivor-counts", threads = 8, batch_size = "auto" }
 
@@ -113,7 +113,7 @@ execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current-survivor-records-8c"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 workloads = "cpu-release"
 execution = { job = "survivor-records", threads = 8, batch_size = "auto" }
 
@@ -125,6 +125,6 @@ execution = { job = "records", threads = 8, batch_size = "auto" }
 
 [[variants]]
 id = "clifft-current-records-8c"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 workloads = "cpu-release"
 execution = { job = "records", threads = 8, batch_size = "auto" }
