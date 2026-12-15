@@ -18,7 +18,7 @@ repetitions = 1
 id = "msc-full-d5-cultivation-selected-p1e-3--clifft-current"
 variant_id = "clifft-current"
 workload_id = "msc-full-d5-cultivation-selected-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 128
 
 [cases.execution]
@@ -30,7 +30,7 @@ threads = 1
 id = "msc-full-d5-cultivation-selected-p1e-3--clifft-current-survivor-records"
 variant_id = "clifft-current-survivor-records"
 workload_id = "msc-full-d5-cultivation-selected-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 128
 
 [cases.execution]
@@ -42,7 +42,7 @@ threads = 1
 id = "quantum-volume-q10-seed42-all-observables--clifft-current-records"
 variant_id = "clifft-current-records"
 workload_id = "quantum-volume-q10-seed42-all-observables"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 128
 
 [cases.execution]
@@ -54,7 +54,7 @@ threads = 1
 id = "quantum-volume-q20-seed42-all-observables--clifft-current-records"
 variant_id = "clifft-current-records"
 workload_id = "quantum-volume-q20-seed42-all-observables"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 32
 
 [cases.execution]
@@ -66,7 +66,7 @@ threads = 1
 id = "msc-full-d5-cultivation-selected-p1e-3--clifft-current-records"
 variant_id = "clifft-current-records"
 workload_id = "msc-full-d5-cultivation-selected-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 128
 
 [cases.execution]
@@ -176,7 +176,7 @@ job = "records"
 id = "fold-transversal-d3-p1e-3--clifft-current"
 variant_id = "clifft-current"
 workload_id = "fold-transversal-d3-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 8
 
 [cases.execution]
@@ -187,7 +187,7 @@ job = "survivor-counts"
 id = "fold-transversal-d3-p1e-3--clifft-current-survivor-records"
 variant_id = "clifft-current-survivor-records"
 workload_id = "fold-transversal-d3-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 8
 
 [cases.execution]
@@ -198,7 +198,7 @@ job = "survivor-records"
 id = "fold-transversal-d3-p1e-3--clifft-current-records"
 variant_id = "clifft-current-records"
 workload_id = "fold-transversal-d3-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 8
 
 [cases.execution]
@@ -209,7 +209,7 @@ job = "records"
 id = "fold-transversal-d5-p1e-3--clifft-current"
 variant_id = "clifft-current"
 workload_id = "fold-transversal-d5-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 8
 
 [cases.execution]
@@ -220,7 +220,7 @@ job = "survivor-counts"
 id = "fold-transversal-d5-p1e-3--clifft-current-survivor-records"
 variant_id = "clifft-current-survivor-records"
 workload_id = "fold-transversal-d5-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 8
 
 [cases.execution]
@@ -231,7 +231,7 @@ job = "survivor-records"
 id = "fold-transversal-d5-p1e-3--clifft-current-records"
 variant_id = "clifft-current-records"
 workload_id = "fold-transversal-d5-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 8
 
 [cases.execution]
@@ -242,7 +242,7 @@ job = "records"
 id = "cain-15to1-d5-p1e-3--clifft-current-records"
 variant_id = "clifft-current-records"
 workload_id = "cain-15to1-d5-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 8
 
 [cases.execution]
@@ -253,7 +253,7 @@ job = "records"
 id = "cain-15to1-d9-p1e-3--clifft-current-records"
 variant_id = "clifft-current-records"
 workload_id = "cain-15to1-d9-p1e-3"
-implementation_id = "clifft-main"
+implementation_id = "clifft-0.15.0rc1"
 shots_per_call = 8
 
 [cases.execution]

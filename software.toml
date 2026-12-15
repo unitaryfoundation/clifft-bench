@@ -91,12 +91,14 @@ precision = "complex-fp64"
 compiler_flags = []
 
 [[implementations]]
-id = "clifft-main"
+id = "clifft-0.15.0rc1"
 name = "Clifft"
 adapter = "clifft"
 distribution = "clifft"
-version = "0.14.1.dev37+g86d1c3db7"
-commit_sha = "86d1c3db768b6acb741758089731119a2633b37a"
+version = "0.15.0rc1"
+display_version = "0.15.0"
+commit_sha = "13d0c24bd47895fc6e397f051d7f1c05b34170b2"
+source_tag = "v0.15.0rc1"
 source_url = "https://github.com/unitaryfoundation/clifft"
 dependency_distributions = ["numpy"]
 
